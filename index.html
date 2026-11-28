@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.4.9",
+      currentVersion: "1.5.0",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -1869,11 +1869,22 @@
         radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.05) 0%, transparent 45%),
         repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.02) 0px, rgba(255, 255, 255, 0.02) 2px, transparent 2px, transparent 14px);
     }
+    .ludo-arena {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      overflow: visible;
+    }
     .ludo-pods-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
       flex-shrink: 0;
+      position: relative;
+      z-index: 10;
     }
     .ludo-dice-socket {
       display: flex;
@@ -1881,10 +1892,11 @@
       justify-content: center;
       padding: 3px;
       border-radius: 13px;
-      background: rgba(15, 23, 42, 0.28);
-      border: 1.5px solid rgba(255, 255, 255, 0.22);
-      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.38);
+      background: rgba(15, 23, 42, 0.34);
+      border: 1.5px solid rgba(255, 255, 255, 0.24);
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.42);
       flex-shrink: 0;
+      overflow: visible;
     }
     .ludo-turn-arrow.left { animation: arrowBounceRight 0.8s ease-in-out infinite; }
     .ludo-turn-arrow.right { animation: arrowBounceLeft 0.8s ease-in-out infinite; }
@@ -1950,52 +1962,66 @@
       border: 1.5px solid rgba(255, 255, 255, 0.7);
     }
     .ludo-dice-btn {
-      width: 39px;
-      height: 39px;
-      border-radius: 11px;
-      border: 1.5px solid #fef08a;
-      background: linear-gradient(145deg, #ffffff 0%, #fef3c7 58%, #fde68a 100%);
-      color: #1e1052;
-      font-family: var(--font-display);
-      font-size: 1.05rem;
-      font-weight: 900;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      padding: 0;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: 0 4px 0 #b45309, 0 7px 14px rgba(0, 0, 0, 0.34), inset 0 2px 3px rgba(255, 255, 255, 0.96);
       flex-shrink: 0;
       position: relative;
       z-index: 4;
+      perspective: 260px;
+      overflow: visible;
+    }
+    .ludo-dice-btn:disabled { opacity: 0.48; cursor: default; }
+    .ludo-cube {
+      width: 34px;
+      height: 34px;
+      position: relative;
       transform-style: preserve-3d;
-      overflow: hidden;
-      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .ludo-dice-btn::before {
-      content: "";
+    .ludo-cube[data-face="1"] { transform: rotateX(0deg) rotateY(0deg); }
+    .ludo-cube[data-face="2"] { transform: rotateX(0deg) rotateY(-90deg); }
+    .ludo-cube[data-face="3"] { transform: rotateX(90deg) rotateY(0deg); }
+    .ludo-cube[data-face="4"] { transform: rotateX(-90deg) rotateY(0deg); }
+    .ludo-cube[data-face="5"] { transform: rotateX(0deg) rotateY(90deg); }
+    .ludo-cube[data-face="6"] { transform: rotateX(0deg) rotateY(180deg); }
+    .ludo-cube-face {
       position: absolute;
-      top: 2px;
-      left: 3px;
-      right: 3px;
-      height: 40%;
-      border-radius: 8px 8px 50% 50%;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0) 100%);
-      pointer-events: none;
+      inset: 0;
+      border-radius: 8px;
+      border: 1.5px solid #f59e0b;
+      background: linear-gradient(145deg, #ffffff 0%, #fef3c7 72%, #fde68a 100%);
+      box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.96), inset 0 -2px 3px rgba(217, 119, 6, 0.26);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backface-visibility: hidden;
     }
-    .ludo-dice-btn:disabled { opacity: 0.45; cursor: default; box-shadow: 0 2px 0 rgba(180, 83, 9, 0.35); }
-    .ludo-dice-btn.rolling {
-      animation: dicePopTumble 0.48s cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 20;
+    .ludo-cube-face.f1 { transform: rotateY(0deg) translateZ(17px); }
+    .ludo-cube-face.f2 { transform: rotateY(90deg) translateZ(17px); }
+    .ludo-cube-face.f3 { transform: rotateX(-90deg) translateZ(17px); }
+    .ludo-cube-face.f4 { transform: rotateX(90deg) translateZ(17px); }
+    .ludo-cube-face.f5 { transform: rotateY(-90deg) translateZ(17px); }
+    .ludo-cube-face.f6 { transform: rotateY(180deg) translateZ(17px); }
+    .ludo-dice-btn.rolling { z-index: 30; }
+    .ludo-dice-btn.rolling .ludo-cube {
+      animation: cubeRollTumble 0.46s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    @keyframes dicePopTumble {
-      0% { transform: perspective(360px) translateY(0) scale(1) rotateX(0deg) rotateY(0deg) rotateZ(0deg); box-shadow: 0 4px 0 #b45309, 0 7px 14px rgba(0, 0, 0, 0.34); }
-      35% { transform: perspective(360px) translateY(-18px) scale(1.52) rotateX(165deg) rotateY(145deg) rotateZ(45deg); box-shadow: 0 18px 28px rgba(0, 0, 0, 0.52), inset 0 2px 4px rgba(255, 255, 255, 0.95); }
-      70% { transform: perspective(360px) translateY(-9px) scale(1.25) rotateX(310deg) rotateY(290deg) rotateZ(15deg); box-shadow: 0 10px 16px rgba(0, 0, 0, 0.38); }
-      100% { transform: perspective(360px) translateY(0) scale(1) rotateX(360deg) rotateY(360deg) rotateZ(0deg); box-shadow: 0 4px 0 #b45309, 0 7px 14px rgba(0, 0, 0, 0.34); }
+    @keyframes cubeRollTumble {
+      0% { transform: translateY(0) scale(1) rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+      40% { transform: translateY(-16px) scale(1.38) rotateX(220deg) rotateY(190deg) rotateZ(95deg); filter: drop-shadow(0 14px 12px rgba(0, 0, 0, 0.48)); }
+      78% { transform: translateY(-6px) scale(1.14) rotateX(340deg) rotateY(330deg) rotateZ(20deg); filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.34)); }
+      100% { transform: translateY(0) scale(1) rotateX(360deg) rotateY(360deg) rotateZ(0deg); }
     }
     .ludo-board-wrap {
-      flex: 1;
-      min-height: 0;
+      flex: 0 0 auto;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -3299,21 +3325,23 @@
         </div>
       </header>
 
-      <div class="ludo-pods-row">
-        <div class="ludo-pod" id="ludo-pod-0"></div>
-        <div class="ludo-pod" id="ludo-pod-1"></div>
-      </div>
-
-      <div class="ludo-board-wrap">
-        <div class="ludo-board-box" id="ludo-board-box">
-          <svg id="ludo-svg-board" class="ludo-svg-board" viewBox="0 0 1500 1500" aria-hidden="true"></svg>
-          <div id="ludo-tokens-layer" class="ludo-tokens-layer"></div>
+      <div class="ludo-arena">
+        <div class="ludo-pods-row">
+          <div class="ludo-pod" id="ludo-pod-0"></div>
+          <div class="ludo-pod" id="ludo-pod-1"></div>
         </div>
-      </div>
 
-      <div class="ludo-pods-row">
-        <div class="ludo-pod" id="ludo-pod-3"></div>
-        <div class="ludo-pod" id="ludo-pod-2"></div>
+        <div class="ludo-board-wrap">
+          <div class="ludo-board-box" id="ludo-board-box">
+            <svg id="ludo-svg-board" class="ludo-svg-board" viewBox="0 0 1500 1500" aria-hidden="true"></svg>
+            <div id="ludo-tokens-layer" class="ludo-tokens-layer"></div>
+          </div>
+        </div>
+
+        <div class="ludo-pods-row">
+          <div class="ludo-pod" id="ludo-pod-3"></div>
+          <div class="ludo-pod" id="ludo-pod-2"></div>
+        </div>
       </div>
       <div id="ludo-status-bar" style="text-align:center; font-size:0.74rem; font-weight:800; color:var(--text-secondary); padding:2px 0;">Roll the dice to begin!</div>
     </section>
@@ -8723,8 +8751,13 @@
       try {
         if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
           const arr = new Uint32Array(1);
-          window.crypto.getRandomValues(arr);
-          return (arr[0] % 6) + 1;
+          const maxValid = Math.floor(4294967296 / 6) * 6;
+          let r;
+          do {
+            window.crypto.getRandomValues(arr);
+            r = arr[0];
+          } while (r >= maxValid);
+          return (r % 6) + 1;
         }
       } catch (e) {}
       return Math.floor(Math.random() * 6) + 1;
@@ -9195,16 +9228,22 @@
       },
 
       diceSvg(val) {
-        const pips = {
+        const pipMap = {
           1: [[12, 12]],
           2: [[7, 7], [17, 17]],
           3: [[7, 7], [12, 12], [17, 17]],
           4: [[7, 7], [17, 7], [7, 17], [17, 17]],
           5: [[7, 7], [17, 7], [12, 12], [7, 17], [17, 17]],
           6: [[7, 6.5], [17, 6.5], [7, 12], [17, 12], [7, 17.5], [17, 17.5]]
-        }[val];
-        if (!pips) return `<svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="2.8" fill="#b45309"/><circle cx="11.5" cy="11.5" r="1.2" fill="#f59e0b"/></svg>`;
-        return `<svg viewBox="0 0 24 24" width="24" height="24">${pips.map(([x, y]) => `<circle cx="${x}" cy="${y + 0.4}" r="2.35" fill="rgba(255,255,255,0.65)"/><circle cx="${x}" cy="${y}" r="2.2" fill="#1e1052"/>`).join('')}</svg>`;
+        };
+        const faceSvg = (n) => {
+          const pts = pipMap[n] || pipMap[1];
+          const fill = n === 1 ? '#dc2626' : '#1e1052';
+          const r = n === 1 ? 2.8 : 2.15;
+          return `<svg viewBox="0 0 24 24" width="24" height="24">${pts.map(([x, y]) => `<circle cx="${x}" cy="${y + 0.4}" r="${r}" fill="rgba(255,255,255,0.75)"/><circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`).join('')}</svg>`;
+        };
+        const faceVal = (val >= 1 && val <= 6) ? val : 1;
+        return `<div class="ludo-cube" data-face="${faceVal}">${[1, 2, 3, 4, 5, 6].map(n => `<div class="ludo-cube-face f${n}">${faceSvg(n)}</div>`).join('')}</div>`;
       },
 
       pinSvg(color) {
