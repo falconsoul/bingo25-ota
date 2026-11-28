@@ -1,7 +1,7 @@
 {
-    "version":  "1.4.8",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.4.8/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.4.8/index.html",
-    "notes":  "Classic Ludo King screen layout, symmetrical corner dice sockets, bottom-left Blue Player 1 seat, and theme-matched patterned backdrop",
-    "releasedAt":  "2026-11-28T12:27:26Z"
+    "version":  "1.4.9",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.4.9/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.4.9/index.html",
+    "notes":  "Replaced flat CSS-grid Ludo board with crisp unified SVG vector board and interactive teardrop pawn layer",
+    "releasedAt":  "2026-11-28T12:39:24Z"
 }

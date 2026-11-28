@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.4.8",
+      currentVersion: "1.4.9",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -2022,17 +2022,36 @@
       50% { transform: translate(4px, -3px); }
       75% { transform: translate(-3px, -2px); }
     }
-    .ludo-grid {
+    .ludo-svg-board {
       width: 100%;
       height: 100%;
-      display: grid;
-      grid-template-columns: repeat(15, 1fr);
-      grid-template-rows: repeat(15, 1fr);
-      gap: 1px;
-      background: #94a3b8;
+      display: block;
       border-radius: 12px;
-      overflow: hidden;
-      box-shadow: inset 0 2px 5px rgba(15, 23, 42, 0.25);
+      user-select: none;
+    }
+    .ludo-tokens-layer {
+      position: absolute;
+      inset: 6px;
+      pointer-events: none;
+      z-index: 6;
+    }
+    .ludo-token-slot {
+      position: absolute;
+      width: 6.6667%;
+      height: 6.6667%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      transition: left 0.09s ease, top 0.09s ease;
+    }
+    .ludo-token-slot.yard-slot {
+      width: 8.5%;
+      height: 8.5%;
+    }
+    .ludo-token-slot .ludo-pin-btn {
+      pointer-events: auto;
     }
     .ludo-cell {
       position: relative;
@@ -3287,18 +3306,8 @@
 
       <div class="ludo-board-wrap">
         <div class="ludo-board-box" id="ludo-board-box">
-          <div class="ludo-grid" id="ludo-board-grid"></div>
-          <div class="ludo-yard-overlay red" id="ludo-yard-0"></div>
-          <div class="ludo-yard-overlay green" id="ludo-yard-1"></div>
-          <div class="ludo-yard-overlay blue" id="ludo-yard-3"></div>
-          <div class="ludo-yard-overlay yellow" id="ludo-yard-2"></div>
-          <svg class="ludo-center-overlay" id="ludo-center-overlay" viewBox="0 0 100 100" aria-hidden="true">
-            <polygon points="0,0 50,50 0,100" fill="#ef4444" stroke="#ffffff" stroke-width="2"/>
-            <polygon points="0,0 100,0 50,50" fill="#22c55e" stroke="#ffffff" stroke-width="2"/>
-            <polygon points="100,0 100,100 50,50" fill="#eab308" stroke="#ffffff" stroke-width="2"/>
-            <polygon points="0,100 100,100 50,50" fill="#3b82f6" stroke="#ffffff" stroke-width="2"/>
-            <circle cx="50" cy="50" r="14" fill="#ffffff" stroke="#fbbf24" stroke-width="2.5"/>
-          </svg>
+          <svg id="ludo-svg-board" class="ludo-svg-board" viewBox="0 0 1500 1500" aria-hidden="true"></svg>
+          <div id="ludo-tokens-layer" class="ludo-tokens-layer"></div>
         </div>
       </div>
 
@@ -8758,10 +8767,10 @@
     ];
     const LUDO_SAFE_INDICES = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
     const LUDO_HOUSES = [
-      { id: 0, name: 'Red', color: '#ef4444', startIdx: 0, homeCells: [[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]], yardCells: [[1,1],[1,4],[4,1],[4,4]] },
-      { id: 1, name: 'Green', color: '#22c55e', startIdx: 13, homeCells: [[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]], yardCells: [[1,10],[1,13],[4,10],[4,13]] },
-      { id: 2, name: 'Yellow', color: '#eab308', startIdx: 26, homeCells: [[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]], yardCells: [[10,10],[10,13],[13,10],[13,13]] },
-      { id: 3, name: 'Blue', color: '#3b82f6', startIdx: 39, homeCells: [[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]], yardCells: [[10,1],[10,4],[13,1],[13,4]] }
+      { id: 0, name: 'Red', color: '#E52521', startIdx: 0, homeCells: [[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]], yardPts: [[1.95,1.95],[4.05,1.95],[1.95,4.05],[4.05,4.05]] },
+      { id: 1, name: 'Green', color: '#1EA83C', startIdx: 13, homeCells: [[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]], yardPts: [[1.95,10.95],[1.95,13.05],[4.05,10.95],[4.05,13.05]] },
+      { id: 2, name: 'Yellow', color: '#FFC400', startIdx: 26, homeCells: [[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]], yardPts: [[10.95,10.95],[10.95,13.05],[13.05,10.95],[13.05,13.05]] },
+      { id: 3, name: 'Blue', color: '#0095FF', startIdx: 39, homeCells: [[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]], yardPts: [[10.95,1.95],[10.95,4.05],[13.05,1.95],[13.05,4.05]] }
     ];
 
     const LudoEngine = {
@@ -8891,7 +8900,7 @@
 
       getTokenCoords(houseId, tokenIdx, progress) {
         const house = LUDO_HOUSES[houseId];
-        if (progress < 0) return house.yardCells[tokenIdx];
+        if (progress < 0) return house.yardPts[tokenIdx];
         if (progress <= 50) return LUDO_TRACK[this.getTrackIndex(houseId, progress)];
         const hIdx = Math.min(5, progress - 51);
         return house.homeCells[hIdx];
@@ -9200,48 +9209,109 @@
 
       pinSvg(color) {
         const palette = {
-          '#ef4444': ['#fca5a5', '#ef4444', '#b91c1c'],
-          '#22c55e': ['#86efac', '#22c55e', '#15803d'],
-          '#eab308': ['#fef08a', '#eab308', '#a16207'],
-          '#3b82f6': ['#93c5fd', '#3b82f6', '#1d4ed8']
+          '#E52521': ['#ff7b78', '#E52521', '#9e1310'],
+          '#1EA83C': ['#6ee787', '#1EA83C', '#116923'],
+          '#FFC400': ['#ffe875', '#FFC400', '#b58500'],
+          '#0095FF': ['#7cc8ff', '#0095FF', '#005bb5']
         };
         const [hi, mid, lo] = palette[color] || [color, color, color];
         const gid = 'g_' + color.replace('#', '');
-        return `<span class="ludo-pin-shadow"></span><span class="ludo-pin-body"><svg viewBox="0 0 24 28" width="100%" height="100%"><defs><linearGradient id="${gid}" x1="20%" y1="10%" x2="85%" y2="95%"><stop offset="0%" stop-color="${hi}"/><stop offset="48%" stop-color="${mid}"/><stop offset="100%" stop-color="${lo}"/></linearGradient></defs><ellipse cx="12" cy="23.5" rx="7" ry="2.8" fill="#ffffff" stroke="${lo}" stroke-width="1.8"/><path d="M12 1.8C7.4 1.8 3.8 5.4 3.8 10c0 5.6 8.2 13.8 8.2 13.8s8.2-8.2 8.2-13.8c0-4.6-3.6-8.2-8.2-8.2z" fill="url(#${gid})" stroke="#ffffff" stroke-width="1.8"/><path d="M7.6 7.4a4.8 4.8 0 0 1 6.6-2.4" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="9.8" r="3.4" fill="#1e1052" stroke="#ffffff" stroke-width="1.3"/><circle cx="11.1" cy="8.9" r="0.95" fill="rgba(255,255,255,0.65)"/></svg></span>`;
+        return `<span class="ludo-pin-shadow"></span><span class="ludo-pin-body"><svg viewBox="0 0 24 28" width="100%" height="100%"><defs><linearGradient id="${gid}" x1="20%" y1="10%" x2="85%" y2="95%"><stop offset="0%" stop-color="${hi}"/><stop offset="48%" stop-color="${mid}"/><stop offset="100%" stop-color="${lo}"/></linearGradient></defs><ellipse cx="12" cy="23.5" rx="7" ry="2.8" fill="#ffffff" stroke="${lo}" stroke-width="1.8"/><path d="M12 1.8C7.4 1.8 3.8 5.4 3.8 10c0 5.6 8.2 13.8 8.2 13.8s8.2-8.2 8.2-13.8c0-4.6-3.6-8.2-8.2-8.2z" fill="url(#${gid})" stroke="#ffffff" stroke-width="1.8"/><path d="M7.6 7.4a4.8 4.8 0 0 1 6.6-2.4" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="9.8" r="3.4" fill="#ffffff" stroke="${lo}" stroke-width="1.3"/></svg></span>`;
       },
 
-      renderCenterFinish() {
-        const svg = document.getElementById('ludo-center-overlay');
+      renderSvgBoard() {
+        const svg = document.getElementById('ludo-svg-board');
         if (!svg) return;
-        const slotsByHouse = {
-          0: [[14, 38], [14, 62], [26, 46], [26, 54]],
-          1: [[38, 14], [62, 14], [46, 26], [54, 26]],
-          2: [[86, 38], [86, 62], [74, 46], [74, 54]],
-          3: [[38, 86], [62, 86], [46, 74], [54, 74]]
+        const cur = this.players[this.turnIdx];
+
+        const cellFill = (r, c) => {
+          if (r === 6 && c === 1) return '#E52521';
+          if (r === 1 && c === 8) return '#1EA83C';
+          if (r === 8 && c === 13) return '#FFC400';
+          if (r === 13 && c === 6) return '#0095FF';
+          if (r === 7 && c >= 1 && c <= 5) return '#E52521';
+          if (c === 7 && r >= 1 && r <= 5) return '#1EA83C';
+          if (r === 7 && c >= 9 && c <= 13) return '#FFC400';
+          if (c === 7 && r >= 9 && r <= 13) return '#0095FF';
+          return '#ffffff';
         };
-        let pins = '';
+
+        const isStar = (r, c) => (
+          (r === 6 && c === 1) || (r === 1 && c === 8) || (r === 8 && c === 13) || (r === 13 && c === 6) ||
+          (r === 2 && c === 6) || (r === 6 && c === 12) || (r === 12 && c === 8) || (r === 8 && c === 2)
+        );
+
+        let trackSvg = '';
+        for (let r = 0; r < 15; r++) {
+          for (let c = 0; c < 15; c++) {
+            const inYard = (r < 6 && c < 6) || (r < 6 && c > 8) || (r > 8 && c < 6) || (r > 8 && c > 8);
+            const inCenter = r >= 6 && r <= 8 && c >= 6 && c <= 8;
+            if (inYard || inCenter) continue;
+            const fill = cellFill(r, c);
+            const x = c * 100, y = r * 100;
+            trackSvg += `<rect x="${x}" y="${y}" width="100" height="100" fill="${fill}" stroke="#cbd5e1" stroke-width="2.5"/>`;
+            if (isStar(r, c)) {
+              const starFill = fill === '#ffffff' ? '#94a3b8' : '#ffffff';
+              const cx = x + 50, cy = y + 50;
+              trackSvg += `<polygon points="${cx},${cy-28} ${cx+8},${cy-9} ${cx+28},${cy-9} ${cx+12},${cy+4} ${cx+18},${cy+24} ${cx},${cy+12} ${cx-18},${cy+24} ${cx-12},${cy+4} ${cx-28},${cy-9} ${cx-8},${cy-9}" fill="none" stroke="${starFill}" stroke-width="4.5" stroke-linejoin="round"/>`;
+            }
+            if (r === 7 && c === 0) trackSvg += `<path d="M24 750h44m-14-14l16 14-16 14" fill="none" stroke="#E52521" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`;
+            else if (r === 0 && c === 7) trackSvg += `<path d="M750 24v44m-14-14l14 16 14-16" fill="none" stroke="#1EA83C" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`;
+            else if (r === 7 && c === 14) trackSvg += `<path d="M1476 750h-44m14-14l-16 14 16 14" fill="none" stroke="#FFC400" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`;
+            else if (r === 14 && c === 7) trackSvg += `<path d="M750 1476v-44m-14 14l14-16 14 16" fill="none" stroke="#0095FF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`;
+          }
+        }
+
+        const yardsMeta = [
+          { hId: 0, x: 0, y: 0, color: '#E52521', dark: '#b91c1c' },
+          { hId: 1, x: 900, y: 0, color: '#1EA83C', dark: '#15803d' },
+          { hId: 2, x: 900, y: 900, color: '#FFC400', dark: '#b45309' },
+          { hId: 3, x: 0, y: 900, color: '#0095FF', dark: '#0369a1' }
+        ];
+        let yardsSvg = '';
+        yardsMeta.forEach(ym => {
+          const p = this.players.find(pl => pl.houseId === ym.hId);
+          const dimmed = Boolean(!p || (cur && cur.houseId !== ym.hId && !this.gameOver));
+          const op = dimmed ? '0.82' : '1';
+          const house = LUDO_HOUSES[ym.hId];
+          const rings = house.yardPts.map(([ry, rx]) => `<circle cx="${rx * 100}" cy="${ry * 100}" r="66" fill="#ffffff" stroke="${ym.color}" stroke-width="8"/><circle cx="${rx * 100}" cy="${ry * 100}" r="50" fill="${ym.color}" fill-opacity="0.14"/>`).join('');
+          const label = escapeHtml(p ? p.name : house.name);
+          yardsSvg += `
+            <g opacity="${op}">
+              <rect x="${ym.x}" y="${ym.y}" width="600" height="600" fill="${ym.color}" stroke="#ffffff" stroke-width="4"/>
+              <rect x="${ym.x + 88}" y="${ym.y + 78}" width="424" height="424" rx="54" fill="#ffffff" stroke="${ym.dark}" stroke-opacity="0.22" stroke-width="6"/>
+              ${rings}
+              <text x="${ym.x + 300}" y="${ym.y + 564}" text-anchor="middle" font-family="ui-rounded, sans-serif" font-size="38" font-weight="900" fill="#ffffff" stroke="rgba(0,0,0,0.35)" stroke-width="2" paint-order="stroke">${label}</text>
+            </g>
+          `;
+        });
+
+        const slotsByHouse = {
+          0: [[642, 714], [642, 786], [680, 736], [680, 764]],
+          1: [[714, 642], [786, 642], [736, 680], [764, 680]],
+          2: [[858, 714], [858, 786], [820, 736], [820, 764]],
+          3: [[714, 858], [786, 858], [736, 820], [764, 820]]
+        };
+        let centerPins = '';
         this.players.forEach(p => {
           const done = p.tokens.filter(t => t === 56).length;
           for (let i = 0; i < done; i++) {
-            const [cx, cy] = (slotsByHouse[p.houseId] || [[50, 50]])[i % 4];
-            pins += `<circle cx="${cx}" cy="${cy}" r="5.5" fill="${p.color}" stroke="#ffffff" stroke-width="1.8"/>`;
+            const [cx, cy] = (slotsByHouse[p.houseId] || [[750, 750]])[i % 4];
+            centerPins += `<circle cx="${cx}" cy="${cy}" r="18" fill="${p.color}" stroke="#ffffff" stroke-width="5"/>`;
           }
         });
-        svg.innerHTML = `
-          <defs>
-            <linearGradient id="cgRed" x1="0%" y1="0%" x2="100%" y2="50%"><stop offset="0%" stop-color="#f87171"/><stop offset="100%" stop-color="#dc2626"/></linearGradient>
-            <linearGradient id="cgGreen" x1="0%" y1="0%" x2="50%" y2="100%"><stop offset="0%" stop-color="#4ade80"/><stop offset="100%" stop-color="#16a34a"/></linearGradient>
-            <linearGradient id="cgYellow" x1="100%" y1="0%" x2="0%" y2="50%"><stop offset="0%" stop-color="#facc15"/><stop offset="100%" stop-color="#ca8a04"/></linearGradient>
-            <linearGradient id="cgBlue" x1="0%" y1="100%" x2="50%" y2="0%"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#2563eb"/></linearGradient>
-          </defs>
-          <polygon points="0,0 50,50 0,100" fill="url(#cgRed)" stroke="#fef08a" stroke-width="1.8"/>
-          <polygon points="0,0 100,0 50,50" fill="url(#cgGreen)" stroke="#fef08a" stroke-width="1.8"/>
-          <polygon points="100,0 100,100 50,50" fill="url(#cgYellow)" stroke="#fef08a" stroke-width="1.8"/>
-          <polygon points="0,100 100,100 50,50" fill="url(#cgBlue)" stroke="#fef08a" stroke-width="1.8"/>
-          <circle cx="50" cy="50" r="15" fill="#ffffff" stroke="#f59e0b" stroke-width="2.6"/>
-          <path d="M43 55h14v2H43v-2zm0-2l1.5-6.5L48 49l2-4.5L52 49l3.5-2.5L57 53H43z" fill="#d97706"/>
-          ${pins}
+
+        const centerSvg = `
+          <polygon points="600,600 750,750 600,900" fill="#E52521" stroke="#ffffff" stroke-width="4"/>
+          <polygon points="600,600 900,600 750,750" fill="#1EA83C" stroke="#ffffff" stroke-width="4"/>
+          <polygon points="900,600 900,900 750,750" fill="#FFC400" stroke="#ffffff" stroke-width="4"/>
+          <polygon points="600,900 900,900 750,750" fill="#0095FF" stroke="#ffffff" stroke-width="4"/>
+          <circle cx="750" cy="750" r="46" fill="#ffffff" stroke="#f59e0b" stroke-width="7"/>
+          <path d="M728 766h44v7h-44v-7zm0-6l5-20 11 8 6-14 6 14 11-8 5 20h-44z" fill="#d97706"/>
+          ${centerPins}
         `;
+
+        svg.innerHTML = `<rect x="0" y="0" width="1500" height="1500" rx="28" fill="#ffffff"/>${trackSvg}${yardsSvg}${centerSvg}`;
       },
 
       render(hopHouseId = null, hopTokenIdx = null) {
@@ -9249,27 +9319,10 @@
         const canLocalControl = !this.isOnline || (cur && cur.slotIdx === this.mySeat);
         const movable = (this.phase === 'move' && cur && !cur.isBot && canLocalControl) ? this.getMovableTokens(cur, this.diceVal) : [];
 
-        // Render 4 corner pods + solid yard overlays
+        // Render 4 corner pods
         [0, 1, 2, 3].forEach(hId => {
           const pod = document.getElementById(`ludo-pod-${hId}`);
           const p = this.players.find(pl => pl.houseId === hId);
-          const house = LUDO_HOUSES[hId];
-          const yardEl = document.getElementById(`ludo-yard-${hId}`);
-          if (yardEl) {
-            const isDimmed = Boolean(!p || (cur && cur.houseId !== hId && !this.gameOver));
-            yardEl.classList.toggle('dimmed', isDimmed);
-            const bases = [0, 1, 2, 3].map(tIdx => {
-              const inYard = p && p.tokens[tIdx] === -1;
-              const isMovable = inYard && cur && cur.houseId === hId && movable.includes(tIdx);
-              const isReturning = this.returningYard && this.returningYard.houseId === hId && this.returningYard.tokenIdx === tIdx;
-              const halo = isMovable ? `<span class="ludo-pin-halo"></span>` : '';
-              const pinHtml = inYard
-                ? `<button type="button" ${isMovable ? `onclick="LudoEngine.moveToken(${tIdx})"` : ''} class="ludo-pin-btn ${isMovable ? 'movable' : ''} ${isReturning ? 'ludo-yard-pin-returning' : ''}">${halo}${this.pinSvg(house.color)}</button>`
-                : '';
-              return `<div class="ludo-yard-base" style="background:${house.color}22; border-color:${house.color};">${pinHtml}</div>`;
-            }).join('');
-            yardEl.innerHTML = `<div class="ludo-yard-inner">${bases}</div><div class="ludo-yard-label">${escapeHtml(p ? p.name : house.name)}</div>`;
-          }
           if (!pod) return;
           if (!p) {
             pod.className = 'ludo-pod inactive-seat';
@@ -9303,67 +9356,67 @@
           pod.innerHTML = isRightPod ? `${rightControl}${playerBox}` : `${playerBox}${rightControl}`;
         });
 
-        this.renderCenterFinish();
+        this.renderSvgBoard();
 
-        // Build track token coordinate map (skipping -1 yard & 56 center-finished tokens)
+        const layer = document.getElementById('ludo-tokens-layer');
+        if (!layer) return;
+
+        // Group track tokens by cell for clean clustering
         const cellTokens = new Map();
+        let tokensHtml = '';
+
         this.players.forEach(p => {
           p.tokens.forEach((prog, tIdx) => {
-            if (prog < 0 || prog >= 56) return;
-            const [r, c] = this.getTokenCoords(p.houseId, tIdx, prog);
-            const key = `${r},${c}`;
-            if (!cellTokens.has(key)) cellTokens.set(key, []);
-            cellTokens.get(key).push({
-              player: p,
-              tokenIdx: tIdx,
-              movable: cur && cur.houseId === p.houseId && movable.includes(tIdx),
-              hopping: hopHouseId === p.houseId && hopTokenIdx === tIdx,
-              rewinding: this.rewindingPin && this.rewindingPin.houseId === p.houseId && this.rewindingPin.tokenIdx === tIdx
-            });
+            if (prog >= 56) return;
+            const isMovable = cur && cur.houseId === p.houseId && movable.includes(tIdx);
+            if (prog < 0) {
+              const [ry, rx] = LUDO_HOUSES[p.houseId].yardPts[tIdx];
+              const leftPct = (rx / 15) * 100;
+              const topPct = (ry / 15) * 100;
+              const isReturning = this.returningYard && this.returningYard.houseId === p.houseId && this.returningYard.tokenIdx === tIdx;
+              const halo = isMovable ? `<span class="ludo-pin-halo"></span>` : '';
+              tokensHtml += `<div class="ludo-token-slot yard-slot" style="left:${leftPct}%; top:${topPct}%;"><button type="button" ${isMovable ? `onclick="LudoEngine.moveToken(${tIdx})"` : ''} class="ludo-pin-btn ${isMovable ? 'movable' : ''} ${isReturning ? 'ludo-yard-pin-returning' : ''}">${halo}${this.pinSvg(p.color)}</button></div>`;
+            } else {
+              const [r, c] = this.getTokenCoords(p.houseId, tIdx, prog);
+              const key = `${r},${c}`;
+              if (!cellTokens.has(key)) cellTokens.set(key, []);
+              cellTokens.get(key).push({
+                player: p,
+                tokenIdx: tIdx,
+                r,
+                c,
+                movable: isMovable,
+                hopping: hopHouseId === p.houseId && hopTokenIdx === tIdx,
+                rewinding: this.rewindingPin && this.rewindingPin.houseId === p.houseId && this.rewindingPin.tokenIdx === tIdx
+              });
+            }
           });
         });
 
-        const grid = document.getElementById('ludo-board-grid');
-        if (!grid) return;
-        let html = '';
-        for (let r = 0; r < 15; r++) {
-          for (let c = 0; c < 15; c++) {
-            let cls = 'ludo-cell';
-            let dirArrow = '';
-            if (r < 6 && c < 6) cls += ' yard-red';
-            else if (r < 6 && c > 8) cls += ' yard-green';
-            else if (r > 8 && c > 8) cls += ' yard-yellow';
-            else if (r > 8 && c < 6) cls += ' yard-blue';
-            else if (r >= 6 && r <= 8 && c >= 6 && c <= 8) cls += ' center-goal';
-            else if (r === 7 && c >= 1 && c <= 5) cls += ' home-red';
-            else if (c === 7 && r >= 1 && r <= 5) cls += ' home-green';
-            else if (r === 7 && c >= 9 && c <= 13) cls += ' home-yellow';
-            else if (c === 7 && r >= 9 && r <= 13) cls += ' home-blue';
-            else if (r === 6 && c === 1) cls += ' home-red safe-star';
-            else if (r === 1 && c === 8) cls += ' home-green safe-star';
-            else if (r === 8 && c === 13) cls += ' home-yellow safe-star';
-            else if (r === 13 && c === 6) cls += ' home-blue safe-star';
-            else if ((r === 2 && c === 6) || (r === 6 && c === 12) || (r === 12 && c === 8) || (r === 8 && c === 2)) cls += ' safe-star';
+        const clusterOffsets = {
+          1: [[0, 0]],
+          2: [[-1.3, 0], [1.3, 0]],
+          3: [[-1.3, -1.1], [1.3, -1.1], [0, 1.2]],
+          4: [[-1.3, -1.2], [1.3, -1.2], [-1.3, 1.2], [1.3, 1.2]]
+        };
 
-            if (r === 7 && c === 0) dirArrow = '<span style="color:#dc2626; font-weight:900;">→</span>';
-            else if (r === 0 && c === 7) dirArrow = '<span style="color:#16a34a; font-weight:900;">↓</span>';
-            else if (r === 7 && c === 14) dirArrow = '<span style="color:#ca8a04; font-weight:900;">←</span>';
-            else if (r === 14 && c === 7) dirArrow = '<span style="color:#2563eb; font-weight:900;">↑</span>';
-
-            const cellKey = `${r},${c}`;
-            const toks = cellTokens.get(cellKey) || [];
-            const sizeCls = toks.length >= 3 ? 'micro' : (toks.length === 2 ? 'mini' : '');
-            const burstHtml = this.captureCellKey === cellKey ? `<div class="ludo-capture-burst"></div>` : '';
-            const toksHtml = toks.length > 0
-              ? `<div class="ludo-tokens-stack">${toks.map(t => {
-                  const halo = t.movable ? `<span class="ludo-pin-halo"></span>` : '';
-                  return `<button type="button" ${t.movable ? `onclick="LudoEngine.moveToken(${t.tokenIdx})"` : ''} class="ludo-pin-btn ${sizeCls} ${t.movable ? 'movable' : ''} ${t.hopping ? 'hopping' : ''} ${t.rewinding ? 'rewinding' : ''}">${halo}${this.pinSvg(t.player.color)}</button>`;
-                }).join('')}</div>`
-              : dirArrow;
-            html += `<div class="${cls}">${burstHtml}${toksHtml}</div>`;
+        cellTokens.forEach((toks, cellKey) => {
+          const { r, c } = toks[0];
+          const baseLeft = ((c + 0.5) / 15) * 100;
+          const baseTop = ((r + 0.5) / 15) * 100;
+          if (this.captureCellKey === cellKey) {
+            tokensHtml += `<div class="ludo-token-slot" style="left:${baseLeft}%; top:${baseTop}%;"><div class="ludo-capture-burst"></div></div>`;
           }
-        }
-        grid.innerHTML = html;
+          const sizeCls = toks.length >= 3 ? 'micro' : (toks.length === 2 ? 'mini' : '');
+          const offs = clusterOffsets[Math.min(4, toks.length)] || clusterOffsets[4];
+          toks.forEach((t, idx) => {
+            const [ox, oy] = offs[idx % offs.length];
+            const halo = t.movable ? `<span class="ludo-pin-halo"></span>` : '';
+            tokensHtml += `<div class="ludo-token-slot" style="left:${baseLeft + ox}%; top:${baseTop + oy}%;"><button type="button" ${t.movable ? `onclick="LudoEngine.moveToken(${t.tokenIdx})"` : ''} class="ludo-pin-btn ${sizeCls} ${t.movable ? 'movable' : ''} ${t.hopping ? 'hopping' : ''} ${t.rewinding ? 'rewinding' : ''}">${halo}${this.pinSvg(t.player.color)}</button></div>`;
+          });
+        });
+
+        layer.innerHTML = tokensHtml;
       }
     };
     window.LudoEngine = LudoEngine;
