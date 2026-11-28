@@ -1,7 +1,7 @@
 {
-    "version":  "1.4.6",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.4.6/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.4.6/index.html",
-    "notes":  "Ludo 3D popping pawns, hop sound effects, full reverse-track capture rewind animation, and WINNER badge inside player corner box",
-    "releasedAt":  "2026-11-26T14:41:51Z"
+    "version":  "1.4.7",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.4.7/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.4.7/index.html",
+    "notes":  "Flagship 3D sculpted Ludo board, glossy teardrop pawns with dynamic ground shadows, 3D tumbling dice, and glossy corner pods",
+    "releasedAt":  "2026-11-28T12:22:00Z"
 }
