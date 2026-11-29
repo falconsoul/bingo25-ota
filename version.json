@@ -1,7 +1,7 @@
 {
-    "version":  "1.5.3",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.5.3/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.5.3/index.html",
-    "notes":  "Added Falcon Games Studio local control panel, centralized FALCON_STUDIO_CONFIG, and live trial preview",
-    "releasedAt":  "2026-11-29T03:21:31Z"
+    "version":  "1.5.4",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.5.4/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.5.4/index.html",
+    "notes":  "Optimized Ludo 3D dice and pawn animations with GPU-composited transforms, SVG caching, and persistent token DOM",
+    "releasedAt":  "2026-11-29T03:37:25Z"
 }
