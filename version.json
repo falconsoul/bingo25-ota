@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.0",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.0/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.0/index.html",
-    "notes":  "Real Firebase GoogleAuthProvider popup sign-in on web, visible Cloud Firestore sync status, and Sync Now buttons",
-    "releasedAt":  "2026-11-29T11:33:43Z"
+    "version":  "1.6.1",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.1/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.1/index.html",
+    "notes":  "Clean-slate Firestore sync, @username system, Leaderboard \u0026 Social",
+    "releasedAt":  "2026-11-29T13:37:55Z"
 }
