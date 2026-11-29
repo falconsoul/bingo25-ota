@@ -1,7 +1,7 @@
 {
-    "version":  "1.5.5",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.5.5/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.5.5/index.html",
-    "notes":  "Added Bot-vs-Bot Match Simulator (Ludo \u0026 Snakes), A/B weight comparison, and quick Bot Brain Presets to Falcon Games Studio",
-    "releasedAt":  "2026-11-29T03:56:21Z"
+    "version":  "1.5.6",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.5.6/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.5.6/index.html",
+    "notes":  "Per-color dice chance weights in Falcon Games Studio, 4-player online cap for Ludo/Snakes, and player-side Ludo board rotation",
+    "releasedAt":  "2026-11-29T04:36:42Z"
 }
