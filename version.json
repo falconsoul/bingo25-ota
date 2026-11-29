@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.1",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.1/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.1/index.html",
-    "notes":  "Clean-slate Firestore sync, @username system, Leaderboard \u0026 Social",
-    "releasedAt":  "2026-11-29T13:37:55Z"
+    "version":  "1.6.2",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.2/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.2/index.html",
+    "notes":  "Fix Leaderboard deduplication, @username persistence, and Friends \u0026 Social UI",
+    "releasedAt":  "2026-11-29T14:03:59Z"
 }
