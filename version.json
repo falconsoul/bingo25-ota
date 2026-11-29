@@ -1,7 +1,7 @@
 {
-    "version":  "1.5.2",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.5.2/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.5.2/index.html",
-    "notes":  "Flattened un-tilted Ludo board and floating alpha-style multi-bounce 3D rolling dice",
-    "releasedAt":  "2026-11-29T03:12:39Z"
+    "version":  "1.5.3",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.5.3/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.5.3/index.html",
+    "notes":  "Added Falcon Games Studio local control panel, centralized FALCON_STUDIO_CONFIG, and live trial preview",
+    "releasedAt":  "2026-11-29T03:21:31Z"
 }

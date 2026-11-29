@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.5.2",
+      currentVersion: "1.5.3",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -3059,8 +3059,8 @@
               <svg class="ico-svg" style="width:20px; height:20px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
             </div>
             <div style="text-align:left; min-width:0;">
-              <div style="font-family:var(--font-display); font-size:1rem; font-weight:900;">BINGO 25</div>
-              <div style="font-size:0.67rem; opacity:0.88; font-weight:700;">5×5 Indian Strategy Arcade • 2–5 Players</div>
+              <div id="home-card-bingo-title" style="font-family:var(--font-display); font-size:1rem; font-weight:900;">BINGO 25</div>
+              <div id="home-card-bingo-sub" style="font-size:0.67rem; opacity:0.88; font-weight:700;">5×5 Indian Strategy Arcade • 2–5 Players</div>
             </div>
           </div>
           <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
@@ -3072,8 +3072,8 @@
               <svg class="ico-svg" style="width:20px; height:20px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
             </div>
             <div style="text-align:left; min-width:0;">
-              <div style="font-family:var(--font-display); font-size:0.96rem; font-weight:900;">LUDO</div>
-              <div style="font-size:0.67rem; color:var(--text-secondary); font-weight:700;">4-House Classic Board Battle • 2–4 Players</div>
+              <div id="home-card-ludo-title" style="font-family:var(--font-display); font-size:0.96rem; font-weight:900;">LUDO</div>
+              <div id="home-card-ludo-sub" style="font-size:0.67rem; color:var(--text-secondary); font-weight:700;">4-House Classic Board Battle • 2–4 Players</div>
             </div>
           </div>
           <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
@@ -3085,8 +3085,8 @@
               <svg class="ico-svg" style="width:20px; height:20px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 3v18M18 3v18M6 7h12M6 12h12M6 17h12"/></svg>
             </div>
             <div style="text-align:left; min-width:0;">
-              <div style="font-family:var(--font-display); font-size:0.96rem; font-weight:900;">SNAKES &amp; LADDERS</div>
-              <div style="font-size:0.67rem; color:var(--text-secondary); font-weight:700;">1–100 Climb &amp; Slide Race • 2–4 Players</div>
+              <div id="home-card-snakes-title" style="font-family:var(--font-display); font-size:0.96rem; font-weight:900;">SNAKES &amp; LADDERS</div>
+              <div id="home-card-snakes-sub" style="font-size:0.67rem; color:var(--text-secondary); font-weight:700;">1–100 Climb &amp; Slide Race • 2–4 Players</div>
             </div>
           </div>
           <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
@@ -4374,7 +4374,95 @@
       }
     }
 
+    const FALCON_STUDIO_CONFIG = {
+      "botAI": {
+        "botMoveDelayMs": 650,
+        "hopDurationMs": 95,
+        "captureWeight": 120,
+        "homeWeight": 110,
+        "safeStarWeight": 60,
+        "deploySixWeight": 85,
+        "threatPenalty": 65,
+        "fairDiceMode": "crypto"
+      },
+      "uiText": {
+        "appName": "Falcon Games",
+        "bingoTitle": "BINGO 25",
+        "bingoSubtitle": "5×5 Indian Strategy Arcade • 2–5 Players",
+        "ludoTitle": "LUDO",
+        "ludoSubtitle": "4-House Classic Board Battle • 2–4 Players",
+        "snakesTitle": "SNAKES & LADDERS",
+        "snakesSubtitle": "1–100 Climb & Slide Race • 2–4 Players",
+        "calloutWin": "WINNER!",
+        "calloutCapture": "CAPTURED!",
+        "calloutHome": "HOME!",
+        "questWinLabel": "Win 1 Match in Any Game",
+        "questActionLabel": "Capture a Token or Climb a Ladder",
+        "questPlayLabel": "Complete 2 Matches"
+      },
+      "visualsAudio": {
+        "defaultTheme": "saga",
+        "accentOverride": "",
+        "bgOverride": "",
+        "soundEnabled": true,
+        "soundVolume": 1,
+        "hopSoundEnabled": true,
+        "captureSoundEnabled": true,
+        "animationIntensity": 1
+      }
+    };
+    window.FALCON_STUDIO_CONFIG = FALCON_STUDIO_CONFIG;
+
+    function applyStudioConfig(incoming) {
+      if (!incoming || typeof incoming !== 'object') return;
+      ['botAI', 'uiText', 'visualsAudio'].forEach(sec => {
+        if (incoming[sec] && typeof incoming[sec] === 'object') {
+          Object.assign(FALCON_STUDIO_CONFIG[sec], incoming[sec]);
+        }
+      });
+      FALCON_STUDIO_CONFIG.botAI.fairDiceMode = 'crypto';
+      const ui = FALCON_STUDIO_CONFIG.uiText;
+      const va = FALCON_STUDIO_CONFIG.visualsAudio;
+      if (ui.appName) document.title = ui.appName;
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el && typeof val === 'string') el.textContent = val; };
+      setTxt('home-card-bingo-title', ui.bingoTitle);
+      setTxt('home-card-bingo-sub', ui.bingoSubtitle);
+      setTxt('home-card-ludo-title', ui.ludoTitle);
+      setTxt('home-card-ludo-sub', ui.ludoSubtitle);
+      setTxt('home-card-snakes-title', ui.snakesTitle);
+      setTxt('home-card-snakes-sub', ui.snakesSubtitle);
+      if (typeof FalconDailyQuests !== 'undefined') {
+        FalconDailyQuests.QUEST_DEFS[0].label = ui.questWinLabel;
+        FalconDailyQuests.QUEST_DEFS[1].label = ui.questActionLabel;
+        FalconDailyQuests.QUEST_DEFS[2].label = ui.questPlayLabel;
+        FalconDailyQuests.render();
+      }
+      if (typeof state !== 'undefined') {
+        state.soundEnabled = Boolean(va.soundEnabled);
+        state.botSpeed = Number(FALCON_STUDIO_CONFIG.botAI.botMoveDelayMs) || 650;
+        if (va.defaultTheme && typeof applyThemeClass === 'function') {
+          state.theme = va.defaultTheme;
+          applyThemeClass();
+        }
+      }
+      const root = document.documentElement;
+      if (va.accentOverride) root.style.setProperty('--accent-primary', va.accentOverride);
+      else root.style.removeProperty('--accent-primary');
+      if (va.bgOverride) root.style.setProperty('--bg-app', va.bgOverride);
+      else root.style.removeProperty('--bg-app');
+    }
+    window.applyStudioConfig = applyStudioConfig;
+
+    window.addEventListener('message', (ev) => {
+      if (ev && ev.data && ev.data.type === 'FALCON_STUDIO_PREVIEW' && ev.data.config) {
+        applyStudioConfig(ev.data.config);
+      }
+    });
+
     function playTone(freq, type = 'sine', duration = 0.12, delay = 0, gainVal = 0.12, slideToFreq = null) {
+      if (FALCON_STUDIO_CONFIG && FALCON_STUDIO_CONFIG.visualsAudio && !FALCON_STUDIO_CONFIG.visualsAudio.soundEnabled) return;
+      const vol = (FALCON_STUDIO_CONFIG && FALCON_STUDIO_CONFIG.visualsAudio) ? Number(FALCON_STUDIO_CONFIG.visualsAudio.soundVolume ?? 1) : 1;
+      if (vol <= 0) return;
       const ctx = getAudioCtx();
       if (!ctx) return;
       try {
@@ -4384,7 +4472,7 @@
         const start = ctx.currentTime + delay;
         osc.frequency.setValueAtTime(freq, start);
         if (slideToFreq) osc.frequency.exponentialRampToValueAtTime(slideToFreq, start + duration);
-        gain.gain.setValueAtTime(gainVal, start);
+        gain.gain.setValueAtTime(Math.max(0.001, gainVal * vol), start);
         gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
         osc.connect(gain);
         gain.connect(ctx.destination);
@@ -4430,11 +4518,13 @@
         playTone(280, 'triangle', 0.06, 0.12, 0.09, 360);
       },
       playCaptureCrash() {
+        if (!FALCON_STUDIO_CONFIG.visualsAudio.captureSoundEnabled) return;
         triggerHaptic([45, 25, 65]);
         playTone(180, 'sawtooth', 0.14, 0, 0.14, 70);
         playTone(520, 'triangle', 0.16, 0.04, 0.14, 260);
       },
       playLudoHop(step = 0) {
+        if (!FALCON_STUDIO_CONFIG.visualsAudio.hopSoundEnabled) return;
         triggerHaptic(14);
         const notes = [523.25, 587.33, 659.25, 783.99, 880.00];
         const freq = notes[step % notes.length];
@@ -9063,18 +9153,19 @@
       },
 
       pickBestBotMove(player, movable, roll) {
+        const aiCfg = FALCON_STUDIO_CONFIG.botAI;
         let bestIdx = movable[0];
         let bestScore = -999;
         movable.forEach(tIdx => {
           const prog = player.tokens[tIdx];
           let score = prog * 0.5;
           if (prog === -1 && roll === 6) {
-            score = 85;
+            score = aiCfg.deploySixWeight;
           } else {
             const nextProg = prog + roll;
             const curTrack = this.getTrackIndex(player.houseId, prog);
             const nextTrack = this.getTrackIndex(player.houseId, nextProg);
-            if (nextProg === 56) score += 110;
+            if (nextProg === 56) score += aiCfg.homeWeight;
             else if (nextProg >= 51) score += 65;
 
             if (curTrack >= 0 && !LUDO_SAFE_INDICES.has(curTrack)) {
@@ -9087,15 +9178,15 @@
 
             if (nextTrack >= 0) {
               if (LUDO_SAFE_INDICES.has(nextTrack)) {
-                score += 60;
+                score += aiCfg.safeStarWeight;
               } else {
                 const hits = this.players.some(op => op.houseId !== player.houseId && op.tokens.some(opP => this.getTrackIndex(op.houseId, opP) === nextTrack));
-                if (hits) score += 120;
+                if (hits) score += aiCfg.captureWeight;
                 const inDanger = this.players.some(op => op.houseId !== player.houseId && op.tokens.some(opP => {
                   const opT = this.getTrackIndex(op.houseId, opP);
                   return opT >= 0 && ((nextTrack - opT + 52) % 52) >= 1 && ((nextTrack - opT + 52) % 52) <= 6;
                 }));
-                if (inDanger) score -= 65;
+                if (inDanger) score -= aiCfg.threatPenalty;
               }
             }
           }
@@ -9121,17 +9212,18 @@
         }
 
         this.animating = true;
+        const hopMs = Math.max(30, Number(FALCON_STUDIO_CONFIG.botAI.hopDurationMs) || 95);
         if (cur.tokens[tokenIdx] === -1) {
           cur.tokens[tokenIdx] = 0;
           BingoAudioFX.playLudoHop(0);
           this.render(cur.houseId, tokenIdx);
-          await new Promise(r => setTimeout(r, 95));
+          await new Promise(r => setTimeout(r, hopMs));
         } else {
           for (let s = 0; s < roll; s++) {
             cur.tokens[tokenIdx] += 1;
             BingoAudioFX.playLudoHop(s);
             this.render(cur.houseId, tokenIdx);
-            await new Promise(r => setTimeout(r, 95));
+            await new Promise(r => setTimeout(r, hopMs));
           }
         }
 
@@ -9140,7 +9232,7 @@
         if (finalProg === 56) {
           bonusTurn = true;
           BingoAudioFX.playHomeChord();
-          if (typeof showComboCallout === 'function') showComboCallout('HOME!', cur.color);
+          if (typeof showComboCallout === 'function') showComboCallout(FALCON_STUDIO_CONFIG.uiText.calloutHome || 'HOME!', cur.color);
           showToast(`${cur.name} reached HOME!`, true);
         } else {
           const trackIdx = this.getTrackIndex(cur.houseId, finalProg);
@@ -9165,7 +9257,7 @@
                 boardBox.classList.add('impact-shake');
               }
               BingoAudioFX.playCaptureCrash();
-              if (typeof showComboCallout === 'function') showComboCallout('CAPTURED!', '#ef4444');
+              if (typeof showComboCallout === 'function') showComboCallout(FALCON_STUDIO_CONFIG.uiText.calloutCapture || 'CAPTURED!', '#ef4444');
               if (!cur.isBot && typeof FalconDailyQuests !== 'undefined') FalconDailyQuests.recordProgress('action1', 1);
               showToast(`${cur.name} CAPTURED ${victims[0].op.name}!`, true);
               this.render();
@@ -9199,7 +9291,7 @@
           if (cur.rank === 1) {
             BingoAudioFX.playBingoJackpot();
             recordArcadeWin('Ludo', cur.name, !cur.isBot);
-            if (typeof showComboCallout === 'function') showComboCallout('WINNER!', '#fbbf24');
+            if (typeof showComboCallout === 'function') showComboCallout(FALCON_STUDIO_CONFIG.uiText.calloutWin || 'WINNER!', '#fbbf24');
             showToast(`${cur.name} WINS LUDO!`, true);
           } else {
             BingoAudioFX.playHomeChord();
@@ -9258,7 +9350,8 @@
         if (this.isOnline && !online.isHost) return;
         const cur = this.players[this.turnIdx];
         if (cur && cur.isBot && this.phase === 'roll') {
-          this.botTimer = setTimeout(() => this.rollDice(true), Math.max(400, state.botSpeed || 650));
+          const delay = Math.max(200, Number(FALCON_STUDIO_CONFIG.botAI.botMoveDelayMs) || state.botSpeed || 650);
+          this.botTimer = setTimeout(() => this.rollDice(true), delay);
         }
       },
 
