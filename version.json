@@ -1,7 +1,7 @@
 {
-    "version":  "1.5.4",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.5.4/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.5.4/index.html",
-    "notes":  "Optimized Ludo 3D dice and pawn animations with GPU-composited transforms, SVG caching, and persistent token DOM",
-    "releasedAt":  "2026-11-29T03:37:25Z"
+    "version":  "1.5.5",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.5.5/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.5.5/index.html",
+    "notes":  "Added Bot-vs-Bot Match Simulator (Ludo \u0026 Snakes), A/B weight comparison, and quick Bot Brain Presets to Falcon Games Studio",
+    "releasedAt":  "2026-11-29T03:56:21Z"
 }

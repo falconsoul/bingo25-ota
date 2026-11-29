@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.5.4",
+      currentVersion: "1.5.5",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -9937,6 +9937,242 @@
       }
     };
     window.SnakesEngine = SnakesEngine;
+
+    // ========================================================================
+    // FALCON BOT SIMULATOR (HEADLESS BATCH + LIVE WATCH)
+    // ========================================================================
+    const FalconBotSimulator = {
+      pickLudoMove(players, player, movable, roll, w) {
+        let bestIdx = movable[0];
+        let bestScore = -9999;
+        movable.forEach(tIdx => {
+          const prog = player.tokens[tIdx];
+          let score = prog * 0.5;
+          if (prog === -1 && roll === 6) {
+            score = Number(w.deploySixWeight ?? 85);
+          } else {
+            const nextProg = prog + roll;
+            const curTrack = LudoEngine.getTrackIndex(player.houseId, prog);
+            const nextTrack = LudoEngine.getTrackIndex(player.houseId, nextProg);
+            if (nextProg === 56) score += Number(w.homeWeight ?? 110);
+            else if (nextProg >= 51) score += 65;
+
+            if (curTrack >= 0 && !LUDO_SAFE_INDICES.has(curTrack)) {
+              const threatened = players.some(op => op.houseId !== player.houseId && op.tokens.some(opP => {
+                const opT = LudoEngine.getTrackIndex(op.houseId, opP);
+                return opT >= 0 && ((curTrack - opT + 52) % 52) >= 1 && ((curTrack - opT + 52) % 52) <= 6;
+              }));
+              if (threatened) score += 75;
+            }
+
+            if (nextTrack >= 0) {
+              if (LUDO_SAFE_INDICES.has(nextTrack)) {
+                score += Number(w.safeStarWeight ?? 60);
+              } else {
+                const hits = players.some(op => op.houseId !== player.houseId && op.tokens.some(opP => LudoEngine.getTrackIndex(op.houseId, opP) === nextTrack));
+                if (hits) score += Number(w.captureWeight ?? 120);
+                const inDanger = players.some(op => op.houseId !== player.houseId && op.tokens.some(opP => {
+                  const opT = LudoEngine.getTrackIndex(op.houseId, opP);
+                  return opT >= 0 && ((nextTrack - opT + 52) % 52) >= 1 && ((nextTrack - opT + 52) % 52) <= 6;
+                }));
+                if (inDanger) score -= Number(w.threatPenalty ?? 65);
+              }
+            }
+          }
+          if (score > bestScore) { bestScore = score; bestIdx = tIdx; }
+        });
+        return bestIdx;
+      },
+
+      runLudoBatch({ matches = 25, weightsA, weightsB, compareAB = false } = {}) {
+        const t0 = performance.now();
+        const wA = weightsA || FALCON_STUDIO_CONFIG.botAI;
+        const wB = weightsB || FALCON_STUDIO_CONFIG.botAI;
+        const count = Math.min(200, Math.max(1, parseInt(matches, 10) || 25));
+        const winsByColor = { Red: 0, Green: 0, Blue: 0, Yellow: 0 };
+        let totalTurns = 0;
+        let captures = 0;
+        let winsA = 0;
+        let winsB = 0;
+        const houseOrder = [3, 0, 1, 2]; // Blue, Red, Green, Yellow
+
+        for (let m = 0; m < count; m++) {
+          const players = houseOrder.map((hId, sIdx) => ({
+            houseId: hId,
+            name: LUDO_HOUSES[hId].name,
+            profile: (compareAB && (sIdx % 2 === 1)) ? 'B' : 'A',
+            weights: (compareAB && (sIdx % 2 === 1)) ? wB : wA,
+            tokens: [-1, -1, -1, -1]
+          }));
+          let turnIdx = 0;
+          let sixes = 0;
+          let turns = 0;
+          let winner = null;
+
+          while (!winner && turns < 2400) {
+            turns += 1;
+            const cur = players[turnIdx];
+            const roll = cryptoRandomDie();
+            if (roll === 6) {
+              sixes += 1;
+              if (sixes >= 3) {
+                sixes = 0;
+                turnIdx = (turnIdx + 1) % 4;
+                continue;
+              }
+            } else {
+              sixes = 0;
+            }
+
+            const movable = LudoEngine.getMovableTokens(cur, roll);
+            if (movable.length === 0) {
+              turnIdx = (turnIdx + 1) % 4;
+              continue;
+            }
+
+            const chosen = this.pickLudoMove(players, cur, movable, roll, cur.weights);
+            const curProg = cur.tokens[chosen];
+            cur.tokens[chosen] = curProg === -1 ? 0 : curProg + roll;
+            let bonus = roll === 6;
+            const finalProg = cur.tokens[chosen];
+
+            if (finalProg === 56) {
+              bonus = true;
+            } else {
+              const tIdx = LudoEngine.getTrackIndex(cur.houseId, finalProg);
+              if (tIdx >= 0 && !LUDO_SAFE_INDICES.has(tIdx)) {
+                players.forEach(op => {
+                  if (op.houseId === cur.houseId) return;
+                  op.tokens.forEach((opP, opT) => {
+                    if (LudoEngine.getTrackIndex(op.houseId, opP) === tIdx) {
+                      op.tokens[opT] = -1;
+                      captures += 1;
+                      bonus = true;
+                    }
+                  });
+                });
+              }
+            }
+
+            if (cur.tokens.every(p => p === 56)) {
+              winner = cur;
+              break;
+            }
+            if (!bonus) turnIdx = (turnIdx + 1) % 4;
+          }
+
+          totalTurns += turns;
+          if (winner) {
+            winsByColor[winner.name] = (winsByColor[winner.name] || 0) + 1;
+            if (winner.profile === 'A') winsA += 1;
+            else winsB += 1;
+          }
+        }
+
+        return {
+          gameMode: 'ludo',
+          matches: count,
+          avgTurns: Number((totalTurns / count).toFixed(1)),
+          captures,
+          winsByColor,
+          compareAB: Boolean(compareAB),
+          winsA,
+          winsB,
+          elapsedMs: Math.round(performance.now() - t0)
+        };
+      },
+
+      runSnakesBatch({ matches = 25 } = {}) {
+        const t0 = performance.now();
+        const count = Math.min(200, Math.max(1, parseInt(matches, 10) || 25));
+        const names = ['Red', 'Green', 'Blue', 'Yellow'];
+        const winsByColor = { Red: 0, Green: 0, Blue: 0, Yellow: 0 };
+        let totalTurns = 0;
+        let laddersClimbed = 0;
+        let snakesSlid = 0;
+
+        for (let m = 0; m < count; m++) {
+          const pos = [1, 1, 1, 1];
+          let turnIdx = 0;
+          let turns = 0;
+          let winnerIdx = -1;
+
+          while (winnerIdx === -1 && turns < 1500) {
+            turns += 1;
+            const roll = cryptoRandomDie();
+            if (pos[turnIdx] + roll <= 100) {
+              pos[turnIdx] += roll;
+              const jump = SNAKES_LADDERS_MAP[pos[turnIdx]];
+              if (jump) {
+                if (jump > pos[turnIdx]) laddersClimbed += 1;
+                else snakesSlid += 1;
+                pos[turnIdx] = jump;
+              }
+              if (pos[turnIdx] === 100) {
+                winnerIdx = turnIdx;
+                break;
+              }
+            }
+            turnIdx = (turnIdx + 1) % 4;
+          }
+
+          totalTurns += turns;
+          if (winnerIdx >= 0) {
+            winsByColor[names[winnerIdx]] += 1;
+          }
+        }
+
+        return {
+          gameMode: 'snakes',
+          matches: count,
+          avgTurns: Number((totalTurns / count).toFixed(1)),
+          captures: laddersClimbed,
+          snakesSlid,
+          winsByColor,
+          compareAB: false,
+          winsA: 0,
+          winsB: 0,
+          elapsedMs: Math.round(performance.now() - t0)
+        };
+      },
+
+      watchLiveMatch(gameMode = 'ludo', delayMs = 320) {
+        FALCON_STUDIO_CONFIG.botAI.botMoveDelayMs = Math.max(200, Number(delayMs) || 320);
+        const bots = [
+          { name: 'Bot Blue', isBot: true },
+          { name: 'Bot Red', isBot: true },
+          { name: 'Bot Green', isBot: true },
+          { name: 'Bot Yellow', isBot: true }
+        ];
+        if (gameMode === 'snakes') {
+          SnakesEngine.startFromSetup([
+            { name: 'Bot Red', isBot: true },
+            { name: 'Bot Green', isBot: true },
+            { name: 'Bot Blue', isBot: true },
+            { name: 'Bot Yellow', isBot: true }
+          ]);
+        } else {
+          LudoEngine.startFromSetup(bots);
+        }
+      }
+    };
+    window.FalconBotSimulator = FalconBotSimulator;
+
+    window.addEventListener('message', (ev) => {
+      if (!ev || !ev.data) return;
+      if (ev.data.type === 'FALCON_SIM_RUN') {
+        const p = ev.data.payload || {};
+        const result = p.gameMode === 'snakes'
+          ? FalconBotSimulator.runSnakesBatch(p)
+          : FalconBotSimulator.runLudoBatch(p);
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'FALCON_SIM_RESULT', result }, '*');
+        }
+      } else if (ev.data.type === 'FALCON_SIM_WATCH') {
+        const p = ev.data.payload || {};
+        FalconBotSimulator.watchLiveMatch(p.gameMode || 'ludo', p.delayMs || 320);
+      }
+    });
 
     window.onload = function () {
       window.__BINGO_OTA_ONLOAD_RAN__ = true;
