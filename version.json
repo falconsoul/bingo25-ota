@@ -1,7 +1,7 @@
 {
-    "version":  "1.5.1",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.5.1/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.5.1/index.html",
-    "notes":  "True 6-face 3D cube dice (.dice-scene/.dice-cube) with isometric resting tilt and 3D pop-up Ludo board housing",
-    "releasedAt":  "2026-11-28T13:28:22Z"
+    "version":  "1.5.2",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.5.2/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.5.2/index.html",
+    "notes":  "Flattened un-tilted Ludo board and floating alpha-style multi-bounce 3D rolling dice",
+    "releasedAt":  "2026-11-29T03:12:39Z"
 }
