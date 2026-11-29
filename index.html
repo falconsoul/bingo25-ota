@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.5.8",
+      currentVersion: "1.5.9",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -4219,6 +4219,9 @@
     <div id="toast" class="toast" role="status"></div>
   </div>
 
+  <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script>
     if (!window.__BINGO_OTA_SWAPPING__) {
     /**
@@ -4244,6 +4247,18 @@
     const GOOGLE_AUTH_CONFIG = {
       webClientId: window.BINGO_GOOGLE_CLIENT_ID || FIREBASE_CONFIG.webClientId
     };
+    function getFirestoreDb() {
+      try {
+        if (!window.firebase) return null;
+        if (Array.isArray(window.firebase.apps) && window.firebase.apps.length === 0 && typeof window.firebase.initializeApp === 'function') {
+          window.firebase.initializeApp(FIREBASE_CONFIG);
+        }
+        return typeof window.firebase.firestore === 'function' ? window.firebase.firestore() : null;
+      } catch (e) {
+        return null;
+      }
+    }
+    window.getFirestoreDb = getFirestoreDb;
     const BINGO_LETTERS = ['B', 'I', 'N', 'G', 'O'];
     const AVATAR_POOL = ['🦁', '🐯', '🦊', '🐼', '🚀', '👑', '⚡', '🍀', '🐉', '🦄', '🎯', '🔥'];
 
@@ -4972,6 +4987,9 @@
       try {
         const key = typeof BingoAuth !== 'undefined' ? BingoAuth.getStatsKey() : STORAGE_KEY_STATS;
         localStorage.setItem(key, JSON.stringify(offlineStats));
+        if (typeof BingoAuth !== 'undefined' && typeof BingoAuth.syncCloudUserProfile === 'function' && BingoAuth.isSignedInNonAnonymous()) {
+          BingoAuth.syncCloudUserProfile();
+        }
       } catch (e) {}
     }
 
@@ -7531,16 +7549,48 @@
               localStorage.setItem(targetKey, JSON.stringify(existing));
             }
           }
-          if (window.firebase && typeof window.firebase.firestore === 'function') {
+          const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
+          if (db) {
             const u = this.currentUser || {};
-            window.firebase.firestore().collection('users').doc(uid).set({
+            db.collection('users').doc(uid).set({
               displayName: u.name || 'Player',
               email: u.email || '',
+              avatar: u.avatar || '🦁',
               photoURL: u.photoURL || '',
               stats: JSON.parse(localStorage.getItem(targetKey) || guestRaw),
               updatedAt: Date.now()
             }, { merge: true }).catch(() => {});
           }
+        } catch (e) {}
+      },
+
+      syncCloudUserProfile() {
+        try {
+          if (!this.currentUser || !this.isSignedInNonAnonymous()) return;
+          const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
+          if (!db) return;
+          const u = this.currentUser;
+          const aw = (offlineStats && offlineStats.arcadeWins) || {};
+          const tw = (offlineStats && offlineStats.wins && offlineStats.wins[0]) || 0;
+          const xp = (offlineStats && offlineStats.xp) || 0;
+          const played = Math.max(tw, (offlineStats && offlineStats.gamesPlayed) || 0);
+          const friendCode = typeof FalconSocial !== 'undefined' ? FalconSocial.getFriendCode(u.uid) : '';
+          db.collection('users').doc(u.uid).set({
+            uid: u.uid,
+            displayName: u.name || 'Player',
+            email: u.email || '',
+            avatar: u.avatar || '🦁',
+            photoURL: u.photoURL || '',
+            friendCode,
+            xp,
+            level: Math.floor(xp / 250) + 1,
+            totalWins: tw,
+            bingoStats: { wins: aw.bingo || 0, played },
+            ludoStats: { wins: aw.ludo || 0, played, captures: offlineStats.ludoCaptures || 0 },
+            snakesStats: { wins: aw.snakes || 0, played },
+            stats: offlineStats,
+            updatedAt: Date.now()
+          }, { merge: true }).catch(() => {});
         } catch (e) {}
       },
 
@@ -7556,6 +7606,7 @@
           }
           saveOnlineProfilePrefs(user.name, user.avatar || '🦁');
           saveGameToStorage();
+          if (this.isSignedInNonAnonymous()) this.syncCloudUserProfile();
         }
         refreshHomeUI();
         refreshOnlineEntryProfile();
@@ -10652,12 +10703,13 @@
         let rows = this.getLocalPlayers();
 
         try {
-          if (window.firebase && typeof window.firebase.firestore === 'function') {
+          const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
+          if (db) {
             const orderField = this.activeTab === 'bingo' ? 'bingoStats.wins'
               : this.activeTab === 'ludo' ? 'ludoStats.wins'
               : this.activeTab === 'snakes' ? 'snakesStats.wins'
               : 'totalWins';
-            const snap = await window.firebase.firestore().collection('users').orderBy(orderField, 'desc').limit(25).get();
+            const snap = await db.collection('users').orderBy(orderField, 'desc').limit(25).get();
             if (snap && !snap.empty) {
               rows = snap.docs.map(doc => {
                 const d = doc.data() || {};
@@ -10793,8 +10845,9 @@
           localStorage.setItem(STORAGE_KEY_PRESENCE, JSON.stringify(all));
         } catch (e) {}
         try {
-          if (window.firebase && typeof window.firebase.firestore === 'function') {
-            window.firebase.firestore().collection('presence').doc(uid).set({
+          const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
+          if (db) {
+            db.collection('presence').doc(uid).set({
               uid, status, updatedAt: Date.now()
             }, { merge: true }).catch(() => {});
           }
@@ -10979,8 +11032,9 @@
           if (this.inviteChannel) this.inviteChannel.postMessage({ type: 'room_invite', invite });
         } catch (e) {}
         try {
-          if (window.firebase && typeof window.firebase.firestore === 'function') {
-            window.firebase.firestore().collection('roomInvites').doc(invite.id).set(invite).catch(() => {});
+          const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
+          if (db) {
+            db.collection('roomInvites').doc(invite.id).set(invite).catch(() => {});
           }
         } catch (e) {}
         showToast('Room invite sent!');
@@ -10989,8 +11043,9 @@
 
       subscribeInvites() {
         try {
-          if (window.firebase && typeof window.firebase.firestore === 'function' && BingoAuth.currentUser) {
-            window.firebase.firestore().collection('roomInvites')
+          const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
+          if (db && BingoAuth.currentUser) {
+            db.collection('roomInvites')
               .where('toUid', '==', BingoAuth.currentUser.uid)
               .where('status', '==', 'pending')
               .onSnapshot((snap) => {

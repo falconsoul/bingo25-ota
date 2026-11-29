@@ -1,7 +1,7 @@
 {
-    "version":  "1.5.8",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.5.8/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.5.8/index.html",
-    "notes":  "Added In-App Leaderboard, Roblox-style Friends \u0026 Live Room Invites, and Studio Players \u0026 Stats Directory",
-    "releasedAt":  "2026-11-29T10:41:21Z"
+    "version":  "1.5.9",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.5.9/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.5.9/index.html",
+    "notes":  "Initialized Cloud Firestore SDK (bingo-25-9737e) with immediate Google sign-in profile sync and Studio Firestore status + Seed Test Players",
+    "releasedAt":  "2026-11-29T11:07:17Z"
 }
