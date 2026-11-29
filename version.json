@@ -1,7 +1,7 @@
 {
-    "version":  "1.5.7",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.5.7/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.5.7/index.html",
-    "notes":  "Require non-anonymous sign-in for Online Multiplayer across Bingo 25, Ludo, and Snakes \u0026 Ladders with auto-resume and guest stats migration",
-    "releasedAt":  "2026-11-29T05:32:20Z"
+    "version":  "1.5.8",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.5.8/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.5.8/index.html",
+    "notes":  "Added In-App Leaderboard, Roblox-style Friends \u0026 Live Room Invites, and Studio Players \u0026 Stats Directory",
+    "releasedAt":  "2026-11-29T10:41:21Z"
 }

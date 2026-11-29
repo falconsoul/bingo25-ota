@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.5.7",
+      currentVersion: "1.5.8",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -2389,6 +2389,108 @@
       padding: 5px 6px 5px 10px;
       flex-shrink: 0;
     }
+    .home-social-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+    .home-social-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 10px;
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-card);
+      color: var(--text-primary);
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .lb-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .lb-tab-btn {
+      padding: 7px 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-muted);
+      color: var(--text-muted);
+      font-size: 0.68rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .lb-tab-btn.active {
+      background: var(--accent-primary);
+      color: #fff;
+      border-color: transparent;
+    }
+    .lb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border-subtle);
+    }
+    .lb-row.me {
+      border-color: #fbbf24;
+      background: rgba(251, 191, 36, 0.14);
+    }
+    .lb-rank {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.74rem;
+      font-weight: 900;
+      background: var(--surface-card);
+      flex-shrink: 0;
+    }
+    .lb-rank.r1 { background: linear-gradient(135deg, #fde047, #f59e0b); color: #1e1052; }
+    .lb-rank.r2 { background: linear-gradient(135deg, #e2e8f0, #94a3b8); color: #0f172a; }
+    .lb-rank.r3 { background: linear-gradient(135deg, #fdba74, #c2410c); color: #fff; }
+    .presence-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #64748b;
+      flex-shrink: 0;
+    }
+    .presence-dot.online { background: #10b981; box-shadow: 0 0 6px #10b981; }
+    .presence-dot.lobby { background: #3b82f6; box-shadow: 0 0 6px #3b82f6; }
+    .presence-dot.match { background: #f59e0b; box-shadow: 0 0 6px #f59e0b; }
+    .live-invite-banner {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + 10px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-140%);
+      width: min(350px, calc(100vw - 20px));
+      background: var(--surface-card);
+      border: 1.5px solid #fbbf24;
+      border-radius: 16px;
+      padding: 10px 12px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      z-index: 95;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: auto;
+    }
+    .live-invite-banner.visible {
+      transform: translateX(-50%) translateY(0);
+    }
     .home-join-input {
       flex: 1;
       min-width: 0;
@@ -3099,6 +3201,17 @@
           <input type="text" id="home-join-code-input" class="home-join-input" maxlength="8" placeholder="JOIN ROOM (6-CHAR CODE)" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')" onkeydown="if(event.key==='Enter') joinOnlineFromHome()" />
           <button type="button" onclick="joinOnlineFromHome()" class="btn btn-primary" style="padding:6px 12px; font-size:0.74rem; border-radius:11px;">Join</button>
         </div>
+        <div class="home-social-row">
+          <button type="button" id="home-leaderboard-btn" onclick="FalconLeaderboard.open()" class="home-social-btn">
+            <svg class="ico-svg" style="color:#fbbf24;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>
+            <span>Leaderboard</span>
+          </button>
+          <button type="button" id="home-friends-btn" onclick="requireOnlineSignIn(() => FalconSocial.open())" class="home-social-btn">
+            <svg class="ico-svg" style="color:var(--accent-secondary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Friends</span>
+            <span id="home-friends-badge" class="seat-badge live" style="display:none; font-size:0.6rem; padding:1px 5px;">0</span>
+          </button>
+        </div>
       </div>
 
       <button type="button" onclick="openTermsSheet()" class="home-footer-link" style="color:var(--text-muted);">
@@ -3733,9 +3846,10 @@
           <div class="online-code-card">
             <div style="font-size:0.68rem; font-weight:800; opacity:0.86; text-transform:uppercase; letter-spacing:0.08em;">Share Room Code</div>
             <div id="lobby-room-code" class="online-code-value">------</div>
-            <div style="display:flex; justify-content:center; gap:8px;">
-              <button type="button" onclick="copyRoomCode()" class="btn" style="background:rgba(255,255,255,0.18); color:#fff; padding:6px 12px; font-size:0.76rem;">📋 Copy Code</button>
-              <button type="button" onclick="shareRoomInvite()" class="btn" style="background:rgba(255,255,255,0.18); color:#fff; padding:6px 12px; font-size:0.76rem;">📤 Share Invite</button>
+            <div style="display:flex; justify-content:center; gap:6px; flex-wrap:wrap;">
+              <button type="button" onclick="copyRoomCode()" class="btn" style="background:rgba(255,255,255,0.18); color:#fff; padding:6px 10px; font-size:0.74rem;">Copy Code</button>
+              <button type="button" onclick="shareRoomInvite()" class="btn" style="background:rgba(255,255,255,0.18); color:#fff; padding:6px 10px; font-size:0.74rem;">Share</button>
+              <button type="button" id="lobby-invite-friends-btn" onclick="FalconSocial.openInvitePicker()" class="btn" style="background:rgba(251,191,36,0.28); border:1px solid rgba(251,191,36,0.6); color:#fff; padding:6px 10px; font-size:0.74rem;">Invite Friends</button>
             </div>
             <div id="lobby-conn-status" style="font-size:0.7rem; font-weight:700; margin-top:8px; opacity:0.92;">Connecting...</div>
           </div>
@@ -3810,6 +3924,70 @@
         <div id="avatar-picker-grid" class="avatar-grid"></div>
         <input type="text" id="rename-input" maxlength="14" placeholder="Player name" style="width:100%; padding:11px 14px; border-radius:13px; border:2px solid var(--border-subtle); background:var(--surface-muted); color:var(--text-main); font-size:0.95rem; font-weight:800; margin-bottom:12px;" />
         <button type="button" onclick="savePlayerProfile()" class="btn btn-primary" style="width:100%; padding:12px;">Save Profile</button>
+      </div>
+    </div>
+
+    <!-- ========================================================================
+         LIVE ROOM INVITE POP-UP BANNER (#live-invite-banner)
+         ======================================================================== -->
+    <div id="live-invite-banner" class="live-invite-banner" role="alert" aria-live="polite">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+          <span id="live-invite-avatar" style="font-size:1.35rem; flex-shrink:0;">🚀</span>
+          <div style="min-width:0;">
+            <div id="live-invite-title" style="font-size:0.8rem; font-weight:900; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Friend invited you!</div>
+            <div id="live-invite-sub" style="font-size:0.7rem; color:var(--text-secondary);">Ludo • Room ------</div>
+          </div>
+        </div>
+        <span class="seat-badge live" style="font-size:0.62rem;">LIVE</span>
+      </div>
+      <div style="display:grid; grid-template-columns:1.4fr 1fr; gap:8px;">
+        <button type="button" id="live-invite-join-btn" onclick="FalconSocial.acceptInvite()" class="btn btn-primary" style="padding:8px; font-size:0.78rem;">Join Room</button>
+        <button type="button" id="live-invite-decline-btn" onclick="FalconSocial.declineInvite()" class="btn btn-ghost" style="padding:8px; font-size:0.78rem;">Decline</button>
+      </div>
+    </div>
+
+    <!-- ========================================================================
+         LEADERBOARD MODAL (#leaderboard-modal)
+         ======================================================================== -->
+    <div id="leaderboard-modal" class="modal-backdrop" onclick="if(event.target===this) FalconLeaderboard.close()">
+      <div class="bottom-sheet" style="max-height:84vh; display:flex; flex-direction:column;">
+        <div class="sheet-handle"></div>
+        <div class="modal-header">
+          <h2 class="modal-title">Leaderboard</h2>
+          <button type="button" onclick="FalconLeaderboard.close()" class="close-btn">✕</button>
+        </div>
+        <div class="lb-tabs">
+          <button type="button" class="lb-tab-btn active" onclick="FalconLeaderboard.setTab('overall', this)">Overall</button>
+          <button type="button" class="lb-tab-btn" onclick="FalconLeaderboard.setTab('bingo', this)">Bingo 25</button>
+          <button type="button" class="lb-tab-btn" onclick="FalconLeaderboard.setTab('ludo', this)">Ludo</button>
+          <button type="button" class="lb-tab-btn" onclick="FalconLeaderboard.setTab('snakes', this)">Snakes</button>
+        </div>
+        <div id="leaderboard-list" style="overflow-y:auto; display:flex; flex-direction:column; gap:6px; padding-bottom:8px;"></div>
+      </div>
+    </div>
+
+    <!-- ========================================================================
+         SOCIAL / FRIENDS MODAL (#social-modal)
+         ======================================================================== -->
+    <div id="social-modal" class="modal-backdrop" onclick="if(event.target===this) FalconSocial.close()">
+      <div class="bottom-sheet" style="max-height:86vh; display:flex; flex-direction:column;">
+        <div class="sheet-handle"></div>
+        <div class="modal-header">
+          <h2 id="social-modal-title" class="modal-title">Friends &amp; Social</h2>
+          <button type="button" onclick="FalconSocial.close()" class="close-btn">✕</button>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--surface-muted); padding:8px 10px; border-radius:12px; border:1px solid var(--border-subtle); margin-bottom:10px;">
+          <div style="min-width:0;">
+            <div style="font-size:0.65rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Your Friend ID</div>
+            <div id="social-my-friend-id" style="font-size:0.88rem; font-weight:900; color:var(--accent-secondary); letter-spacing:0.06em;">FG-0000</div>
+          </div>
+          <button type="button" onclick="FalconSocial.copyFriendId()" class="btn btn-ghost" style="padding:6px 10px; font-size:0.74rem;">Copy ID</button>
+        </div>
+        <div style="display:flex; gap:6px; margin-bottom:10px;">
+          <input type="text" id="social-search-input" class="online-input" placeholder="Search Name or Friend ID..." oninput="FalconSocial.renderSearch(this.value)" />
+        </div>
+        <div id="social-body" style="overflow-y:auto; display:flex; flex-direction:column; gap:8px; padding-bottom:8px;"></div>
       </div>
     </div>
 
@@ -10377,6 +10555,506 @@
       }
     });
 
+    // ========================================================================
+    // IN-APP LEADERBOARD (OVERALL, BINGO 25, LUDO, SNAKES & LADDERS)
+    // ========================================================================
+    const FalconLeaderboard = {
+      activeTab: 'overall',
+      rows: [],
+
+      open() {
+        this.activeTab = 'overall';
+        document.querySelectorAll('.lb-tab-btn').forEach((b, i) => b.classList.toggle('active', i === 0));
+        document.getElementById('leaderboard-modal')?.classList.add('visible');
+        this.loadAndRender();
+      },
+
+      close() {
+        document.getElementById('leaderboard-modal')?.classList.remove('visible');
+      },
+
+      setTab(tab, btn) {
+        this.activeTab = tab;
+        document.querySelectorAll('.lb-tab-btn').forEach(b => b.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+        this.loadAndRender();
+      },
+
+      getSortField(tab) {
+        if (tab === 'bingo') return 'bingoWins';
+        if (tab === 'ludo') return 'ludoWins';
+        if (tab === 'snakes') return 'snakesWins';
+        return 'totalWins';
+      },
+
+      getLocalPlayers() {
+        const list = [];
+        const accts = BingoAuth.getAccounts();
+        accts.forEach(a => {
+          try {
+            const raw = localStorage.getItem(`bingo25_stats_user_${a.uid}_v1`);
+            const st = raw ? JSON.parse(raw) : {};
+            const aw = st.arcadeWins || {};
+            const totalWins = (st.wins && st.wins[0] ? st.wins[0] : 0) || ((aw.bingo || 0) + (aw.ludo || 0) + (aw.snakes || 0));
+            const played = Math.max(totalWins, st.gamesPlayed || 0);
+            list.push({
+              uid: a.uid,
+              name: a.name || 'Player',
+              avatar: a.avatar || '🦁',
+              xp: st.xp || 0,
+              level: Math.floor((st.xp || 0) / 250) + 1,
+              totalWins,
+              bingoWins: aw.bingo || 0,
+              ludoWins: aw.ludo || 0,
+              snakesWins: aw.snakes || 0,
+              played
+            });
+          } catch (e) {}
+        });
+        if (BingoAuth.currentUser && !list.some(x => x.uid === BingoAuth.currentUser.uid)) {
+          const aw = offlineStats.arcadeWins || {};
+          const tw = (offlineStats.wins && offlineStats.wins[0]) || 0;
+          list.push({
+            uid: BingoAuth.currentUser.uid,
+            name: BingoAuth.currentUser.name || 'You',
+            avatar: BingoAuth.currentUser.avatar || '🦁',
+            xp: offlineStats.xp || 0,
+            level: Math.floor((offlineStats.xp || 0) / 250) + 1,
+            totalWins: tw,
+            bingoWins: aw.bingo || 0,
+            ludoWins: aw.ludo || 0,
+            snakesWins: aw.snakes || 0,
+            played: Math.max(tw, offlineStats.gamesPlayed || 0)
+          });
+        } else if (!BingoAuth.currentUser) {
+          const aw = offlineStats.arcadeWins || {};
+          const tw = (offlineStats.wins && offlineStats.wins[0]) || 0;
+          list.push({
+            uid: 'local_guest',
+            name: (state.players && state.players[0] && state.players[0].name) || 'Guest',
+            avatar: (state.players && state.players[0] && state.players[0].avatar) || '🦁',
+            xp: offlineStats.xp || 0,
+            level: Math.floor((offlineStats.xp || 0) / 250) + 1,
+            totalWins: tw,
+            bingoWins: aw.bingo || 0,
+            ludoWins: aw.ludo || 0,
+            snakesWins: aw.snakes || 0,
+            played: Math.max(tw, offlineStats.gamesPlayed || 0)
+          });
+        }
+        return list;
+      },
+
+      async loadAndRender() {
+        const listEl = document.getElementById('leaderboard-list');
+        if (!listEl) return;
+        listEl.innerHTML = `<div style="text-align:center; padding:18px; font-size:0.78rem; color:var(--text-muted);">Loading rankings...</div>`;
+        let rows = this.getLocalPlayers();
+
+        try {
+          if (window.firebase && typeof window.firebase.firestore === 'function') {
+            const orderField = this.activeTab === 'bingo' ? 'bingoStats.wins'
+              : this.activeTab === 'ludo' ? 'ludoStats.wins'
+              : this.activeTab === 'snakes' ? 'snakesStats.wins'
+              : 'totalWins';
+            const snap = await window.firebase.firestore().collection('users').orderBy(orderField, 'desc').limit(25).get();
+            if (snap && !snap.empty) {
+              rows = snap.docs.map(doc => {
+                const d = doc.data() || {};
+                const st = d.stats || {};
+                const aw = st.arcadeWins || {};
+                const tw = d.totalWins ?? ((st.wins && st.wins[0]) || 0);
+                return {
+                  uid: doc.id,
+                  name: d.displayName || 'Player',
+                  avatar: d.avatar || '🦁',
+                  xp: st.xp || 0,
+                  level: Math.floor((st.xp || 0) / 250) + 1,
+                  totalWins: tw,
+                  bingoWins: (d.bingoStats && d.bingoStats.wins) ?? (aw.bingo || 0),
+                  ludoWins: (d.ludoStats && d.ludoStats.wins) ?? (aw.ludo || 0),
+                  snakesWins: (d.snakesStats && d.snakesStats.wins) ?? (aw.snakes || 0),
+                  played: Math.max(tw, st.gamesPlayed || 0)
+                };
+              });
+            }
+          }
+        } catch (e) {}
+
+        const field = this.getSortField(this.activeTab);
+        rows.sort((a, b) => (b[field] - a[field]) || (b.xp - a.xp));
+        this.rows = rows;
+        const myUid = BingoAuth.currentUser ? BingoAuth.currentUser.uid : 'local_guest';
+
+        if (rows.length === 0) {
+          listEl.innerHTML = `<div style="text-align:center; padding:18px; font-size:0.78rem; color:var(--text-muted);">Play a match to appear on the Leaderboard!</div>`;
+          return;
+        }
+
+        listEl.innerHTML = rows.map((r, i) => {
+          const rankCls = i === 0 ? 'r1' : i === 1 ? 'r2' : i === 2 ? 'r3' : '';
+          const isMe = r.uid === myUid;
+          const wins = r[field] || 0;
+          const rate = r.played > 0 ? Math.round((wins / r.played) * 100) : 0;
+          return `
+            <div class="lb-row ${isMe ? 'me' : ''}">
+              <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                <span class="lb-rank ${rankCls}">#${i + 1}</span>
+                <span style="font-size:1.15rem; flex-shrink:0;">${r.avatar}</span>
+                <div style="min-width:0;">
+                  <div style="font-size:0.8rem; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(r.name)}${isMe ? ' (You)' : ''}</div>
+                  <div style="font-size:0.65rem; color:var(--text-muted);">Lv.${r.level} • ${r.xp} XP</div>
+                </div>
+              </div>
+              <div style="text-align:right; flex-shrink:0;">
+                <div style="font-size:0.84rem; font-weight:900; color:var(--accent-secondary);">${wins} Wins</div>
+                <div style="font-size:0.64rem; color:var(--text-muted);">${rate}% Win Rate</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    };
+    window.FalconLeaderboard = FalconLeaderboard;
+
+    // ========================================================================
+    // ROBLOX-STYLE SOCIAL / FRIENDS & LIVE POP-UP ROOM INVITES
+    // ========================================================================
+    const STORAGE_KEY_FRIENDS = 'falcon_social_friends_v1';
+    const STORAGE_KEY_REQUESTS = 'falcon_social_requests_v1';
+    const STORAGE_KEY_PRESENCE = 'falcon_social_presence_v1';
+
+    const FalconSocial = {
+      activeInvite: null,
+      inviteExpireTimer: null,
+      inviteChannel: null,
+      mode: 'friends',
+
+      getFriendCode(uid) {
+        const clean = String(uid || 'GUEST0').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+        return 'FG-' + clean.slice(-4).padStart(4, '0');
+      },
+
+      init() {
+        try {
+          if (typeof BroadcastChannel !== 'undefined' && !this.inviteChannel) {
+            this.inviteChannel = new BroadcastChannel('falcon_social_v1');
+            this.inviteChannel.onmessage = (ev) => {
+              if (!ev || !ev.data) return;
+              if (ev.data.type === 'room_invite' && BingoAuth.currentUser && ev.data.invite.toUid === BingoAuth.currentUser.uid) {
+                this.showIncomingInvite(ev.data.invite);
+              }
+            };
+          }
+        } catch (e) {}
+        this.updatePresence('online');
+        this.subscribeInvites();
+        this.updateBadge();
+      },
+
+      getFriends() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_FRIENDS);
+          return raw ? JSON.parse(raw) : [];
+        } catch (e) { return []; }
+      },
+
+      saveFriends(list) {
+        try { localStorage.setItem(STORAGE_KEY_FRIENDS, JSON.stringify(list)); } catch (e) {}
+      },
+
+      getRequests() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_REQUESTS);
+          return raw ? JSON.parse(raw) : [];
+        } catch (e) { return []; }
+      },
+
+      saveRequests(list) {
+        try { localStorage.setItem(STORAGE_KEY_REQUESTS, JSON.stringify(list)); } catch (e) {}
+        this.updateBadge();
+      },
+
+      updateBadge() {
+        const badge = document.getElementById('home-friends-badge');
+        if (!badge) return;
+        const myUid = BingoAuth.currentUser ? BingoAuth.currentUser.uid : '';
+        const pending = this.getRequests().filter(r => r.toUid === myUid && r.status === 'pending').length;
+        badge.style.display = pending > 0 ? 'inline-flex' : 'none';
+        badge.textContent = String(pending);
+      },
+
+      updatePresence(status = 'online') {
+        if (!BingoAuth.currentUser) return;
+        const uid = BingoAuth.currentUser.uid;
+        try {
+          const all = JSON.parse(localStorage.getItem(STORAGE_KEY_PRESENCE) || '{}');
+          all[uid] = { status, updatedAt: Date.now() };
+          localStorage.setItem(STORAGE_KEY_PRESENCE, JSON.stringify(all));
+        } catch (e) {}
+        try {
+          if (window.firebase && typeof window.firebase.firestore === 'function') {
+            window.firebase.firestore().collection('presence').doc(uid).set({
+              uid, status, updatedAt: Date.now()
+            }, { merge: true }).catch(() => {});
+          }
+        } catch (e) {}
+      },
+
+      getPresence(uid) {
+        try {
+          const all = JSON.parse(localStorage.getItem(STORAGE_KEY_PRESENCE) || '{}');
+          const p = all[uid];
+          if (p && (Date.now() - p.updatedAt) < 120000) return p.status || 'online';
+        } catch (e) {}
+        return 'offline';
+      },
+
+      open() {
+        this.mode = 'friends';
+        const titleEl = document.getElementById('social-modal-title');
+        if (titleEl) titleEl.textContent = 'Friends & Social';
+        const fidEl = document.getElementById('social-my-friend-id');
+        if (fidEl && BingoAuth.currentUser) {
+          fidEl.textContent = this.getFriendCode(BingoAuth.currentUser.uid);
+        }
+        document.getElementById('social-modal')?.classList.add('visible');
+        this.renderBody('');
+      },
+
+      openInvitePicker() {
+        requireOnlineSignIn(() => {
+          this.mode = 'invite';
+          const titleEl = document.getElementById('social-modal-title');
+          if (titleEl) titleEl.textContent = 'Invite Friends to Room';
+          document.getElementById('social-modal')?.classList.add('visible');
+          this.renderBody('');
+        });
+      },
+
+      close() {
+        document.getElementById('social-modal')?.classList.remove('visible');
+      },
+
+      copyFriendId() {
+        if (!BingoAuth.currentUser) return;
+        const code = this.getFriendCode(BingoAuth.currentUser.uid);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).catch(() => {});
+        }
+        showToast(`Copied Friend ID: ${code}`);
+      },
+
+      renderSearch(q) {
+        this.renderBody(q);
+      },
+
+      renderBody(query = '') {
+        const body = document.getElementById('social-body');
+        if (!body) return;
+        const myUid = BingoAuth.currentUser ? BingoAuth.currentUser.uid : '';
+        const q = String(query || '').trim().toLowerCase();
+        const friends = this.getFriends();
+        const requests = this.getRequests().filter(r => r.toUid === myUid && r.status === 'pending');
+
+        let html = '';
+        if (requests.length > 0 && this.mode === 'friends') {
+          html += `<div style="font-size:0.7rem; font-weight:900; color:var(--text-muted); text-transform:uppercase;">Friend Requests (${requests.length})</div>`;
+          html += requests.map(r => `
+            <div class="lb-row">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span>${r.fromAvatar || '🦁'}</span>
+                <div><div style="font-size:0.8rem; font-weight:800;">${escapeHtml(r.fromName)}</div><div style="font-size:0.65rem; color:var(--text-muted);">${this.getFriendCode(r.fromUid)}</div></div>
+              </div>
+              <div style="display:flex; gap:5px;">
+                <button type="button" onclick="FalconSocial.acceptRequest('${r.id}')" class="btn btn-primary" style="padding:5px 9px; font-size:0.7rem;">Accept</button>
+                <button type="button" onclick="FalconSocial.declineRequest('${r.id}')" class="btn btn-ghost" style="padding:5px 9px; font-size:0.7rem;">Decline</button>
+              </div>
+            </div>
+          `).join('');
+        }
+
+        if (q.length >= 2) {
+          const candidates = BingoAuth.getAccounts().filter(a =>
+            a.uid !== myUid &&
+            !friends.some(f => f.uid === a.uid) &&
+            (a.name.toLowerCase().includes(q) || this.getFriendCode(a.uid).toLowerCase().includes(q))
+          );
+          html += `<div style="font-size:0.7rem; font-weight:900; color:var(--text-muted); text-transform:uppercase; margin-top:4px;">Search Results</div>`;
+          if (candidates.length === 0) {
+            html += `<div style="font-size:0.74rem; color:var(--text-muted); padding:6px;">No matching players found locally.</div>`;
+          } else {
+            html += candidates.map(c => `
+              <div class="lb-row">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span>${c.avatar || '🦁'}</span>
+                  <div><div style="font-size:0.8rem; font-weight:800;">${escapeHtml(c.name)}</div><div style="font-size:0.65rem; color:var(--text-muted);">${this.getFriendCode(c.uid)}</div></div>
+                </div>
+                <button type="button" onclick="FalconSocial.sendFriendRequest('${c.uid}')" class="btn btn-primary" style="padding:5px 10px; font-size:0.72rem;">Add Friend</button>
+              </div>
+            `).join('');
+          }
+        }
+
+        html += `<div style="font-size:0.7rem; font-weight:900; color:var(--text-muted); text-transform:uppercase; margin-top:4px;">Friends (${friends.length})</div>`;
+        if (friends.length === 0) {
+          html += `<div style="font-size:0.76rem; color:var(--text-muted); padding:10px; text-align:center;">No friends added yet. Share your Friend ID or search above!</div>`;
+        } else {
+          html += friends.map(f => {
+            const st = this.getPresence(f.uid);
+            const stLabel = st === 'match' ? 'In Match' : st === 'lobby' ? 'In Lobby' : st === 'online' ? 'Online' : 'Offline';
+            const canInvite = Boolean(online.roomCode && state.playMode === 'online');
+            return `
+              <div class="lb-row">
+                <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                  <span class="presence-dot ${st}"></span>
+                  <span style="font-size:1.1rem;">${f.avatar || '🦁'}</span>
+                  <div style="min-width:0;">
+                    <div style="font-size:0.8rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(f.name)}</div>
+                    <div style="font-size:0.64rem; color:var(--text-muted);">${stLabel} • ${this.getFriendCode(f.uid)}</div>
+                  </div>
+                </div>
+                ${canInvite ? `<button type="button" onclick="FalconSocial.sendRoomInvite('${f.uid}')" class="btn btn-amber" style="padding:5px 10px; font-size:0.72rem;">Invite</button>` : ''}
+              </div>
+            `;
+          }).join('');
+        }
+        body.innerHTML = html;
+      },
+
+      sendFriendRequest(targetUid) {
+        if (!BingoAuth.currentUser) return;
+        const reqs = this.getRequests();
+        if (!reqs.some(r => r.fromUid === BingoAuth.currentUser.uid && r.toUid === targetUid && r.status === 'pending')) {
+          reqs.push({
+            id: 'req_' + Date.now().toString(36),
+            fromUid: BingoAuth.currentUser.uid,
+            fromName: BingoAuth.currentUser.name,
+            fromAvatar: BingoAuth.currentUser.avatar,
+            toUid: targetUid,
+            status: 'pending',
+            createdAt: Date.now()
+          });
+          this.saveRequests(reqs);
+        }
+        showToast('Friend request sent!');
+        this.renderBody(document.getElementById('social-search-input')?.value || '');
+      },
+
+      acceptRequest(reqId) {
+        const reqs = this.getRequests();
+        const req = reqs.find(r => r.id === reqId);
+        if (!req) return;
+        req.status = 'accepted';
+        this.saveRequests(reqs);
+        const friends = this.getFriends();
+        if (!friends.some(f => f.uid === req.fromUid)) {
+          friends.push({ uid: req.fromUid, name: req.fromName, avatar: req.fromAvatar });
+          this.saveFriends(friends);
+        }
+        showToast(`Added ${req.fromName} as a friend!`);
+        this.renderBody('');
+      },
+
+      declineRequest(reqId) {
+        const reqs = this.getRequests().filter(r => r.id !== reqId);
+        this.saveRequests(reqs);
+        this.renderBody('');
+      },
+
+      sendRoomInvite(toUid) {
+        if (!BingoAuth.currentUser || !online.roomCode) return;
+        const invite = {
+          id: 'inv_' + Date.now().toString(36),
+          fromUid: BingoAuth.currentUser.uid,
+          fromName: BingoAuth.currentUser.name,
+          fromAvatar: BingoAuth.currentUser.avatar || '🚀',
+          toUid,
+          roomCode: online.roomCode,
+          gameType: online.gameType || 'bingo',
+          status: 'pending',
+          createdAt: Date.now()
+        };
+        try {
+          if (this.inviteChannel) this.inviteChannel.postMessage({ type: 'room_invite', invite });
+        } catch (e) {}
+        try {
+          if (window.firebase && typeof window.firebase.firestore === 'function') {
+            window.firebase.firestore().collection('roomInvites').doc(invite.id).set(invite).catch(() => {});
+          }
+        } catch (e) {}
+        showToast('Room invite sent!');
+        this.close();
+      },
+
+      subscribeInvites() {
+        try {
+          if (window.firebase && typeof window.firebase.firestore === 'function' && BingoAuth.currentUser) {
+            window.firebase.firestore().collection('roomInvites')
+              .where('toUid', '==', BingoAuth.currentUser.uid)
+              .where('status', '==', 'pending')
+              .onSnapshot((snap) => {
+                snap.docChanges().forEach(chg => {
+                  if (chg.type === 'added') {
+                    this.showIncomingInvite({ id: chg.doc.id, ...chg.doc.data() });
+                  }
+                });
+              }, () => {});
+          }
+        } catch (e) {}
+      },
+
+      showIncomingInvite(invite) {
+        if (!invite || !invite.roomCode) return;
+        if (invite.createdAt && (Date.now() - invite.createdAt) > 60000) return;
+        this.activeInvite = invite;
+        const gName = invite.gameType === 'ludo' ? 'Ludo' : invite.gameType === 'snakes' ? 'Snakes & Ladders' : 'Bingo 25';
+        const av = document.getElementById('live-invite-avatar');
+        const ti = document.getElementById('live-invite-title');
+        const sub = document.getElementById('live-invite-sub');
+        if (av) av.textContent = invite.fromAvatar || '🚀';
+        if (ti) ti.textContent = `${invite.fromName || 'Friend'} invited you!`;
+        if (sub) sub.textContent = `${gName} • Room ${invite.roomCode}`;
+        document.getElementById('live-invite-banner')?.classList.add('visible');
+
+        if (this.inviteExpireTimer) clearTimeout(this.inviteExpireTimer);
+        this.inviteExpireTimer = setTimeout(() => this.declineInvite(), 60000);
+      },
+
+      acceptInvite() {
+        const inv = this.activeInvite;
+        if (!inv) return;
+        this.activeInvite = null;
+        if (this.inviteExpireTimer) clearTimeout(this.inviteExpireTimer);
+        document.getElementById('live-invite-banner')?.classList.remove('visible');
+        try {
+          if (window.firebase && typeof window.firebase.firestore === 'function' && inv.id) {
+            window.firebase.firestore().collection('roomInvites').doc(inv.id).update({ status: 'accepted' }).catch(() => {});
+          }
+        } catch (e) {}
+        requireOnlineSignIn(() => {
+          online.gameType = ['bingo', 'ludo', 'snakes'].includes(inv.gameType) ? inv.gameType : 'bingo';
+          const modalInput = document.getElementById('online-join-code-input');
+          if (modalInput) modalInput.value = inv.roomCode;
+          openOnlineSheet();
+          joinOnlineRoomFromInput();
+        });
+      },
+
+      declineInvite() {
+        const inv = this.activeInvite;
+        this.activeInvite = null;
+        if (this.inviteExpireTimer) clearTimeout(this.inviteExpireTimer);
+        document.getElementById('live-invite-banner')?.classList.remove('visible');
+        try {
+          if (window.firebase && typeof window.firebase.firestore === 'function' && inv && inv.id) {
+            window.firebase.firestore().collection('roomInvites').doc(inv.id).update({ status: 'declined' }).catch(() => {});
+          }
+        } catch (e) {}
+      }
+    };
+    window.FalconSocial = FalconSocial;
+
     window.onload = function () {
       window.__BINGO_OTA_ONLOAD_RAN__ = true;
       if (BingoOtaUpdater.tryBootCachedBundle()) return;
@@ -10402,6 +11080,7 @@
         }
       }
       showScreen('home');
+      if (typeof FalconSocial !== 'undefined') FalconSocial.init();
       BingoAdMob.init();
       setTimeout(() => {
         BingoOtaUpdater.checkForUpdates(false);
