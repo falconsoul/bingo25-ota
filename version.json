@@ -1,7 +1,7 @@
 {
-    "version":  "1.5.6",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.5.6/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.5.6/index.html",
-    "notes":  "Per-color dice chance weights in Falcon Games Studio, 4-player online cap for Ludo/Snakes, and player-side Ludo board rotation",
-    "releasedAt":  "2026-11-29T04:36:42Z"
+    "version":  "1.5.7",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.5.7/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.5.7/index.html",
+    "notes":  "Require non-anonymous sign-in for Online Multiplayer across Bingo 25, Ludo, and Snakes \u0026 Ladders with auto-resume and guest stats migration",
+    "releasedAt":  "2026-11-29T05:32:20Z"
 }

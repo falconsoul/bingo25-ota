@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.5.6",
+      currentVersion: "1.5.7",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -3814,6 +3814,33 @@
     </div>
 
     <!-- ========================================================================
+         ONLINE SIGN-IN GATE MODAL (#online-signin-gate-modal)
+         ======================================================================== -->
+    <div id="online-signin-gate-modal" class="modal-backdrop center-modal" role="dialog" aria-modal="true" onclick="if(event.target===this) closeOnlineSignInGate()">
+      <div class="bottom-sheet" style="max-width:340px;">
+        <div class="modal-header">
+          <h2 class="modal-title" style="display:flex; align-items:center; gap:8px;">
+            <svg class="ico-svg" style="color:var(--accent-secondary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Sign In Required for Online Play
+          </h2>
+          <button type="button" onclick="closeOnlineSignInGate()" class="close-btn" title="Close">✕</button>
+        </div>
+        <p style="font-size:0.8rem; color:var(--text-secondary); line-height:1.45; margin-bottom:14px;">
+          Online Multiplayer requires signing in to save stats and sync rooms across <strong>Bingo 25</strong>, <strong>Ludo</strong>, and <strong>Snakes &amp; Ladders</strong>. Offline Solo vs AI and Pass &amp; Play remain available anytime!
+        </p>
+        <button type="button" id="gate-google-signin-btn" onclick="triggerOnlineGateGoogleSignIn()" class="btn btn-primary" style="width:100%; padding:12px; font-size:0.9rem; margin-bottom:8px;">
+          Sign in with Google
+        </button>
+        <button type="button" onclick="closeOnlineSignInGate(true); openAuthModal('signin');" class="btn btn-ghost" style="width:100%; padding:10px; font-size:0.82rem; margin-bottom:8px;">
+          Sign In with Email / Account
+        </button>
+        <button type="button" onclick="closeOnlineSignInGate()" class="btn btn-ghost" style="width:100%; padding:10px; font-size:0.82rem;">
+          Cancel / Play Offline
+        </button>
+      </div>
+    </div>
+
+    <!-- ========================================================================
          AUTHENTICATION MODAL (GOOGLE SIGN-IN + EMAIL/PASSWORD + GUEST)
          ======================================================================== -->
     <div id="auth-modal" class="modal-backdrop center-modal" role="dialog" aria-modal="true" onclick="if(event.target===this) continueAsGuest()">
@@ -7284,15 +7311,57 @@
         } catch (e) {}
       },
 
+      isSignedInNonAnonymous() {
+        try {
+          if (window.firebase && typeof window.firebase.auth === 'function') {
+            const fbUser = window.firebase.auth().currentUser;
+            if (fbUser && fbUser.isAnonymous) return false;
+            if (fbUser && fbUser.uid && !fbUser.isAnonymous) return true;
+          }
+        } catch (e) {}
+        return Boolean(
+          this.currentUser &&
+          this.currentUser.uid &&
+          !this.currentUser.isAnonymous &&
+          this.currentUser.provider !== 'guest'
+        );
+      },
+
       migrateGuestStatsIfNeeded(uid) {
         try {
           const targetKey = `bingo25_stats_user_${uid}_v1`;
-          if (localStorage.getItem(targetKey)) return;
           const guestRaw = localStorage.getItem(STORAGE_KEY_STATS);
           if (!guestRaw) return;
           const guest = JSON.parse(guestRaw);
-          if (guest && (guest.gamesPlayed > 0 || guest.xp > 0)) {
+          if (!guest || !(guest.gamesPlayed > 0 || guest.xp > 0)) return;
+          const existingRaw = localStorage.getItem(targetKey);
+          if (!existingRaw) {
             localStorage.setItem(targetKey, guestRaw);
+          } else {
+            const existing = JSON.parse(existingRaw);
+            if (existing && !existing._mergedGuest) {
+              existing.xp = (existing.xp || 0) + (guest.xp || 0);
+              existing.gamesPlayed = (existing.gamesPlayed || 0) + (guest.gamesPlayed || 0);
+              existing.wins = (existing.wins || [0,0,0,0,0]).map((w, i) => w + ((guest.wins && guest.wins[i]) || 0));
+              if (guest.arcadeWins) {
+                existing.arcadeWins = existing.arcadeWins || { bingo: 0, ludo: 0, snakes: 0 };
+                existing.arcadeWins.bingo = (existing.arcadeWins.bingo || 0) + (guest.arcadeWins.bingo || 0);
+                existing.arcadeWins.ludo = (existing.arcadeWins.ludo || 0) + (guest.arcadeWins.ludo || 0);
+                existing.arcadeWins.snakes = (existing.arcadeWins.snakes || 0) + (guest.arcadeWins.snakes || 0);
+              }
+              existing._mergedGuest = true;
+              localStorage.setItem(targetKey, JSON.stringify(existing));
+            }
+          }
+          if (window.firebase && typeof window.firebase.firestore === 'function') {
+            const u = this.currentUser || {};
+            window.firebase.firestore().collection('users').doc(uid).set({
+              displayName: u.name || 'Player',
+              email: u.email || '',
+              photoURL: u.photoURL || '',
+              stats: JSON.parse(localStorage.getItem(targetKey) || guestRaw),
+              updatedAt: Date.now()
+            }, { merge: true }).catch(() => {});
           }
         } catch (e) {}
       },
@@ -7313,6 +7382,9 @@
         refreshHomeUI();
         refreshOnlineEntryProfile();
         renderAll(false);
+        if (user && this.isSignedInNonAnonymous() && typeof window.__resumePendingOnlineAction === 'function') {
+          window.__resumePendingOnlineAction();
+        }
       },
 
       syncExternalUser({ uid, provider, email, name, avatar, rememberMe = true }) {
@@ -7785,15 +7857,56 @@
       if (typeof FalconDailyQuests !== 'undefined') FalconDailyQuests.render();
     }
 
+    let pendingOnlineAction = null;
+
+    function requireOnlineSignIn(onSuccessAction) {
+      if (BingoAuth && typeof BingoAuth.isSignedInNonAnonymous === 'function' && BingoAuth.isSignedInNonAnonymous()) {
+        pendingOnlineAction = null;
+        if (typeof onSuccessAction === 'function') onSuccessAction();
+        return true;
+      }
+      pendingOnlineAction = typeof onSuccessAction === 'function' ? onSuccessAction : null;
+      const modal = document.getElementById('online-signin-gate-modal');
+      if (modal) modal.classList.add('visible');
+      return false;
+    }
+    window.requireOnlineSignIn = requireOnlineSignIn;
+
+    function closeOnlineSignInGate(keepPending = false) {
+      if (!keepPending) pendingOnlineAction = null;
+      const modal = document.getElementById('online-signin-gate-modal');
+      if (modal) modal.classList.remove('visible');
+    }
+
+    function triggerOnlineGateGoogleSignIn() {
+      const modal = document.getElementById('online-signin-gate-modal');
+      if (modal) modal.classList.remove('visible');
+      if (typeof handleGoogleSignInClick === 'function') {
+        handleGoogleSignInClick();
+      } else {
+        openAuthModal('signin');
+      }
+    }
+
+    window.__resumePendingOnlineAction = function () {
+      const act = pendingOnlineAction;
+      pendingOnlineAction = null;
+      closeOnlineSignInGate(true);
+      if (typeof closeAuthModal === 'function') closeAuthModal();
+      if (typeof act === 'function') act();
+    };
+
     function joinOnlineFromHome() {
       const inp = document.getElementById('home-join-code-input');
       const code = (inp ? inp.value : '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-      openMatchSetup('online-join', 'bingo');
-      if (code.length > 0) {
-        const setupInp = document.getElementById('setup-online-join-code');
-        if (setupInp) setupInp.value = code;
-        if (code.length >= 4) MatchSetup.joinOnlineFromSetup();
-      }
+      requireOnlineSignIn(() => {
+        openMatchSetup('online-join', 'bingo');
+        if (code.length > 0) {
+          const setupInp = document.getElementById('setup-online-join-code');
+          if (setupInp) setupInp.value = code;
+          if (code.length >= 4) MatchSetup.joinOnlineFromSetup();
+        }
+      });
     }
 
     const FalconDailyQuests = {
@@ -7943,7 +8056,14 @@
       },
 
       setModeTab(tab) {
-        this.modeTab = tab === 'online' ? 'online' : 'local';
+        if (tab === 'online') {
+          requireOnlineSignIn(() => {
+            this.modeTab = 'online';
+            this.render();
+          });
+          return;
+        }
+        this.modeTab = 'local';
         this.render();
       },
 
@@ -7958,11 +8078,13 @@
       },
 
       createOnlineFromSetup() {
-        const capMax = this.gameType === 'bingo' ? 5 : 4;
-        online.gameType = this.gameType;
-        online.maxPlayers = Math.min(capMax, Math.max(2, this.playerCount || online.maxPlayers || 4));
-        openOnlineSheet();
-        createOnlineRoom(this.gameType);
+        requireOnlineSignIn(() => {
+          const capMax = this.gameType === 'bingo' ? 5 : 4;
+          online.gameType = this.gameType;
+          online.maxPlayers = Math.min(capMax, Math.max(2, this.playerCount || online.maxPlayers || 4));
+          openOnlineSheet();
+          createOnlineRoom(this.gameType);
+        });
       },
 
       joinOnlineFromSetup() {
@@ -7973,11 +8095,13 @@
           if (statusEl) statusEl.textContent = 'Enter a valid 6-character Room Code.';
           return;
         }
-        if (statusEl) statusEl.textContent = '';
-        const modalInput = document.getElementById('online-join-code-input');
-        if (modalInput) modalInput.value = code;
-        openOnlineSheet();
-        joinOnlineRoomFromInput();
+        requireOnlineSignIn(() => {
+          if (statusEl) statusEl.textContent = '';
+          const modalInput = document.getElementById('online-join-code-input');
+          if (modalInput) modalInput.value = code;
+          openOnlineSheet();
+          joinOnlineRoomFromInput();
+        });
       },
 
       setGameType(gameType) {
