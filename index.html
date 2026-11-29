@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.5.9",
+      currentVersion: "1.6.0",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -3918,8 +3918,12 @@
           <div style="min-width:0;">
             <div id="profile-acct-label" style="font-size:0.78rem; font-weight:900;">Signed in</div>
             <div id="profile-acct-email" style="font-size:0.68rem; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></div>
+            <div id="profile-sync-status" style="font-size:0.66rem; font-weight:800; color:var(--accent-secondary); margin-top:2px;"></div>
           </div>
-          <button type="button" id="profile-auth-btn" onclick="handleProfileAuthAction()" class="btn btn-ghost" style="padding:6px 10px; font-size:0.74rem; flex-shrink:0;">Sign Out</button>
+          <div style="display:flex; gap:5px; flex-shrink:0;">
+            <button type="button" id="profile-sync-now-btn" onclick="BingoAuth.syncCloudUserProfile(true)" class="btn btn-primary" style="padding:6px 9px; font-size:0.72rem;">Sync Now</button>
+            <button type="button" id="profile-auth-btn" onclick="handleProfileAuthAction()" class="btn btn-ghost" style="padding:6px 10px; font-size:0.74rem;">Sign Out</button>
+          </div>
         </div>
         <div id="avatar-picker-grid" class="avatar-grid"></div>
         <input type="text" id="rename-input" maxlength="14" placeholder="Player name" style="width:100%; padding:11px 14px; border-radius:13px; border:2px solid var(--border-subtle); background:var(--surface-muted); color:var(--text-main); font-size:0.95rem; font-weight:800; margin-bottom:12px;" />
@@ -3955,7 +3959,11 @@
         <div class="sheet-handle"></div>
         <div class="modal-header">
           <h2 class="modal-title">Leaderboard</h2>
-          <button type="button" onclick="FalconLeaderboard.close()" class="close-btn">✕</button>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span id="lb-sync-status" style="font-size:0.65rem; font-weight:800; color:var(--text-muted);"></span>
+            <button type="button" id="lb-sync-now-btn" onclick="BingoAuth.syncCloudUserProfile(true).then(() => FalconLeaderboard.loadAndRender())" class="btn btn-ghost" style="padding:4px 8px; font-size:0.68rem;">Sync Now</button>
+            <button type="button" onclick="FalconLeaderboard.close()" class="close-btn">✕</button>
+          </div>
         </div>
         <div class="lb-tabs">
           <button type="button" class="lb-tab-btn active" onclick="FalconLeaderboard.setTab('overall', this)">Overall</button>
@@ -4247,6 +4255,19 @@
     const GOOGLE_AUTH_CONFIG = {
       webClientId: window.BINGO_GOOGLE_CLIENT_ID || FIREBASE_CONFIG.webClientId
     };
+    function getFirebaseAuth() {
+      try {
+        if (!window.firebase) return null;
+        if (Array.isArray(window.firebase.apps) && window.firebase.apps.length === 0 && typeof window.firebase.initializeApp === 'function') {
+          window.firebase.initializeApp(FIREBASE_CONFIG);
+        }
+        return typeof window.firebase.auth === 'function' ? window.firebase.auth() : null;
+      } catch (e) {
+        return null;
+      }
+    }
+    window.getFirebaseAuth = getFirebaseAuth;
+
     function getFirestoreDb() {
       try {
         if (!window.firebase) return null;
@@ -7564,23 +7585,48 @@
         } catch (e) {}
       },
 
-      syncCloudUserProfile() {
+      setSyncStatus(ok, text) {
+        this.lastSyncStatus = { ok, text };
+        const pEl = document.getElementById('profile-sync-status');
+        const lEl = document.getElementById('lb-sync-status');
+        if (pEl) {
+          pEl.textContent = text;
+          pEl.style.color = ok ? '#10b981' : '#f43f5e';
+        }
+        if (lEl) {
+          lEl.textContent = text;
+          lEl.style.color = ok ? '#10b981' : '#f43f5e';
+        }
+      },
+
+      async syncCloudUserProfile(manual = false) {
         try {
-          if (!this.currentUser || !this.isSignedInNonAnonymous()) return;
+          if (!this.currentUser || !this.isSignedInNonAnonymous()) {
+            if (manual) showToast('Sign in with Google or Email first to sync.');
+            return { ok: false, error: 'not-signed-in' };
+          }
           const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
-          if (!db) return;
+          if (!db) {
+            const msg = 'Sync Error: firebase-offline';
+            this.setSyncStatus(false, msg);
+            if (manual) showToast(msg);
+            return { ok: false, error: 'firebase-offline' };
+          }
           const u = this.currentUser;
+          const fbAuth = typeof getFirebaseAuth === 'function' ? getFirebaseAuth() : null;
+          const fbUser = fbAuth ? fbAuth.currentUser : null;
+          const targetUid = (fbUser && !fbUser.isAnonymous) ? fbUser.uid : u.uid;
           const aw = (offlineStats && offlineStats.arcadeWins) || {};
           const tw = (offlineStats && offlineStats.wins && offlineStats.wins[0]) || 0;
           const xp = (offlineStats && offlineStats.xp) || 0;
           const played = Math.max(tw, (offlineStats && offlineStats.gamesPlayed) || 0);
-          const friendCode = typeof FalconSocial !== 'undefined' ? FalconSocial.getFriendCode(u.uid) : '';
-          db.collection('users').doc(u.uid).set({
-            uid: u.uid,
+          const friendCode = typeof FalconSocial !== 'undefined' ? FalconSocial.getFriendCode(targetUid) : '';
+          await db.collection('users').doc(targetUid).set({
+            uid: targetUid,
             displayName: u.name || 'Player',
             email: u.email || '',
             avatar: u.avatar || '🦁',
-            photoURL: u.photoURL || '',
+            photoURL: u.photoURL || (fbUser && fbUser.photoURL) || '',
             friendCode,
             xp,
             level: Math.floor(xp / 250) + 1,
@@ -7590,8 +7636,18 @@
             snakesStats: { wins: aw.snakes || 0, played },
             stats: offlineStats,
             updatedAt: Date.now()
-          }, { merge: true }).catch(() => {});
-        } catch (e) {}
+          }, { merge: true });
+          this.setSyncStatus(true, 'Cloud Synced ✓');
+          if (manual) showToast('Cloud Synced ✓');
+          return { ok: true };
+        } catch (err) {
+          const code = (err && err.code) ? err.code : 'write-failed';
+          const msg = `Sync Error: ${code}`;
+          console.error('[FirestoreSync] users write rejected:', code, err && err.message ? err.message : err);
+          this.setSyncStatus(false, msg);
+          if (manual) showToast(msg);
+          return { ok: false, error: code };
+        }
       },
 
       applyUserToApp(user) {
@@ -7912,7 +7968,43 @@
           } catch (e) {}
         }
 
-        // 3. Web Google Identity Services (GIS) when running in web browser
+        // 3. Web Firebase Authentication Google Sign-In Popup (so firebase.auth().currentUser matches Firestore Rules)
+        const fbWebAuth = typeof getFirebaseAuth === 'function' ? getFirebaseAuth() : null;
+        if (!isNative && fbWebAuth && window.firebase && window.firebase.auth && window.firebase.auth.GoogleAuthProvider && location.protocol !== 'file:' && navigator.onLine !== false) {
+          try {
+            const provider = new window.firebase.auth.GoogleAuthProvider();
+            provider.setCustomParameters({ prompt: 'select_account' });
+            const cred = await fbWebAuth.signInWithPopup(provider);
+            if (cred && cred.user) {
+              const user = this.syncExternalUser({
+                uid: cred.user.uid,
+                provider: 'google',
+                email: cred.user.email || `${cred.user.uid}@google.local`,
+                name: cred.user.displayName || (cred.user.email ? cred.user.email.split('@')[0] : 'Google Player'),
+                avatar: '🚀',
+                photoURL: cred.user.photoURL || '',
+                rememberMe: true
+              });
+              closeAuthModal();
+              showToast(`Signed in with Google as ${user.name}!`);
+              return { ok: true, user };
+            }
+          } catch (err) {
+            const code = (err && err.code) ? err.code : '';
+            console.error('[BingoAuth] Firebase Google Sign-In error:', code, err && err.message ? err.message : err);
+            if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+              showAuthError('Google sign-in was cancelled.');
+              return { ok: false, cancelled: true };
+            }
+            if (code) {
+              showAuthError(`Firebase Auth Error (${code}): ${err.message || code}`);
+              this.setSyncStatus(false, `Auth Error: ${code}`);
+              return { ok: false, error: code };
+            }
+          }
+        }
+
+        // 4. Web Google Identity Services (GIS) fallback when Firebase popup is unavailable
         if (!isNative && GOOGLE_AUTH_CONFIG.webClientId && navigator.onLine !== false) {
           const gisReady = await this.loadGisScript();
           if (gisReady && window.google && window.google.accounts && window.google.accounts.oauth2) {
@@ -8110,8 +8202,8 @@
     function triggerOnlineGateGoogleSignIn() {
       const modal = document.getElementById('online-signin-gate-modal');
       if (modal) modal.classList.remove('visible');
-      if (typeof handleGoogleSignInClick === 'function') {
-        handleGoogleSignInClick();
+      if (typeof startGoogleSignIn === 'function') {
+        startGoogleSignIn();
       } else {
         openAuthModal('signin');
       }
