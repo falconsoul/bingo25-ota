@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.2",
+      currentVersion: "1.6.3",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -7483,6 +7483,53 @@
     const BingoAuth = {
       currentUser: null,
       _gisLoadingPromise: null,
+      _authReadyPromise: null,
+      _anonAuthPromise: null,
+      _authListenerAttached: false,
+
+      initAuthListener() {
+        if (this._authListenerAttached) return this._authReadyPromise;
+        const fbAuth = typeof getFirebaseAuth === 'function' ? getFirebaseAuth() : null;
+        if (!fbAuth || typeof fbAuth.onAuthStateChanged !== 'function') {
+          this._authReadyPromise = Promise.resolve(null);
+          return this._authReadyPromise;
+        }
+        this._authListenerAttached = true;
+        this._authReadyPromise = new Promise((resolve) => {
+          let firstResolved = false;
+          const timer = setTimeout(() => {
+            if (!firstResolved) {
+              firstResolved = true;
+              resolve(fbAuth.currentUser || null);
+            }
+          }, 1500);
+          fbAuth.onAuthStateChanged((fbUser) => {
+            if (!firstResolved) {
+              firstResolved = true;
+              clearTimeout(timer);
+              resolve(fbUser || null);
+            }
+            if (fbUser && !fbUser.isAnonymous) {
+              const isGoogle = Array.isArray(fbUser.providerData) && fbUser.providerData.some(p => p && p.providerId === 'google.com');
+              const existing = this.getAccounts().find(a => a.uid === fbUser.uid || (fbUser.email && a.email === fbUser.email.toLowerCase()));
+              if (!this.currentUser || this.currentUser.uid !== fbUser.uid || this.currentUser.isAnonymous) {
+                this.syncExternalUser({
+                  uid: fbUser.uid,
+                  provider: isGoogle ? 'google' : 'email',
+                  email: fbUser.email || (existing && existing.email) || `${fbUser.uid}@firebase.local`,
+                  name: fbUser.displayName || (existing && existing.name) || (fbUser.email ? fbUser.email.split('@')[0] : 'Player'),
+                  avatar: (existing && existing.avatar) || (isGoogle ? '🚀' : '🦁'),
+                  rememberMe: true
+                });
+              }
+            }
+            if (fbUser && typeof FalconSocial !== 'undefined') {
+              FalconSocial.subscribeRealtime(fbUser.uid);
+            }
+          });
+        });
+        return this._authReadyPromise;
+      },
 
       getFirebasePlugin() {
         const cap = window.Capacitor;
@@ -7549,6 +7596,7 @@
             }
           }
         } catch (e) {}
+        this.initAuthListener();
         this.syncNativeCurrentUser();
         return this.currentUser;
       },
@@ -7585,19 +7633,21 @@
       },
 
       isSignedInNonAnonymous() {
-        try {
-          if (window.firebase && typeof window.firebase.auth === 'function') {
-            const fbUser = window.firebase.auth().currentUser;
-            if (fbUser && fbUser.isAnonymous) return false;
-            if (fbUser && fbUser.uid && !fbUser.isAnonymous) return true;
-          }
-        } catch (e) {}
-        return Boolean(
+        if (
           this.currentUser &&
           this.currentUser.uid &&
           !this.currentUser.isAnonymous &&
           this.currentUser.provider !== 'guest'
-        );
+        ) {
+          return true;
+        }
+        try {
+          if (window.firebase && typeof window.firebase.auth === 'function') {
+            const fbUser = window.firebase.auth().currentUser;
+            if (fbUser && fbUser.uid && !fbUser.isAnonymous) return true;
+          }
+        } catch (e) {}
+        return false;
       },
 
       migrateGuestStatsIfNeeded(uid) {
@@ -7658,20 +7708,7 @@
       async ensureFirebaseAuth(googleIdToken = null) {
         const fbAuth = typeof getFirebaseAuth === 'function' ? getFirebaseAuth() : null;
         if (!fbAuth) return null;
-        if (!fbAuth.currentUser && typeof fbAuth.onAuthStateChanged === 'function') {
-          await new Promise((resolve) => {
-            let done = false;
-            const timer = setTimeout(() => { if (!done) { done = true; resolve(); } }, 1200);
-            const unsub = fbAuth.onAuthStateChanged(() => {
-              if (!done) {
-                done = true;
-                clearTimeout(timer);
-                try { unsub(); } catch (e) {}
-                resolve();
-              }
-            });
-          });
-        }
+        await this.initAuthListener();
         if (fbAuth.currentUser) {
           if (googleIdToken && fbAuth.currentUser.isAnonymous && window.firebase?.auth?.GoogleAuthProvider) {
             try {
@@ -7689,15 +7726,20 @@
             if (res && res.user) return res.user;
           } catch (e) {}
         }
-        try {
-          if (typeof fbAuth.signInAnonymously === 'function') {
-            const anon = await fbAuth.signInAnonymously();
-            if (anon && anon.user) return anon.user;
-          }
-        } catch (err) {
-          console.warn('[BingoAuth] signInAnonymously fallback warning:', err && err.code ? err.code : err);
+        if (!this._anonAuthPromise) {
+          this._anonAuthPromise = (async () => {
+            try {
+              if (typeof fbAuth.signInAnonymously === 'function') {
+                const anon = await fbAuth.signInAnonymously();
+                if (anon && anon.user) return anon.user;
+              }
+            } catch (err) {
+              console.warn('[BingoAuth] signInAnonymously fallback warning:', err && err.code ? err.code : err);
+            }
+            return fbAuth.currentUser || null;
+          })().finally(() => { this._anonAuthPromise = null; });
         }
-        return fbAuth.currentUser || null;
+        return this._anonAuthPromise;
       },
 
       ensureFirebaseWebSession(googleIdToken = null) {
@@ -7814,6 +7856,10 @@
       },
 
       closeUsernameModal() {
+        try {
+          const uid = (this.currentUser && this.currentUser.uid) || 'default';
+          localStorage.setItem(`falcon_username_dismissed_${uid}`, '1');
+        } catch (e) {}
         document.getElementById('username-claim-modal')?.classList.remove('visible');
       },
 
@@ -7827,6 +7873,10 @@
           showToast(res.error || 'Try another @username');
           return;
         }
+        try {
+          const uid = (this.currentUser && this.currentUser.uid) || 'default';
+          localStorage.setItem(`falcon_username_dismissed_${uid}`, '1');
+        } catch (e) {}
         showToast(`Claimed @${res.username}!`);
         this.closeUsernameModal();
         this.syncCloudUserProfile(false);
@@ -7842,9 +7892,11 @@
           const docRef = db.collection('users').doc(fbUser.uid);
           const snap = await docRef.get();
           const cloud = snap.exists ? (snap.data() || {}) : {};
-          if (cloud.username && !this.currentUser.username) {
-            this.currentUser.username = cloud.username;
-            this.updateCurrentUserProfile({ username: cloud.username });
+          const resolvedUname = String(cloud.username || this.currentUser.username || '').trim().toLowerCase();
+          if (resolvedUname) {
+            this.currentUser.username = resolvedUname;
+            this.updateCurrentUserProfile({ username: resolvedUname });
+            try { localStorage.setItem(`falcon_username_dismissed_${this.currentUser.uid}`, '1'); } catch (e) {}
           }
           const aw = (offlineStats && offlineStats.arcadeWins) || {};
           const cAw = (cloud.stats && cloud.stats.arcadeWins) || {};
@@ -7865,8 +7917,12 @@
             updateXPBar();
           }
           await this.syncCloudUserProfile(false);
-          if (!this.currentUser.username && !cloud.username) {
-            setTimeout(() => this.openUsernameModal(), 900);
+          let dismissed = false;
+          try { dismissed = Boolean(localStorage.getItem(`falcon_username_dismissed_${this.currentUser.uid}`)); } catch (e) {}
+          if (!resolvedUname && !dismissed) {
+            setTimeout(() => {
+              if (!this.currentUser?.username) this.openUsernameModal();
+            }, 900);
           }
         } catch (e) {}
       },
@@ -11100,8 +11156,9 @@
                 return {
                   uid: doc.id,
                   localUid: d.localUid || doc.id,
+                  email: String(d.email || '').trim().toLowerCase(),
                   name: d.displayName || 'Player',
-                  username: d.username || '',
+                  username: String(d.username || '').trim().toLowerCase(),
                   avatar: d.avatar || '🦁',
                   xp: d.xp ?? st.xp ?? 0,
                   level: d.level ?? (Math.floor(((d.xp ?? st.xp ?? 0)) / 250) + 1),
@@ -11124,16 +11181,21 @@
 
         const dedupMap = new Map();
         for (const r of rows) {
-          const isSelf = r.uid === myUid || (fbUid && r.uid === fbUid) || (r.localUid && r.localUid === myUid) || (myUname && r.username && String(r.username).toLowerCase() === myUname);
-          const key = isSelf ? '__ME__' : (r.uid || ('name_' + String(r.name || '').toLowerCase()));
+          const rUname = String(r.username || '').trim().toLowerCase();
+          const rEmail = String(r.email || '').trim().toLowerCase();
+          const isSelf = r.uid === myUid || (fbUid && r.uid === fbUid) || (r.localUid && r.localUid === myUid) || (myUname && rUname && rUname === myUname);
+          const key = isSelf ? '__ME__'
+            : rUname ? ('uname_' + rUname)
+            : (rEmail && !rEmail.endsWith('@firebase.local') && rEmail !== 'guest@local') ? ('email_' + rEmail)
+            : (r.uid || ('name_' + String(r.name || '').toLowerCase()));
           const prev = dedupMap.get(key);
           if (!prev) {
-            dedupMap.set(key, { ...r, _isSelf: isSelf });
+            dedupMap.set(key, { ...r, username: rUname, _isSelf: isSelf });
           } else {
             const prevScore = (prev[field] || 0) * 100000 + (prev.xp || 0);
             const curScore = (r[field] || 0) * 100000 + (r.xp || 0);
             const merged = curScore >= prevScore ? { ...prev, ...r } : { ...r, ...prev };
-            merged.username = r.username || prev.username || '';
+            merged.username = rUname || prev.username || '';
             merged._isSelf = Boolean(prev._isSelf || isSelf);
             dedupMap.set(key, merged);
           }
@@ -11299,12 +11361,12 @@
 
       async addFriendBySearchInput() {
         const input = document.getElementById('social-search-input');
-        const clean = String(input ? input.value : '').trim().replace(/^@+/, '').toLowerCase();
+        const clean = String(input ? input.value : '').trim().toLowerCase().replace(/^@+/, '');
         if (!clean || clean.length < 3) {
           this.setStatusMsg('Enter a valid @username (at least 3 chars).', false);
           return;
         }
-        const myUname = (BingoAuth.currentUser && BingoAuth.currentUser.username || '').toLowerCase();
+        const myUname = (BingoAuth.currentUser && BingoAuth.currentUser.username || '').trim().toLowerCase();
         if (myUname && clean === myUname) {
           this.setStatusMsg('You cannot add yourself as a friend.', false);
           return;
@@ -11315,7 +11377,7 @@
           return;
         }
         this.setStatusMsg(`Searching @${clean}...`, true);
-        let match = BingoAuth.getAccounts().find(a => (a.username || '').toLowerCase() === clean);
+        let match = BingoAuth.getAccounts().find(a => (a.username || '').trim().toLowerCase() === clean);
         if (!match) {
           try {
             const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
@@ -11329,7 +11391,21 @@
                   match = {
                     uid: uSnap.id,
                     name: u.displayName || 'Player',
-                    username: u.username || clean,
+                    username: String(u.username || clean).trim().toLowerCase(),
+                    avatar: u.avatar || '🦁',
+                    level: u.level || Math.floor((u.xp || 0) / 250) + 1
+                  };
+                }
+              }
+              if (!match) {
+                const userQ = await db.collection('users').where('username', '==', clean).limit(3).get();
+                if (userQ && !userQ.empty) {
+                  const doc = userQ.docs[0];
+                  const u = doc.data() || {};
+                  match = {
+                    uid: doc.id,
+                    name: u.displayName || 'Player',
+                    username: String(u.username || clean).trim().toLowerCase(),
                     avatar: u.avatar || '🦁',
                     level: u.level || Math.floor((u.xp || 0) / 250) + 1
                   };
@@ -11410,7 +11486,9 @@
           const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
           if (!db) return;
           await BingoAuth.ensureFirebaseAuth();
-          const unameDoc = await db.collection('usernames').doc(cleanUname).get();
+          const norm = String(cleanUname || '').trim().toLowerCase().replace(/^@+/, '');
+          if (!norm) return;
+          const unameDoc = await db.collection('usernames').doc(norm).get();
           if (unameDoc.exists && unameDoc.data().uid) {
             const uSnap = await db.collection('users').doc(unameDoc.data().uid).get();
             if (uSnap.exists) {
@@ -11418,13 +11496,27 @@
               this._lastCloudSearchMatch = {
                 uid: uSnap.id,
                 name: u.displayName || 'Player',
-                username: u.username || cleanUname,
+                username: String(u.username || norm).trim().toLowerCase(),
                 avatar: u.avatar || '🦁',
                 level: u.level || Math.floor((u.xp || 0) / 250) + 1
               };
               this.renderBody(document.getElementById('social-search-input')?.value || '');
               return;
             }
+          }
+          const userQ = await db.collection('users').where('username', '==', norm).limit(3).get();
+          if (userQ && !userQ.empty) {
+            const doc = userQ.docs[0];
+            const u = doc.data() || {};
+            this._lastCloudSearchMatch = {
+              uid: doc.id,
+              name: u.displayName || 'Player',
+              username: String(u.username || norm).trim().toLowerCase(),
+              avatar: u.avatar || '🦁',
+              level: u.level || Math.floor((u.xp || 0) / 250) + 1
+            };
+            this.renderBody(document.getElementById('social-search-input')?.value || '');
+            return;
           }
           this._lastCloudSearchMatch = null;
           this.renderBody(document.getElementById('social-search-input')?.value || '');
@@ -11488,6 +11580,19 @@
               </div>
             `).join('');
           }
+          const sent = this.getRequests().filter(r => r.fromUid === myUid && r.status === 'pending');
+          if (sent.length > 0) {
+            html += `<div style="font-size:0.7rem; font-weight:900; color:var(--text-muted); text-transform:uppercase; margin-top:4px;">Sent Requests (${sent.length})</div>`;
+            html += sent.map(r => `
+              <div class="lb-row">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span>${r.toAvatar || '🦁'}</span>
+                  <div><div style="font-size:0.8rem; font-weight:800;">${escapeHtml(r.toName || 'Player')}</div><div style="font-size:0.65rem; color:var(--text-muted);">${r.toUsername ? '@' + escapeHtml(r.toUsername) : ''}</div></div>
+                </div>
+                <span style="font-size:0.68rem; font-weight:800; color:var(--text-muted);">Pending</span>
+              </div>
+            `).join('');
+          }
         }
 
         const inRoom = Boolean(online.roomCode && state.playMode === 'online');
@@ -11524,38 +11629,103 @@
           this.setStatusMsg('Sign in first to send friend requests.', false);
           return;
         }
+        const fbUser = await BingoAuth.ensureFirebaseAuth();
+        const myUid = (fbUser && fbUser.uid) || BingoAuth.currentUser.uid;
+        if (targetUid === myUid || targetUid === BingoAuth.currentUser.uid) {
+          this.setStatusMsg('You cannot add yourself as a friend.', false);
+          return;
+        }
+        const friends = this.getFriends();
+        const cleanTargetUname = String(targetUsername || '').trim().toLowerCase();
+        if (friends.some(f => f.uid === targetUid || (cleanTargetUname && (f.username || '').toLowerCase() === cleanTargetUname))) {
+          this.setStatusMsg(`Already friends with ${cleanTargetUname ? '@' + cleanTargetUname : targetName}.`, false);
+          return;
+        }
         const reqs = this.getRequests();
+        if (reqs.some(r => r.status === 'pending' && ((r.fromUid === myUid && r.toUid === targetUid) || (r.fromUid === targetUid && r.toUid === myUid)))) {
+          this.setStatusMsg(`Friend request already pending with ${cleanTargetUname ? '@' + cleanTargetUname : targetName}.`, false);
+          return;
+        }
         const reqObj = {
           id: 'req_' + Date.now().toString(36),
-          fromUid: BingoAuth.currentUser.uid,
+          fromUid: myUid,
           fromName: BingoAuth.currentUser.name,
-          fromUsername: BingoAuth.currentUser.username || '',
+          fromUsername: String(BingoAuth.currentUser.username || '').trim().toLowerCase(),
           fromAvatar: BingoAuth.currentUser.avatar || '🦁',
           toUid: targetUid,
           toName: targetName,
-          toUsername: targetUsername,
+          toUsername: cleanTargetUname,
           toAvatar: targetAvatar,
           status: 'pending',
           createdAt: Date.now()
         };
-        if (!reqs.some(r => r.fromUid === reqObj.fromUid && r.toUid === targetUid && r.status === 'pending')) {
-          reqs.push(reqObj);
-          this.saveRequests(reqs);
-        }
+        reqs.push(reqObj);
+        this.saveRequests(reqs);
         try {
           const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
           if (db) {
-            await BingoAuth.ensureFirebaseAuth();
             await db.collection('friendRequests').doc(reqObj.id).set(reqObj);
           }
         } catch (err) {
           this.setStatusMsg(`Cloud request failed: ${err && err.code ? err.code : 'offline'}`, false);
           return;
         }
-        const label = targetUsername ? `@${targetUsername}` : (targetName || 'player');
+        const label = cleanTargetUname ? `@${cleanTargetUname}` : (targetName || 'player');
         this.setStatusMsg(`Request sent to ${label}`, true);
         showToast(`Request sent to ${label}`);
         this.renderBody(document.getElementById('social-search-input')?.value || '');
+      },
+
+      subscribeRealtime(uid) {
+        if (!uid || this._subscribedUid === uid) return;
+        this._subscribedUid = uid;
+        if (this._unsubIncomingReqs) { try { this._unsubIncomingReqs(); } catch (e) {} this._unsubIncomingReqs = null; }
+        if (this._unsubOutgoingReqs) { try { this._unsubOutgoingReqs(); } catch (e) {} this._unsubOutgoingReqs = null; }
+        if (this._unsubInvites) { try { this._unsubInvites(); } catch (e) {} this._unsubInvites = null; }
+        try {
+          const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
+          if (!db) return;
+          this._unsubIncomingReqs = db.collection('friendRequests')
+            .where('toUid', '==', uid)
+            .onSnapshot((snap) => {
+              const local = this.getRequests().filter(r => r.toUid !== uid);
+              snap.docs.forEach(doc => local.push({ id: doc.id, ...doc.data() }));
+              this.saveRequests(local);
+              if (document.getElementById('social-modal')?.classList.contains('visible')) {
+                this.renderBody(document.getElementById('social-search-input')?.value || '');
+              }
+            }, () => {});
+          this._unsubOutgoingReqs = db.collection('friendRequests')
+            .where('fromUid', '==', uid)
+            .onSnapshot((snap) => {
+              const friends = this.getFriends();
+              let addedFriend = false;
+              const local = this.getRequests().filter(r => r.fromUid !== uid);
+              snap.docs.forEach(doc => {
+                const d = { id: doc.id, ...doc.data() };
+                local.push(d);
+                if (d.status === 'accepted' && d.toUid && !friends.some(f => f.uid === d.toUid)) {
+                  friends.push({ uid: d.toUid, name: d.toName || 'Friend', username: d.toUsername || '', avatar: d.toAvatar || '🦁' });
+                  addedFriend = true;
+                }
+              });
+              if (addedFriend) this.saveFriends(friends);
+              this.saveRequests(local);
+              if (document.getElementById('social-modal')?.classList.contains('visible')) {
+                this.renderBody(document.getElementById('social-search-input')?.value || '');
+              }
+            }, () => {});
+          this._unsubInvites = db.collection('roomInvites')
+            .where('toUid', '==', uid)
+            .where('status', '==', 'pending')
+            .onSnapshot((snap) => {
+              snap.docChanges().forEach(chg => {
+                if (chg.type === 'added') {
+                  this.showIncomingInvite({ id: chg.doc.id, ...chg.doc.data() });
+                }
+              });
+            }, () => {});
+        } catch (e) {}
       },
 
       async acceptRequest(reqId) {
@@ -11614,21 +11784,9 @@
       },
 
       subscribeInvites() {
-        try {
-          const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
-          if (db && BingoAuth.currentUser) {
-            db.collection('roomInvites')
-              .where('toUid', '==', BingoAuth.currentUser.uid)
-              .where('status', '==', 'pending')
-              .onSnapshot((snap) => {
-                snap.docChanges().forEach(chg => {
-                  if (chg.type === 'added') {
-                    this.showIncomingInvite({ id: chg.doc.id, ...chg.doc.data() });
-                  }
-                });
-              }, () => {});
-          }
-        } catch (e) {}
+        const fbAuth = typeof getFirebaseAuth === 'function' ? getFirebaseAuth() : null;
+        const uid = (fbAuth && fbAuth.currentUser && fbAuth.currentUser.uid) || (BingoAuth.currentUser && BingoAuth.currentUser.uid);
+        if (uid) this.subscribeRealtime(uid);
       },
 
       showIncomingInvite(invite) {
