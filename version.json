@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.3",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.3/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.3/index.html",
-    "notes":  "Centralize auth state, stop username loop, deduplicate users, and stabilize lowercase @username search \u0026 friend requests",
-    "releasedAt":  "2026-12-12T09:20:07Z"
+    "version":  "1.6.4",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.4/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.4/index.html",
+    "notes":  "Fix @username cloud/local sync, email+uid Leaderboard dedup, and Friends UID matching \u0026 request dedup",
+    "releasedAt":  "2026-12-12T09:32:03Z"
 }

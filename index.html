@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.3",
+      currentVersion: "1.6.4",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -4001,7 +4001,7 @@
           <button type="button" onclick="FalconSocial.copyUsername()" class="btn btn-ghost" style="padding:6px 10px; font-size:0.74rem;">Copy @username</button>
         </div>
         <div style="display:flex; gap:6px; margin-bottom:6px;">
-          <input type="text" id="social-search-input" class="online-input" placeholder="Search @username (e.g. @ashu)..." oninput="FalconSocial.renderSearch(this.value)" onkeydown="if(event.key==='Enter') FalconSocial.addFriendBySearchInput()" />
+          <input type="text" id="social-search-input" class="online-input" placeholder="@username..." oninput="FalconSocial.renderSearch(this.value)" onkeydown="if(event.key==='Enter') FalconSocial.addFriendBySearchInput()" />
           <button type="button" id="social-add-btn" onclick="FalconSocial.addFriendBySearchInput()" class="btn btn-primary" style="flex-shrink:0; padding:0 13px; font-size:0.78rem;">Add Friend</button>
         </div>
         <div id="social-status-msg" style="display:none; font-size:0.72rem; font-weight:800; padding:5px 8px; border-radius:8px; margin-bottom:8px; background:var(--surface-muted);"></div>
@@ -6107,6 +6107,11 @@
       if (uInput) {
         const uname = BingoAuth.currentUser && BingoAuth.currentUser.username ? '@' + BingoAuth.currentUser.username : '';
         uInput.value = uname;
+        if (!uname && isSelfProfile && BingoAuth.isSignedInNonAnonymous()) {
+          BingoAuth.fetchCloudUsername().then((cloudUname) => {
+            if (cloudUname && uInput && !uInput.value) uInput.value = '@' + cloudUname;
+          });
+        }
       }
       if (uStatus) { uStatus.textContent = ''; }
       renderAvatarPicker();
@@ -7880,6 +7885,30 @@
         showToast(`Claimed @${res.username}!`);
         this.closeUsernameModal();
         this.syncCloudUserProfile(false);
+      },
+
+      async fetchCloudUsername() {
+        try {
+          if (this.currentUser && this.currentUser.username) return this.currentUser.username;
+          const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
+          if (!db) return '';
+          const fbUser = await this.ensureFirebaseAuth(this._lastGoogleIdToken || null);
+          const uids = [];
+          if (fbUser && fbUser.uid) uids.push(fbUser.uid);
+          if (this.currentUser && this.currentUser.uid && !uids.includes(this.currentUser.uid)) uids.push(this.currentUser.uid);
+          for (const uid of uids) {
+            const snap = await db.collection('users').doc(uid).get();
+            if (snap.exists && snap.data() && snap.data().username) {
+              const clean = String(snap.data().username).trim().toLowerCase().replace(/^@+/, '');
+              if (clean) {
+                this.updateCurrentUserProfile({ username: clean });
+                try { localStorage.setItem(`falcon_username_dismissed_${this.currentUser?.uid || uid}`, '1'); } catch (e) {}
+                return clean;
+              }
+            }
+          }
+        } catch (e) {}
+        return '';
       },
 
       async autoMigrateLocalStats() {
@@ -11180,27 +11209,35 @@
         const myUname = (BingoAuth.currentUser && BingoAuth.currentUser.username) ? String(BingoAuth.currentUser.username).toLowerCase() : '';
 
         const dedupMap = new Map();
+        const mergeRows = (a, b) => {
+          const aScore = (a[field] || 0) * 100000 + (a.xp || 0) + (a.username ? 10 : 0);
+          const bScore = (b[field] || 0) * 100000 + (b.xp || 0) + (b.username ? 10 : 0);
+          const merged = bScore >= aScore ? { ...a, ...b } : { ...b, ...a };
+          merged.username = String(b.username || a.username || '').trim().toLowerCase();
+          merged.email = String(b.email || a.email || '').trim().toLowerCase();
+          merged._isSelf = Boolean(a._isSelf || b._isSelf);
+          return merged;
+        };
         for (const r of rows) {
           const rUname = String(r.username || '').trim().toLowerCase();
           const rEmail = String(r.email || '').trim().toLowerCase();
+          const isRealEmail = Boolean(rEmail && !rEmail.endsWith('@firebase.local') && rEmail !== 'guest@local');
           const isSelf = r.uid === myUid || (fbUid && r.uid === fbUid) || (r.localUid && r.localUid === myUid) || (myUname && rUname && rUname === myUname);
           const key = isSelf ? '__ME__'
+            : isRealEmail ? ('email_' + rEmail)
+            : r.localUid ? ('luid_' + r.localUid)
             : rUname ? ('uname_' + rUname)
-            : (rEmail && !rEmail.endsWith('@firebase.local') && rEmail !== 'guest@local') ? ('email_' + rEmail)
             : (r.uid || ('name_' + String(r.name || '').toLowerCase()));
           const prev = dedupMap.get(key);
-          if (!prev) {
-            dedupMap.set(key, { ...r, username: rUname, _isSelf: isSelf });
-          } else {
-            const prevScore = (prev[field] || 0) * 100000 + (prev.xp || 0);
-            const curScore = (r[field] || 0) * 100000 + (r.xp || 0);
-            const merged = curScore >= prevScore ? { ...prev, ...r } : { ...r, ...prev };
-            merged.username = rUname || prev.username || '';
-            merged._isSelf = Boolean(prev._isSelf || isSelf);
-            dedupMap.set(key, merged);
-          }
+          dedupMap.set(key, prev ? mergeRows(prev, { ...r, username: rUname, email: rEmail, _isSelf: isSelf }) : { ...r, username: rUname, email: rEmail, _isSelf: isSelf });
         }
-        rows = Array.from(dedupMap.values());
+        const byUnameMap = new Map();
+        for (const r of dedupMap.values()) {
+          const uKey = r._isSelf ? '__ME__' : (r.username ? 'uname_' + r.username : r.uid);
+          const prev = byUnameMap.get(uKey);
+          byUnameMap.set(uKey, prev ? mergeRows(prev, r) : r);
+        }
+        rows = Array.from(byUnameMap.values());
         rows.sort((a, b) => (b[field] - a[field]) || (b.xp - a.xp));
         this.rows = rows;
 
@@ -11330,6 +11367,18 @@
         return 'offline';
       },
 
+      getMyUids() {
+        const uids = [];
+        try {
+          const fbAuth = typeof getFirebaseAuth === 'function' ? getFirebaseAuth() : null;
+          if (fbAuth && fbAuth.currentUser && fbAuth.currentUser.uid) uids.push(fbAuth.currentUser.uid);
+        } catch (e) {}
+        if (BingoAuth.currentUser && BingoAuth.currentUser.uid && !uids.includes(BingoAuth.currentUser.uid)) {
+          uids.push(BingoAuth.currentUser.uid);
+        }
+        return uids;
+      },
+
       open() {
         this.mode = 'friends';
         const titleEl = document.getElementById('social-modal-title');
@@ -11342,6 +11391,11 @@
         }
         this.setStatusMsg('');
         document.getElementById('social-modal')?.classList.add('visible');
+        if (BingoAuth.currentUser && !BingoAuth.currentUser.username && typeof BingoAuth.fetchCloudUsername === 'function') {
+          BingoAuth.fetchCloudUsername().then((u) => {
+            if (u && unameEl) unameEl.textContent = '@' + u;
+          });
+        }
         this.syncCloudRequests();
         this.renderBody(document.getElementById('social-search-input')?.value || '');
       },
@@ -11454,21 +11508,22 @@
         try {
           const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
           if (!db || !BingoAuth.currentUser) return;
-          const fbUser = await BingoAuth.ensureFirebaseAuth();
-          const myUid = (fbUser && fbUser.uid) || BingoAuth.currentUser.uid;
-          const snap = await db.collection('friendRequests')
-            .where('toUid', '==', myUid)
-            .where('status', '==', 'pending')
-            .get();
-          if (snap && !snap.empty) {
-            const local = this.getRequests();
-            snap.docs.forEach(doc => {
-              const d = { id: doc.id, ...doc.data() };
-              if (!local.some(r => r.id === d.id)) local.push(d);
-            });
-            this.saveRequests(local);
-            this.renderBody(document.getElementById('social-search-input')?.value || '');
+          await BingoAuth.ensureFirebaseAuth();
+          const myUids = this.getMyUids();
+          if (!myUids.length) return;
+          this.subscribeRealtime(myUids[0]);
+          const local = this.getRequests();
+          for (const uid of myUids) {
+            const snapIn = await db.collection('friendRequests').where('toUid', '==', uid).where('status', '==', 'pending').get();
+            if (snapIn && !snapIn.empty) {
+              snapIn.docs.forEach(doc => {
+                const d = { id: doc.id, ...doc.data() };
+                if (!local.some(r => r.id === d.id)) local.push(d);
+              });
+            }
           }
+          this.saveRequests(local);
+          this.renderBody(document.getElementById('social-search-input')?.value || '');
         } catch (e) {}
       },
 
@@ -11526,10 +11581,17 @@
       renderBody(query = '') {
         const body = document.getElementById('social-body');
         if (!body) return;
-        const myUid = BingoAuth.currentUser ? BingoAuth.currentUser.uid : '';
+        const myUids = this.getMyUids();
+        const myUid = myUids[0] || '';
         const q = String(query || '').trim().replace(/^@+/, '').toLowerCase();
         const friends = this.getFriends();
-        const requests = this.getRequests().filter(r => r.toUid === myUid && r.status === 'pending');
+        const rawReqs = this.getRequests();
+        const reqMap = new Map();
+        rawReqs.filter(r => myUids.includes(r.toUid) && r.status === 'pending').forEach(r => {
+          const k = r.fromUsername ? 'u_' + r.fromUsername.toLowerCase() : ('id_' + r.fromUid);
+          if (!reqMap.has(k)) reqMap.set(k, r);
+        });
+        const requests = Array.from(reqMap.values());
 
         let html = '';
         if (q.length >= 2) {
@@ -11580,7 +11642,12 @@
               </div>
             `).join('');
           }
-          const sent = this.getRequests().filter(r => r.fromUid === myUid && r.status === 'pending');
+          const sentMap = new Map();
+          rawReqs.filter(r => myUids.includes(r.fromUid) && r.status === 'pending').forEach(r => {
+            const k = r.toUsername ? 'u_' + r.toUsername.toLowerCase() : ('id_' + r.toUid);
+            if (!sentMap.has(k)) sentMap.set(k, r);
+          });
+          const sent = Array.from(sentMap.values());
           if (sent.length > 0) {
             html += `<div style="font-size:0.7rem; font-weight:900; color:var(--text-muted); text-transform:uppercase; margin-top:4px;">Sent Requests (${sent.length})</div>`;
             html += sent.map(r => `
