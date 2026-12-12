@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.6",
+      currentVersion: "1.6.7",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -3049,6 +3049,119 @@
       line-height: 1.48;
       color: var(--text-muted);
     }
+    .dm-msg-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 240px;
+      min-height: 120px;
+      overflow-y: auto;
+      padding: 8px;
+      border-radius: 12px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 8px;
+    }
+    .dm-bubble {
+      max-width: 82%;
+      padding: 7px 10px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+    .dm-bubble.me {
+      align-self: flex-end;
+      background: var(--accent-primary, #4f46e5);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .dm-bubble.them {
+      align-self: flex-start;
+      background: var(--surface-card, rgba(255,255,255,0.08));
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-bottom-left-radius: 4px;
+    }
+    .chat-chip-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .chat-chip {
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-muted);
+      color: var(--text-main);
+      cursor: pointer;
+    }
+    .chat-unread-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #f43f5e;
+      display: inline-block;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+    .room-chat-fab {
+      position: fixed;
+      right: 12px;
+      bottom: 76px;
+      z-index: 940;
+      display: none;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--surface-card, #1e1b4b);
+      color: var(--text-main);
+      border: 1.5px solid var(--accent-secondary, #fbbf24);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+      font-size: 0.74rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .room-chat-bubble {
+      position: fixed;
+      right: 12px;
+      bottom: 118px;
+      z-index: 939;
+      max-width: 240px;
+      padding: 7px 11px;
+      border-radius: 12px;
+      background: var(--surface-card, #1e1b4b);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+      font-size: 0.74rem;
+      font-weight: 700;
+      display: none;
+      pointer-events: none;
+    }
+    .room-chat-panel {
+      position: fixed;
+      right: 12px;
+      left: 12px;
+      bottom: 118px;
+      max-width: 336px;
+      margin-left: auto;
+      z-index: 945;
+      background: var(--surface-card, #1e1b4b);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 10px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.45);
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .room-chat-panel.visible { display: flex; }
   </style>
 </head>
 <body>
@@ -3962,6 +4075,33 @@
     </div>
 
     <!-- ========================================================================
+         IN-MATCH FLOATING ROOM CHAT (#room-chat-fab, #room-chat-bubble, #room-chat-panel)
+         ======================================================================== -->
+    <div id="room-chat-bubble" class="room-chat-bubble" aria-live="polite"></div>
+    <button type="button" id="room-chat-fab" class="room-chat-fab" onclick="FalconChat.toggleRoomPanel()" title="Room Chat">
+      <svg class="ico-svg" style="width:15px;height:15px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>Chat</span>
+      <span id="room-chat-unread" class="chat-unread-dot" style="display:none;"></span>
+    </button>
+    <div id="room-chat-panel" class="room-chat-panel" role="dialog" aria-label="Room Chat">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <span style="font-size:0.76rem; font-weight:900;">Room Chat</span>
+        <button type="button" onclick="FalconChat.toggleRoomPanel(false)" class="close-btn" style="width:24px;height:24px;font-size:0.75rem;">✕</button>
+      </div>
+      <div id="room-chat-messages" class="dm-msg-list" style="max-height:130px; min-height:70px; margin-bottom:2px;"></div>
+      <div class="chat-chip-row" style="margin-bottom:2px;">
+        <button type="button" class="chat-chip" onclick="FalconChat.sendRoomMessage('Nice move!')">Nice move!</button>
+        <button type="button" class="chat-chip" onclick="FalconChat.sendRoomMessage('Your turn!')">Your turn!</button>
+        <button type="button" class="chat-chip" onclick="FalconChat.sendRoomMessage('Close one!')">Close one!</button>
+        <button type="button" class="chat-chip" onclick="FalconChat.sendRoomMessage('GG!')">GG!</button>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <input type="text" id="room-chat-input" maxlength="100" placeholder="Message room (100 chars)..." onkeydown="if(event.key==='Enter') FalconChat.sendRoomInput()" style="flex:1; padding:8px 10px; border-radius:10px; border:1px solid var(--border-subtle); background:var(--surface-muted); color:var(--text-main); font-size:0.78rem; font-weight:700;" />
+        <button type="button" onclick="FalconChat.sendRoomInput()" class="btn btn-primary" style="padding:0 12px; font-size:0.76rem;">Send</button>
+      </div>
+    </div>
+
+    <!-- ========================================================================
          LEADERBOARD MODAL (#leaderboard-modal)
          ======================================================================== -->
     <div id="leaderboard-modal" class="modal-backdrop" onclick="if(event.target===this) FalconLeaderboard.close()">
@@ -4007,6 +4147,33 @@
         </div>
         <div id="social-status-msg" style="display:none; font-size:0.72rem; font-weight:800; padding:5px 8px; border-radius:8px; margin-bottom:8px; background:var(--surface-muted);"></div>
         <div id="social-body" style="overflow-y:auto; display:flex; flex-direction:column; gap:8px; padding-bottom:8px;"></div>
+      </div>
+    </div>
+
+    <!-- ========================================================================
+         FRIEND DIRECT MESSAGE MODAL (#dm-chat-modal)
+         ======================================================================== -->
+    <div id="dm-chat-modal" class="modal-backdrop" onclick="if(event.target===this) FalconChat.closeDm()">
+      <div class="bottom-sheet" style="max-height:82vh; display:flex; flex-direction:column;">
+        <div class="sheet-handle"></div>
+        <div class="modal-header">
+          <div>
+            <h2 id="dm-chat-title" class="modal-title">Direct Chat</h2>
+            <div id="dm-chat-sub" style="font-size:0.68rem; color:var(--text-muted); font-weight:700;">@friend</div>
+          </div>
+          <button type="button" onclick="FalconChat.closeDm()" class="close-btn">✕</button>
+        </div>
+        <div id="dm-msg-list" class="dm-msg-list"></div>
+        <div class="chat-chip-row">
+          <button type="button" class="chat-chip" onclick="FalconChat.sendDmMessage('Wanna play Bingo?')">Wanna play Bingo?</button>
+          <button type="button" class="chat-chip" onclick="FalconChat.sendDmMessage('Join Ludo!')">Join Ludo!</button>
+          <button type="button" class="chat-chip" onclick="FalconChat.sendDmMessage('Rematch?')">Rematch?</button>
+        </div>
+        <div id="dm-chat-status" style="display:none; font-size:0.68rem; font-weight:800; color:#f43f5e; margin-bottom:4px;"></div>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="dm-chat-input" maxlength="160" placeholder="Message (160 chars max)..." onkeydown="if(event.key==='Enter') FalconChat.sendDmInput()" style="flex:1; padding:10px 12px; border-radius:12px; border:1px solid var(--border-subtle); background:var(--surface-muted); color:var(--text-main); font-size:0.82rem; font-weight:700;" />
+          <button type="button" id="dm-send-btn" onclick="FalconChat.sendDmInput()" class="btn btn-primary" style="padding:0 14px; font-size:0.8rem;">Send</button>
+        </div>
       </div>
     </div>
 
@@ -7368,13 +7535,16 @@
     }
 
     function leaveOnlineRoom(switchToSolo = true) {
+      const prevCode = online.roomCode;
       if (online.roomCode) {
         if (online.isHost) {
           sendOnlineMessage({ type: 'room_closed' });
+          if (typeof FalconChat !== 'undefined') FalconChat.purgeRoomMessages(prevCode);
         } else {
           sendOnlineMessage({ type: 'leave_room' });
         }
       }
+      if (typeof FalconChat !== 'undefined') FalconChat.stopRoomChat();
       disconnectOnlineTransport();
       online.roomCode = '';
       online.isHost = false;
@@ -11802,6 +11972,7 @@
           html += friends.map(f => {
             const stLabel = this.getPresence(f.uid);
             const dotCls = stLabel === 'Offline' ? 'offline' : stLabel === 'In Lobby' ? 'lobby' : stLabel.startsWith('In ') ? 'match' : 'online';
+            const hasUnread = typeof FalconChat !== 'undefined' && FalconChat.hasUnreadDm(f.uid);
             return `
               <div class="lb-row">
                 <div style="display:flex; align-items:center; gap:8px; min-width:0;">
@@ -11812,7 +11983,10 @@
                     <div style="font-size:0.64rem; color:var(--text-muted);">${escapeHtml(stLabel)}${f.username ? ' • @' + escapeHtml(f.username) : ''}</div>
                   </div>
                 </div>
-                ${inRoom ? `<button type="button" onclick="FalconSocial.sendRoomInvite('${f.uid}', '${escapeHtml(f.username || '')}', this)" class="btn btn-amber" style="padding:5px 10px; font-size:0.72rem;">Invite to Room</button>` : ''}
+                <div style="display:flex; gap:5px; flex-shrink:0;">
+                  <button type="button" onclick="FalconChat.openDm('${f.uid}', '${escapeHtml(f.name)}', '${escapeHtml(f.username || '')}')" class="btn btn-ghost" style="padding:5px 9px; font-size:0.72rem;">Chat${hasUnread ? '<span class="chat-unread-dot"></span>' : ''}</button>
+                  ${inRoom ? `<button type="button" onclick="FalconSocial.sendRoomInvite('${f.uid}', '${escapeHtml(f.username || '')}', this)" class="btn btn-amber" style="padding:5px 10px; font-size:0.72rem;">Invite to Room</button>` : ''}
+                </div>
               </div>
             `;
           }).join('');
@@ -11991,6 +12165,7 @@
           const el = document.getElementById(id);
           if (el) el.style.display = activeOnline ? 'inline-flex' : 'none';
         });
+        if (typeof FalconChat !== 'undefined') FalconChat.syncRoomChatFab();
       },
 
       subscribeInvites() {
@@ -12049,6 +12224,286 @@
       }
     };
     window.FalconSocial = FalconSocial;
+
+    // ========================================================================
+    // LIGHTWEIGHT MESSAGING SYSTEM (FRIEND DMs + IN-ROOM QUICK/TEXT CHAT)
+    // ========================================================================
+    const STORAGE_KEY_CHAT_READ = 'falcon_chat_read_v1';
+    const FalconChat = {
+      activeDmUid: '',
+      activeDmChatId: '',
+      _unsubDm: null,
+      _unsubRoom: null,
+      _activeRoomCode: '',
+      _lastDmSentAt: 0,
+      _lastRoomSentAt: 0,
+      _bubbleTimer: null,
+      _unreadChats: {},
+
+      getChatId(uidA, uidB) {
+        return [String(uidA || ''), String(uidB || '')].sort().join('_');
+      },
+
+      getMyPrimaryUid() {
+        const uids = typeof FalconSocial !== 'undefined' ? FalconSocial.getMyUids() : [];
+        return uids[0] || (BingoAuth.currentUser && BingoAuth.currentUser.uid) || '';
+      },
+
+      hasUnreadDm(friendUid) {
+        const myUid = this.getMyPrimaryUid();
+        if (!myUid || !friendUid) return false;
+        return Boolean(this._unreadChats[this.getChatId(myUid, friendUid)]);
+      },
+
+      markDmRead(chatId) {
+        if (!chatId) return;
+        delete this._unreadChats[chatId];
+        try {
+          const map = JSON.parse(localStorage.getItem(STORAGE_KEY_CHAT_READ) || '{}');
+          map[chatId] = Date.now();
+          localStorage.setItem(STORAGE_KEY_CHAT_READ, JSON.stringify(map));
+        } catch (e) {}
+      },
+
+      openDm(friendUid, friendName = 'Friend', friendUsername = '') {
+        requireOnlineSignIn(async () => {
+          const fbUser = await BingoAuth.ensureFirebaseAuth();
+          const myUid = (fbUser && fbUser.uid) || this.getMyPrimaryUid();
+          if (!myUid || !friendUid) return;
+          this.activeDmUid = friendUid;
+          this.activeDmChatId = this.getChatId(myUid, friendUid);
+          this.markDmRead(this.activeDmChatId);
+
+          const titleEl = document.getElementById('dm-chat-title');
+          const subEl = document.getElementById('dm-chat-sub');
+          if (titleEl) titleEl.textContent = friendName || 'Direct Chat';
+          if (subEl) subEl.textContent = friendUsername ? '@' + friendUsername : 'Direct Message';
+          const stEl = document.getElementById('dm-chat-status');
+          if (stEl) { stEl.style.display = 'none'; stEl.textContent = ''; }
+          document.getElementById('dm-chat-modal')?.classList.add('visible');
+
+          if (this._unsubDm) { try { this._unsubDm(); } catch (e) {} this._unsubDm = null; }
+          const listEl = document.getElementById('dm-msg-list');
+          if (listEl) listEl.innerHTML = `<div style="font-size:0.74rem; color:var(--text-muted); text-align:center; padding:14px;">Loading messages...</div>`;
+
+          try {
+            const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
+            if (!db) return;
+            await db.collection('chats').doc(this.activeDmChatId).set({
+              participants: [myUid, friendUid].sort(),
+              updatedAt: Date.now()
+            }, { merge: true }).catch(() => {});
+
+            this._unsubDm = db.collection('chats').doc(this.activeDmChatId)
+              .collection('messages')
+              .orderBy('createdAt', 'desc')
+              .limit(30)
+              .onSnapshot((snap) => {
+                const msgs = snap.docs.map(d => ({ id: d.id, ...d.data() })).reverse();
+                this.renderDmMessages(msgs, myUid);
+                if (snap.docs.length > 30) {
+                  snap.docs.slice(30).forEach(oldDoc => oldDoc.ref.delete().catch(() => {}));
+                }
+              }, (err) => {
+                if (listEl) listEl.innerHTML = `<div style="font-size:0.74rem; color:#f43f5e; text-align:center; padding:10px;">Chat error: ${err && err.code ? err.code : 'offline'}</div>`;
+              });
+          } catch (e) {}
+        });
+      },
+
+      closeDm() {
+        if (this._unsubDm) { try { this._unsubDm(); } catch (e) {} this._unsubDm = null; }
+        this.activeDmUid = '';
+        this.activeDmChatId = '';
+        document.getElementById('dm-chat-modal')?.classList.remove('visible');
+      },
+
+      renderDmMessages(msgs, myUid) {
+        const listEl = document.getElementById('dm-msg-list');
+        if (!listEl) return;
+        if (!msgs.length) {
+          listEl.innerHTML = `<div style="font-size:0.74rem; color:var(--text-muted); text-align:center; padding:18px;">Say hi or tap a quick game prompt below!</div>`;
+          return;
+        }
+        listEl.innerHTML = msgs.map(m => {
+          const isMe = m.fromUid === myUid || (BingoAuth.currentUser && m.fromUid === BingoAuth.currentUser.uid);
+          return `<div class="dm-bubble ${isMe ? 'me' : 'them'}">${escapeHtml(m.text || '')}</div>`;
+        }).join('');
+        listEl.scrollTop = listEl.scrollHeight;
+      },
+
+      sendDmInput() {
+        const inp = document.getElementById('dm-chat-input');
+        const txt = inp ? inp.value : '';
+        if (this.sendDmMessage(txt) && inp) inp.value = '';
+      },
+
+      sendDmMessage(rawText) {
+        const text = String(rawText || '').trim().slice(0, 160);
+        const stEl = document.getElementById('dm-chat-status');
+        if (!text) return false;
+        const now = Date.now();
+        if (now - this._lastDmSentAt < 1500) {
+          if (stEl) { stEl.style.display = 'block'; stEl.textContent = 'Wait 1.5s before sending again.'; }
+          return false;
+        }
+        if (stEl) stEl.style.display = 'none';
+        this._lastDmSentAt = now;
+        const myUid = this.getMyPrimaryUid();
+        const chatId = this.activeDmChatId || this.getChatId(myUid, this.activeDmUid);
+        if (!myUid || !chatId) return false;
+        try {
+          const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
+          if (db) {
+            db.collection('chats').doc(chatId).collection('messages').add({
+              fromUid: myUid,
+              fromName: (BingoAuth.currentUser && BingoAuth.currentUser.name) || 'Player',
+              text,
+              createdAt: now
+            }).catch((err) => {
+              if (stEl) { stEl.style.display = 'block'; stEl.textContent = `Send failed: ${err && err.code ? err.code : 'offline'}`; }
+            });
+            db.collection('chats').doc(chatId).set({
+              participants: [myUid, this.activeDmUid].sort(),
+              updatedAt: now
+            }, { merge: true }).catch(() => {});
+          }
+        } catch (e) {}
+        return true;
+      },
+
+      syncRoomChatFab() {
+        const inMatch = activeScreen === 'game' || activeScreen === 'ludo' || activeScreen === 'snakes';
+        const activeOnline = Boolean(typeof online !== 'undefined' && online.roomCode && typeof state !== 'undefined' && state.playMode === 'online' && inMatch);
+        const fab = document.getElementById('room-chat-fab');
+        const panel = document.getElementById('room-chat-panel');
+        if (fab) fab.style.display = activeOnline ? 'inline-flex' : 'none';
+        if (!activeOnline && panel) panel.classList.remove('visible');
+        if (activeOnline && this._activeRoomCode !== online.roomCode) {
+          this.subscribeRoomChat(online.roomCode);
+        } else if (!activeOnline && this._activeRoomCode) {
+          this.stopRoomChat();
+        }
+      },
+
+      subscribeRoomChat(roomCode) {
+        if (!roomCode) return;
+        this.stopRoomChat();
+        this._activeRoomCode = roomCode;
+        try {
+          const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
+          if (!db) return;
+          this._unsubRoom = db.collection('rooms').doc(roomCode).collection('messages')
+            .orderBy('createdAt', 'desc')
+            .limit(20)
+            .onSnapshot((snap) => {
+              const msgs = snap.docs.map(d => ({ id: d.id, ...d.data() })).reverse();
+              this.renderRoomMessages(msgs);
+              const myUid = this.getMyPrimaryUid();
+              snap.docChanges().forEach(chg => {
+                if (chg.type === 'added') {
+                  const d = chg.doc.data();
+                  if (d && d.fromUid !== myUid && (Date.now() - (d.createdAt || 0)) < 10000) {
+                    this.showRoomBubble(`${d.fromName || 'Player'}: ${d.text || ''}`);
+                    if (!document.getElementById('room-chat-panel')?.classList.contains('visible')) {
+                      const dot = document.getElementById('room-chat-unread');
+                      if (dot) dot.style.display = 'inline-block';
+                    }
+                  }
+                }
+              });
+            }, () => {});
+        } catch (e) {}
+      },
+
+      stopRoomChat() {
+        if (this._unsubRoom) { try { this._unsubRoom(); } catch (e) {} this._unsubRoom = null; }
+        this._activeRoomCode = '';
+        const panel = document.getElementById('room-chat-panel');
+        if (panel) panel.classList.remove('visible');
+        const bubble = document.getElementById('room-chat-bubble');
+        if (bubble) bubble.style.display = 'none';
+      },
+
+      toggleRoomPanel(force) {
+        const panel = document.getElementById('room-chat-panel');
+        if (!panel) return;
+        const next = typeof force === 'boolean' ? force : !panel.classList.contains('visible');
+        panel.classList.toggle('visible', next);
+        if (next) {
+          const dot = document.getElementById('room-chat-unread');
+          if (dot) dot.style.display = 'none';
+        }
+      },
+
+      renderRoomMessages(msgs) {
+        const listEl = document.getElementById('room-chat-messages');
+        if (!listEl) return;
+        const myUid = this.getMyPrimaryUid();
+        if (!msgs.length) {
+          listEl.innerHTML = `<div style="font-size:0.7rem; color:var(--text-muted); text-align:center; padding:8px;">No messages yet. Tap a reaction or type below!</div>`;
+          return;
+        }
+        listEl.innerHTML = msgs.map(m => {
+          const isMe = m.fromUid === myUid;
+          return `<div class="dm-bubble ${isMe ? 'me' : 'them'}">${isMe ? '' : `<strong>${escapeHtml(m.fromName || 'Player')}:</strong> `}${escapeHtml(m.text || '')}</div>`;
+        }).join('');
+        listEl.scrollTop = listEl.scrollHeight;
+      },
+
+      showRoomBubble(text) {
+        const b = document.getElementById('room-chat-bubble');
+        if (!b || !text) return;
+        b.textContent = text;
+        b.style.display = 'block';
+        if (this._bubbleTimer) clearTimeout(this._bubbleTimer);
+        this._bubbleTimer = setTimeout(() => { b.style.display = 'none'; }, 4000);
+      },
+
+      sendRoomInput() {
+        const inp = document.getElementById('room-chat-input');
+        const txt = inp ? inp.value : '';
+        if (this.sendRoomMessage(txt) && inp) inp.value = '';
+      },
+
+      sendRoomMessage(rawText) {
+        const text = String(rawText || '').trim().slice(0, 100);
+        if (!text || !online.roomCode) return false;
+        const now = Date.now();
+        if (now - this._lastRoomSentAt < 1500) {
+          showToast('Wait a moment before sending again.');
+          return false;
+        }
+        this._lastRoomSentAt = now;
+        const myUid = this.getMyPrimaryUid();
+        const myName = (BingoAuth.currentUser && BingoAuth.currentUser.name) || 'Player';
+        try {
+          const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
+          if (db) {
+            db.collection('rooms').doc(online.roomCode).collection('messages').add({
+              fromUid: myUid,
+              fromName: myName,
+              text,
+              createdAt: now
+            }).catch(() => {});
+          }
+        } catch (e) {}
+        return true;
+      },
+
+      async purgeRoomMessages(roomCode) {
+        if (!roomCode) return;
+        try {
+          const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
+          if (!db) return;
+          const snap = await db.collection('rooms').doc(roomCode).collection('messages').limit(100).get();
+          for (const doc of snap.docs) {
+            doc.ref.delete().catch(() => {});
+          }
+        } catch (e) {}
+      }
+    };
+    window.FalconChat = FalconChat;
 
     window.onload = function () {
       window.__BINGO_OTA_ONLOAD_RAN__ = true;
