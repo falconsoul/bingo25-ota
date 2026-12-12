@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.4",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.4/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.4/index.html",
-    "notes":  "Fix @username cloud/local sync, email+uid Leaderboard dedup, and Friends UID matching \u0026 request dedup",
-    "releasedAt":  "2026-12-12T09:32:03Z"
+    "version":  "1.6.5",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.5/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.5/index.html",
+    "notes":  "Filter stale sent requests, force lowercase @username search, add live 26s presence heartbeat, and add direct in-game Invite buttons",
+    "releasedAt":  "2026-12-12T09:42:10Z"
 }

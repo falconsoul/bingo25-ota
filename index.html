@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.4",
+      currentVersion: "1.6.5",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -3350,6 +3350,7 @@
           <span id="room-status-dot" class="room-status-dot"></span>
           <span id="room-hud-label">ROOM</span>
         </button>
+        <button type="button" id="bingo-invite-btn" onclick="FalconSocial.openInvitePicker()" class="btn btn-amber" style="display:none; padding:4px 9px; font-size:0.68rem;">Invite</button>
       </div>
 
       <div class="hud-actions">
@@ -3468,6 +3469,7 @@
             </svg>
           </button>
           <span class="seat-badge live" style="font-size:0.65rem;">LUDO</span>
+          <button type="button" id="ludo-invite-btn" onclick="FalconSocial.openInvitePicker()" class="btn btn-amber" style="display:none; padding:4px 9px; font-size:0.68rem;">Invite</button>
         </div>
         <div class="hud-actions">
           <button type="button" onclick="toggleSound()" class="icon-btn" title="Sound">
@@ -3518,6 +3520,7 @@
             </svg>
           </button>
           <span class="seat-badge live" style="font-size:0.65rem;">SNAKES</span>
+          <button type="button" id="snakes-invite-btn" onclick="FalconSocial.openInvitePicker()" class="btn btn-amber" style="display:none; padding:4px 9px; font-size:0.68rem;">Invite</button>
         </div>
         <div class="hud-actions">
           <button type="button" onclick="toggleSound()" class="icon-btn" title="Sound">
@@ -4001,7 +4004,7 @@
           <button type="button" onclick="FalconSocial.copyUsername()" class="btn btn-ghost" style="padding:6px 10px; font-size:0.74rem;">Copy @username</button>
         </div>
         <div style="display:flex; gap:6px; margin-bottom:6px;">
-          <input type="text" id="social-search-input" class="online-input" placeholder="@username..." oninput="FalconSocial.renderSearch(this.value)" onkeydown="if(event.key==='Enter') FalconSocial.addFriendBySearchInput()" />
+          <input type="text" id="social-search-input" class="online-input" placeholder="@username..." style="text-transform:none; letter-spacing:normal; text-align:left; font-weight:700; font-family:var(--font-sans);" oninput="this.value=this.value.toLowerCase(); FalconSocial.renderSearch(this.value)" onkeydown="if(event.key==='Enter'){ this.value=this.value.toLowerCase(); FalconSocial.addFriendBySearchInput(); }" />
           <button type="button" id="social-add-btn" onclick="FalconSocial.addFriendBySearchInput()" class="btn btn-primary" style="flex-shrink:0; padding:0 13px; font-size:0.78rem;">Add Friend</button>
         </div>
         <div id="social-status-msg" style="display:none; font-size:0.72rem; font-weight:800; padding:5px 8px; border-radius:8px; margin-bottom:8px; background:var(--surface-muted);"></div>
@@ -8479,6 +8482,12 @@
         const el = document.getElementById(id);
         if (el) el.classList.toggle('active', activeScreen === k);
       });
+      if (typeof FalconSocial !== 'undefined') {
+        FalconSocial.syncInGameInviteButtons();
+        const pres = (activeScreen === 'game' || activeScreen === 'ludo' || activeScreen === 'snakes') ? 'match'
+          : (typeof online !== 'undefined' && online.roomCode) ? 'lobby' : 'online';
+        FalconSocial.updatePresence(pres);
+      }
 
       if (activeScreen === 'home') {
         if (state.botTimer) {
@@ -11305,7 +11314,22 @@
         } catch (e) {}
         this.updatePresence('online');
         this.subscribeInvites();
+        this.subscribeFriendsPresence();
         this.updateBadge();
+        this.syncInGameInviteButtons();
+        if (!this._presenceTimer) {
+          this._presenceTimer = setInterval(() => {
+            if (document.visibilityState !== 'hidden') {
+              const st = (typeof online !== 'undefined' && online.roomCode)
+                ? (activeScreen === 'game' || activeScreen === 'ludo' || activeScreen === 'snakes' ? 'match' : 'lobby')
+                : 'online';
+              this.updatePresence(st);
+            }
+          }, 26000);
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') this.updatePresence('online');
+          });
+        }
       },
 
       getFriends() {
@@ -11340,29 +11364,73 @@
         badge.textContent = String(pending);
       },
 
-      updatePresence(status = 'online') {
-        if (!BingoAuth.currentUser) return;
-        const uid = BingoAuth.currentUser.uid;
+      async updatePresence(status = 'online') {
+        const uids = this.getMyUids();
+        if (!uids.length) return;
+        const primaryUid = uids[0];
+        const now = Date.now();
         try {
           const all = JSON.parse(localStorage.getItem(STORAGE_KEY_PRESENCE) || '{}');
-          all[uid] = { status, updatedAt: Date.now() };
+          uids.forEach(u => { all[u] = { status, updatedAt: now }; });
           localStorage.setItem(STORAGE_KEY_PRESENCE, JSON.stringify(all));
         } catch (e) {}
         try {
           const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
           if (db) {
-            db.collection('presence').doc(uid).set({
-              uid, status, updatedAt: Date.now()
-            }, { merge: true }).catch(() => {});
+            await BingoAuth.ensureFirebaseAuth();
+            const payload = { uid: primaryUid, status, updatedAt: now };
+            db.collection('presence').doc(primaryUid).set(payload, { merge: true }).catch(() => {});
+            const userUpdate = { isOnline: true, presenceStatus: status, lastActiveAt: now };
+            if (window.firebase?.firestore?.FieldValue?.serverTimestamp) {
+              userUpdate.lastSeenAt = window.firebase.firestore.FieldValue.serverTimestamp();
+            }
+            db.collection('users').doc(primaryUid).set(userUpdate, { merge: true }).catch(() => {});
+          }
+        } catch (e) {}
+      },
+
+      async subscribeFriendsPresence() {
+        this._cloudPresence = this._cloudPresence || {};
+        const friends = this.getFriends();
+        if (!friends.length) return;
+        try {
+          const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
+          if (!db) return;
+          for (const f of friends.slice(0, 25)) {
+            if (!f.uid) continue;
+            try {
+              const pDoc = await db.collection('presence').doc(f.uid).get();
+              if (pDoc.exists) {
+                const pd = pDoc.data() || {};
+                this._cloudPresence[f.uid] = { status: pd.status || 'online', updatedAt: pd.updatedAt || 0 };
+              } else {
+                const uDoc = await db.collection('users').doc(f.uid).get();
+                if (uDoc.exists) {
+                  const ud = uDoc.data() || {};
+                  this._cloudPresence[f.uid] = {
+                    status: ud.presenceStatus || (ud.isOnline ? 'online' : 'offline'),
+                    updatedAt: ud.lastActiveAt || ud.updatedAt || 0
+                  };
+                }
+              }
+            } catch (e) {}
+          }
+          if (document.getElementById('social-modal')?.classList.contains('visible')) {
+            this.renderBody(document.getElementById('social-search-input')?.value || '');
           }
         } catch (e) {}
       },
 
       getPresence(uid) {
+        const now = Date.now();
+        const cp = this._cloudPresence && this._cloudPresence[uid];
+        if (cp && cp.updatedAt && (now - cp.updatedAt) < 75000) {
+          return cp.status || 'online';
+        }
         try {
           const all = JSON.parse(localStorage.getItem(STORAGE_KEY_PRESENCE) || '{}');
           const p = all[uid];
-          if (p && (Date.now() - p.updatedAt) < 120000) return p.status || 'online';
+          if (p && p.updatedAt && (now - p.updatedAt) < 75000) return p.status || 'online';
         } catch (e) {}
         return 'offline';
       },
@@ -11397,6 +11465,7 @@
           });
         }
         this.syncCloudRequests();
+        this.subscribeFriendsPresence();
         this.renderBody(document.getElementById('social-search-input')?.value || '');
       },
 
@@ -11642,8 +11711,15 @@
               </div>
             `).join('');
           }
+          const friendUids = new Set(friends.map(f => f.uid).filter(Boolean));
+          const friendUnames = new Set(friends.map(f => String(f.username || '').trim().toLowerCase()).filter(Boolean));
           const sentMap = new Map();
-          rawReqs.filter(r => myUids.includes(r.fromUid) && r.status === 'pending').forEach(r => {
+          rawReqs.filter(r =>
+            myUids.includes(r.fromUid) &&
+            r.status === 'pending' &&
+            !friendUids.has(r.toUid) &&
+            !friendUnames.has(String(r.toUsername || '').trim().toLowerCase())
+          ).forEach(r => {
             const k = r.toUsername ? 'u_' + r.toUsername.toLowerCase() : ('id_' + r.toUid);
             if (!sentMap.has(k)) sentMap.set(k, r);
           });
@@ -11683,7 +11759,7 @@
                     <div style="font-size:0.64rem; color:var(--text-muted);">${stLabel}${f.username ? ' • @' + escapeHtml(f.username) : ''}</div>
                   </div>
                 </div>
-                ${inRoom ? `<button type="button" onclick="FalconSocial.sendRoomInvite('${f.uid}')" class="btn btn-amber" style="padding:5px 10px; font-size:0.72rem;">Invite to Room</button>` : ''}
+                ${inRoom ? `<button type="button" onclick="FalconSocial.sendRoomInvite('${f.uid}', '${escapeHtml(f.username || '')}', this)" class="btn btn-amber" style="padding:5px 10px; font-size:0.72rem;">Invite to Room</button>` : ''}
               </div>
             `;
           }).join('');
@@ -11824,14 +11900,17 @@
         this.renderBody('');
       },
 
-      sendRoomInvite(toUid) {
+      sendRoomInvite(toUid, toUsername = '', btnEl = null) {
         if (!BingoAuth.currentUser || !online.roomCode) return;
+        const myUids = this.getMyUids();
         const invite = {
           id: 'inv_' + Date.now().toString(36),
-          fromUid: BingoAuth.currentUser.uid,
+          fromUid: myUids[0] || BingoAuth.currentUser.uid,
           fromName: BingoAuth.currentUser.name,
+          fromUsername: String(BingoAuth.currentUser.username || '').trim().toLowerCase(),
           fromAvatar: BingoAuth.currentUser.avatar || '🚀',
           toUid,
+          toUsername: String(toUsername || '').trim().toLowerCase(),
           roomCode: online.roomCode,
           gameType: online.gameType || 'bingo',
           status: 'pending',
@@ -11846,8 +11925,19 @@
             db.collection('roomInvites').doc(invite.id).set(invite).catch(() => {});
           }
         } catch (e) {}
+        if (btnEl) {
+          btnEl.textContent = 'Invited ✓';
+          btnEl.disabled = true;
+        }
         showToast('Room invite sent!');
-        this.close();
+      },
+
+      syncInGameInviteButtons() {
+        const activeOnline = Boolean(typeof online !== 'undefined' && online.roomCode && typeof state !== 'undefined' && state.playMode === 'online');
+        ['bingo-invite-btn', 'ludo-invite-btn', 'snakes-invite-btn'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.style.display = activeOnline ? 'inline-flex' : 'none';
+        });
       },
 
       subscribeInvites() {
