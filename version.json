@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.7",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.7/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.7/index.html",
-    "notes":  "Add Friend DMs (30-msg cap, quick prompts) and In-Match Room Chat with quick reactions \u0026 auto-purge",
-    "releasedAt":  "2026-12-12T10:16:04Z"
+    "version":  "1.6.8",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.8/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.8/index.html",
+    "notes":  "Fix Friend DM and Room Chat Firestore auth, senderUid, clientTs ordering, and error toasts",
+    "releasedAt":  "2026-12-12T10:28:01Z"
 }

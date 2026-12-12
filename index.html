@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.7",
+      currentVersion: "1.6.8",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -12241,10 +12241,14 @@
       _unreadChats: {},
 
       getChatId(uidA, uidB) {
-        return [String(uidA || ''), String(uidB || '')].sort().join('_');
+        return [String(uidA || '').trim(), String(uidB || '').trim()].sort().join('_');
       },
 
       getMyPrimaryUid() {
+        try {
+          const fbAuth = typeof getFirebaseAuth === 'function' ? getFirebaseAuth() : null;
+          if (fbAuth && fbAuth.currentUser && fbAuth.currentUser.uid) return fbAuth.currentUser.uid;
+        } catch (e) {}
         const uids = typeof FalconSocial !== 'undefined' ? FalconSocial.getMyUids() : [];
         return uids[0] || (BingoAuth.currentUser && BingoAuth.currentUser.uid) || '';
       },
@@ -12272,6 +12276,7 @@
           if (!myUid || !friendUid) return;
           this.activeDmUid = friendUid;
           this.activeDmChatId = this.getChatId(myUid, friendUid);
+          this._dmMsgsCache = [];
           this.markDmRead(this.activeDmChatId);
 
           const titleEl = document.getElementById('dm-chat-title');
@@ -12288,26 +12293,35 @@
 
           try {
             const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
-            if (!db) return;
+            if (!db) {
+              if (listEl) listEl.innerHTML = `<div style="font-size:0.74rem; color:#f43f5e; text-align:center; padding:10px;">Chat offline</div>`;
+              return;
+            }
+            const srvTs = window.firebase?.firestore?.FieldValue?.serverTimestamp ? window.firebase.firestore.FieldValue.serverTimestamp() : Date.now();
             await db.collection('chats').doc(this.activeDmChatId).set({
               participants: [myUid, friendUid].sort(),
-              updatedAt: Date.now()
-            }, { merge: true }).catch(() => {});
+              updatedAt: srvTs
+            }, { merge: true }).catch((err) => {
+              const msg = `${err?.code || 'chat-init'}: ${err?.message || err}`;
+              showToast(msg);
+            });
 
             this._unsubDm = db.collection('chats').doc(this.activeDmChatId)
               .collection('messages')
-              .orderBy('createdAt', 'desc')
-              .limit(30)
-              .onSnapshot((snap) => {
-                const msgs = snap.docs.map(d => ({ id: d.id, ...d.data() })).reverse();
+              .orderBy('clientTs', 'asc')
+              .limitToLast(30)
+              .onSnapshot({ includeMetadataChanges: true }, (snap) => {
+                const msgs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                this._dmMsgsCache = msgs;
                 this.renderDmMessages(msgs, myUid);
-                if (snap.docs.length > 30) {
-                  snap.docs.slice(30).forEach(oldDoc => oldDoc.ref.delete().catch(() => {}));
-                }
               }, (err) => {
-                if (listEl) listEl.innerHTML = `<div style="font-size:0.74rem; color:#f43f5e; text-align:center; padding:10px;">Chat error: ${err && err.code ? err.code : 'offline'}</div>`;
+                const errMsg = `${err?.code || 'snapshot-error'}: ${err?.message || err}`;
+                showToast(errMsg);
+                if (listEl) listEl.innerHTML = `<div style="font-size:0.74rem; color:#f43f5e; text-align:center; padding:10px;">${escapeHtml(errMsg)}</div>`;
               });
-          } catch (e) {}
+          } catch (e) {
+            showToast(`${e?.code || 'chat-error'}: ${e?.message || e}`);
+          }
         });
       },
 
@@ -12315,6 +12329,7 @@
         if (this._unsubDm) { try { this._unsubDm(); } catch (e) {} this._unsubDm = null; }
         this.activeDmUid = '';
         this.activeDmChatId = '';
+        this._dmMsgsCache = [];
         document.getElementById('dm-chat-modal')?.classList.remove('visible');
       },
 
@@ -12326,7 +12341,8 @@
           return;
         }
         listEl.innerHTML = msgs.map(m => {
-          const isMe = m.fromUid === myUid || (BingoAuth.currentUser && m.fromUid === BingoAuth.currentUser.uid);
+          const sUid = m.senderUid || m.fromUid || '';
+          const isMe = sUid === myUid || (BingoAuth.currentUser && sUid === BingoAuth.currentUser.uid);
           return `<div class="dm-bubble ${isMe ? 'me' : 'them'}">${escapeHtml(m.text || '')}</div>`;
         }).join('');
         listEl.scrollTop = listEl.scrollHeight;
@@ -12335,10 +12351,11 @@
       sendDmInput() {
         const inp = document.getElementById('dm-chat-input');
         const txt = inp ? inp.value : '';
-        if (this.sendDmMessage(txt) && inp) inp.value = '';
+        const started = this.sendDmMessage(txt);
+        if (started && inp) inp.value = '';
       },
 
-      sendDmMessage(rawText) {
+      async sendDmMessage(rawText) {
         const text = String(rawText || '').trim().slice(0, 160);
         const stEl = document.getElementById('dm-chat-status');
         if (!text) return false;
@@ -12349,26 +12366,38 @@
         }
         if (stEl) stEl.style.display = 'none';
         this._lastDmSentAt = now;
-        const myUid = this.getMyPrimaryUid();
+        const fbUser = await BingoAuth.ensureFirebaseAuth();
+        const myUid = (fbUser && fbUser.uid) || this.getMyPrimaryUid();
         const chatId = this.activeDmChatId || this.getChatId(myUid, this.activeDmUid);
         if (!myUid || !chatId) return false;
+        const myName = (BingoAuth.currentUser && BingoAuth.currentUser.name) || 'Player';
+        const optimistic = { senderUid: myUid, senderName: myName, text, clientTs: now };
+        this._dmMsgsCache = [...(this._dmMsgsCache || []), optimistic];
+        this.renderDmMessages(this._dmMsgsCache, myUid);
         try {
           const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
-          if (db) {
-            db.collection('chats').doc(chatId).collection('messages').add({
-              fromUid: myUid,
-              fromName: (BingoAuth.currentUser && BingoAuth.currentUser.name) || 'Player',
-              text,
-              createdAt: now
-            }).catch((err) => {
-              if (stEl) { stEl.style.display = 'block'; stEl.textContent = `Send failed: ${err && err.code ? err.code : 'offline'}`; }
-            });
-            db.collection('chats').doc(chatId).set({
-              participants: [myUid, this.activeDmUid].sort(),
-              updatedAt: now
-            }, { merge: true }).catch(() => {});
-          }
-        } catch (e) {}
+          if (!db) throw new Error('Firestore offline');
+          const srvTs = window.firebase?.firestore?.FieldValue?.serverTimestamp ? window.firebase.firestore.FieldValue.serverTimestamp() : now;
+          await db.collection('chats').doc(chatId).set({
+            participants: [myUid, this.activeDmUid].sort(),
+            updatedAt: srvTs,
+            lastMessage: text
+          }, { merge: true });
+          await db.collection('chats').doc(chatId).collection('messages').add({
+            senderUid: myUid,
+            senderName: myName,
+            fromUid: myUid,
+            fromName: myName,
+            text,
+            createdAt: srvTs,
+            clientTs: now
+          });
+        } catch (err) {
+          const errMsg = `${err?.code || 'send-error'}: ${err?.message || err}`;
+          if (stEl) { stEl.style.display = 'block'; stEl.textContent = errMsg; }
+          showToast(errMsg);
+          return false;
+        }
         return true;
       },
 
@@ -12386,25 +12415,29 @@
         }
       },
 
-      subscribeRoomChat(roomCode) {
+      async subscribeRoomChat(roomCode) {
         if (!roomCode) return;
         this.stopRoomChat();
         this._activeRoomCode = roomCode;
+        this._roomMsgsCache = [];
         try {
+          await BingoAuth.ensureFirebaseAuth();
           const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
           if (!db) return;
           this._unsubRoom = db.collection('rooms').doc(roomCode).collection('messages')
-            .orderBy('createdAt', 'desc')
-            .limit(20)
-            .onSnapshot((snap) => {
-              const msgs = snap.docs.map(d => ({ id: d.id, ...d.data() })).reverse();
+            .orderBy('clientTs', 'asc')
+            .limitToLast(25)
+            .onSnapshot({ includeMetadataChanges: true }, (snap) => {
+              const msgs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+              this._roomMsgsCache = msgs;
               this.renderRoomMessages(msgs);
               const myUid = this.getMyPrimaryUid();
               snap.docChanges().forEach(chg => {
                 if (chg.type === 'added') {
                   const d = chg.doc.data();
-                  if (d && d.fromUid !== myUid && (Date.now() - (d.createdAt || 0)) < 10000) {
-                    this.showRoomBubble(`${d.fromName || 'Player'}: ${d.text || ''}`);
+                  const sUid = d && (d.senderUid || d.fromUid);
+                  if (d && sUid !== myUid && (Date.now() - (d.clientTs || d.createdAt || 0)) < 10000) {
+                    this.showRoomBubble(`${d.senderName || d.fromName || 'Player'}: ${d.text || ''}`);
                     if (!document.getElementById('room-chat-panel')?.classList.contains('visible')) {
                       const dot = document.getElementById('room-chat-unread');
                       if (dot) dot.style.display = 'inline-block';
@@ -12412,13 +12445,18 @@
                   }
                 }
               });
-            }, () => {});
-        } catch (e) {}
+            }, (err) => {
+              showToast(`${err?.code || 'room-chat-err'}: ${err?.message || err}`);
+            });
+        } catch (e) {
+          showToast(`${e?.code || 'room-chat-err'}: ${e?.message || e}`);
+        }
       },
 
       stopRoomChat() {
         if (this._unsubRoom) { try { this._unsubRoom(); } catch (e) {} this._unsubRoom = null; }
         this._activeRoomCode = '';
+        this._roomMsgsCache = [];
         const panel = document.getElementById('room-chat-panel');
         if (panel) panel.classList.remove('visible');
         const bubble = document.getElementById('room-chat-bubble');
@@ -12445,8 +12483,10 @@
           return;
         }
         listEl.innerHTML = msgs.map(m => {
-          const isMe = m.fromUid === myUid;
-          return `<div class="dm-bubble ${isMe ? 'me' : 'them'}">${isMe ? '' : `<strong>${escapeHtml(m.fromName || 'Player')}:</strong> `}${escapeHtml(m.text || '')}</div>`;
+          const sUid = m.senderUid || m.fromUid || '';
+          const sName = m.senderName || m.fromName || 'Player';
+          const isMe = sUid === myUid;
+          return `<div class="dm-bubble ${isMe ? 'me' : 'them'}">${isMe ? '' : `<strong>${escapeHtml(sName)}:</strong> `}${escapeHtml(m.text || '')}</div>`;
         }).join('');
         listEl.scrollTop = listEl.scrollHeight;
       },
@@ -12466,7 +12506,7 @@
         if (this.sendRoomMessage(txt) && inp) inp.value = '';
       },
 
-      sendRoomMessage(rawText) {
+      async sendRoomMessage(rawText) {
         const text = String(rawText || '').trim().slice(0, 100);
         if (!text || !online.roomCode) return false;
         const now = Date.now();
@@ -12475,19 +12515,29 @@
           return false;
         }
         this._lastRoomSentAt = now;
-        const myUid = this.getMyPrimaryUid();
+        const fbUser = await BingoAuth.ensureFirebaseAuth();
+        const myUid = (fbUser && fbUser.uid) || this.getMyPrimaryUid();
         const myName = (BingoAuth.currentUser && BingoAuth.currentUser.name) || 'Player';
+        const optimistic = { senderUid: myUid, senderName: myName, text, clientTs: now };
+        this._roomMsgsCache = [...(this._roomMsgsCache || []), optimistic];
+        this.renderRoomMessages(this._roomMsgsCache);
         try {
           const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
-          if (db) {
-            db.collection('rooms').doc(online.roomCode).collection('messages').add({
-              fromUid: myUid,
-              fromName: myName,
-              text,
-              createdAt: now
-            }).catch(() => {});
-          }
-        } catch (e) {}
+          if (!db) throw new Error('Firestore offline');
+          const srvTs = window.firebase?.firestore?.FieldValue?.serverTimestamp ? window.firebase.firestore.FieldValue.serverTimestamp() : now;
+          await db.collection('rooms').doc(online.roomCode).collection('messages').add({
+            senderUid: myUid,
+            senderName: myName,
+            fromUid: myUid,
+            fromName: myName,
+            text,
+            createdAt: srvTs,
+            clientTs: now
+          });
+        } catch (err) {
+          showToast(`${err?.code || 'room-send-err'}: ${err?.message || err}`);
+          return false;
+        }
         return true;
       },
 
