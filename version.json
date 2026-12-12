@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.5",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.5/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.5/index.html",
-    "notes":  "Filter stale sent requests, force lowercase @username search, add live 26s presence heartbeat, and add direct in-game Invite buttons",
-    "releasedAt":  "2026-12-12T09:42:10Z"
+    "version":  "1.6.6",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.6/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.6/index.html",
+    "notes":  "20s online presence heartbeat, 60s active window, per-game stats \u0026 Leaderboard fix, and automatic background sync",
+    "releasedAt":  "2026-12-12T10:05:33Z"
 }

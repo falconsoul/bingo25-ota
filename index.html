@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.5",
+      currentVersion: "1.6.6",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -3925,7 +3925,6 @@
             <div id="profile-sync-status" style="font-size:0.66rem; font-weight:800; color:var(--accent-secondary); margin-top:2px;"></div>
           </div>
           <div style="display:flex; gap:5px; flex-shrink:0;">
-            <button type="button" id="profile-sync-now-btn" onclick="BingoAuth.syncCloudUserProfile(true)" class="btn btn-primary" style="padding:6px 9px; font-size:0.72rem;">Sync Stats Now</button>
             <button type="button" id="profile-auth-btn" onclick="handleProfileAuthAction()" class="btn btn-ghost" style="padding:6px 10px; font-size:0.74rem;">Sign Out</button>
           </div>
         </div>
@@ -3972,7 +3971,6 @@
           <h2 class="modal-title">Leaderboard</h2>
           <div style="display:flex; align-items:center; gap:6px;">
             <span id="lb-sync-status" style="font-size:0.65rem; font-weight:800; color:var(--text-muted);"></span>
-            <button type="button" id="lb-sync-now-btn" onclick="BingoAuth.syncCloudUserProfile(true).then(() => FalconLeaderboard.loadAndRender())" class="btn btn-ghost" style="padding:4px 8px; font-size:0.68rem;">Sync Stats Now</button>
             <button type="button" onclick="FalconLeaderboard.close()" class="close-btn">✕</button>
           </div>
         </div>
@@ -5023,6 +5021,15 @@
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.wins)) {
             const pad5 = (arr) => Array.from({ length: 5 }, (_, i) => Number(arr && arr[i]) || 0);
+            const aw = parsed.arcadeWins || { bingo: 0, ludo: 0, snakes: 0 };
+            const normAw = {
+              bingo: Number(aw.bingo) || 0,
+              ludo: Number(aw.ludo) || 0,
+              snakes: Number(aw.snakes) || 0
+            };
+            const w0 = Number(parsed.wins && parsed.wins[0]) || 0;
+            const sumAw = normAw.bingo + normAw.ludo + normAw.snakes;
+            if (w0 > sumAw) normAw.bingo += (w0 - sumAw);
             offlineStats = {
               wins: pad5(parsed.wins),
               streaks: pad5(parsed.streaks),
@@ -5031,6 +5038,8 @@
               totalLinesCleared: parsed.totalLinesCleared || 0,
               xp: parsed.xp || 0,
               gamesPlayed: parsed.gamesPlayed || 0,
+              arcadeWins: normAw,
+              ludoCaptures: Number(parsed.ludoCaptures) || 0,
               unlockedAchievements: Array.isArray(parsed.unlockedAchievements) ? parsed.unlockedAchievements : [],
               history: Array.isArray(parsed.history) ? parsed.history : []
             };
@@ -5622,6 +5631,13 @@
       offlineStats.gamesPlayed += 1;
       offlineStats.xp += 120;
       const winnerIds = new Set(winners.map(w => w.id));
+
+      if (!offlineStats.arcadeWins) offlineStats.arcadeWins = { bingo: 0, ludo: 0, snakes: 0 };
+      const localSeat = (state.playMode === 'online' && online.mySeat !== null) ? online.mySeat : 0;
+      const localWon = state.players.some(p => winnerIds.has(p.id) && (state.playMode === 'online' ? p.id === localSeat : (!p.isBot && p.id === 0)));
+      if (localWon) {
+        offlineStats.arcadeWins.bingo = (offlineStats.arcadeWins.bingo || 0) + 1;
+      }
 
       state.players.forEach(p => {
         if (winnerIds.has(p.id)) {
@@ -7606,7 +7622,26 @@
         } catch (e) {}
         this.initAuthListener();
         this.syncNativeCurrentUser();
+        this.startAutoSyncLoop();
         return this.currentUser;
+      },
+
+      startAutoSyncLoop() {
+        if (this._autoSyncStarted) return;
+        this._autoSyncStarted = true;
+        setInterval(() => {
+          if (document.visibilityState === 'visible' && navigator.onLine !== false && this.isSignedInNonAnonymous()) {
+            this.syncCloudUserProfile(false);
+          }
+        }, 45000);
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible' && this.isSignedInNonAnonymous()) {
+            this.syncCloudUserProfile(false);
+          }
+        });
+        window.addEventListener('online', () => {
+          if (this.isSignedInNonAnonymous()) this.syncCloudUserProfile(false);
+        });
       },
 
       async syncNativeCurrentUser() {
@@ -8484,8 +8519,10 @@
       });
       if (typeof FalconSocial !== 'undefined') {
         FalconSocial.syncInGameInviteButtons();
-        const pres = (activeScreen === 'game' || activeScreen === 'ludo' || activeScreen === 'snakes') ? 'match'
-          : (typeof online !== 'undefined' && online.roomCode) ? 'lobby' : 'online';
+        const pres = activeScreen === 'game' ? 'In Bingo 25'
+          : activeScreen === 'ludo' ? 'In Ludo'
+          : activeScreen === 'snakes' ? 'In Snakes & Ladders'
+          : (typeof online !== 'undefined' && online.roomCode) ? 'In Lobby' : 'Online';
         FalconSocial.updatePresence(pres);
       }
 
@@ -10183,7 +10220,7 @@
           this.winnersList.push(cur.houseId);
           if (cur.rank === 1) {
             BingoAudioFX.playBingoJackpot();
-            recordArcadeWin('Ludo', cur.name, !cur.isBot);
+            recordArcadeWin('Ludo', cur.name, !cur.isBot && (!this.isOnline || this.turnIdx === online.mySeat));
             if (typeof showComboCallout === 'function') showComboCallout(FALCON_STUDIO_CONFIG.uiText.calloutWin || 'WINNER!', '#fbbf24');
             showToast(`${cur.name} WINS LUDO!`, true);
           } else {
@@ -10782,7 +10819,7 @@
           this.gameOver = true;
           this.animating = false;
           BingoAudioFX.playBingoJackpot();
-            recordArcadeWin('Snakes & Ladders', cur.name, !cur.isBot);
+            recordArcadeWin('Snakes & Ladders', cur.name, !cur.isBot && (!this.isOnline || this.turnIdx === online.mySeat));
           if (subEl) subEl.textContent = `VICTORY! ${cur.name} reached 100!`;
           showToast(`VICTORY! ${cur.name} reached 100!`, true);
           this.render();
@@ -11180,17 +11217,17 @@
         try {
           const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
           if (db) {
-            const orderField = this.activeTab === 'bingo' ? 'bingoStats.wins'
-              : this.activeTab === 'ludo' ? 'ludoStats.wins'
-              : this.activeTab === 'snakes' ? 'snakesStats.wins'
-              : 'totalWins';
-            const snap = await db.collection('users').orderBy(orderField, 'desc').limit(25).get();
+            const snap = await db.collection('users').orderBy('totalWins', 'desc').limit(50).get();
             if (snap && !snap.empty) {
               rows = snap.docs.map(doc => {
                 const d = doc.data() || {};
                 const st = d.stats || {};
                 const aw = st.arcadeWins || {};
-                const tw = d.totalWins ?? ((st.wins && st.wins[0]) || 0);
+                const tw = Number(d.totalWins ?? ((st.wins && st.wins[0]) || 0)) || 0;
+                let bw = Number((d.bingoStats && d.bingoStats.wins) ?? aw.bingo ?? 0) || 0;
+                const lw = Number((d.ludoStats && d.ludoStats.wins) ?? aw.ludo ?? 0) || 0;
+                const sw = Number((d.snakesStats && d.snakesStats.wins) ?? aw.snakes ?? 0) || 0;
+                if (tw > (bw + lw + sw)) bw += (tw - (bw + lw + sw));
                 return {
                   uid: doc.id,
                   localUid: d.localUid || doc.id,
@@ -11201,9 +11238,9 @@
                   xp: d.xp ?? st.xp ?? 0,
                   level: d.level ?? (Math.floor(((d.xp ?? st.xp ?? 0)) / 250) + 1),
                   totalWins: tw,
-                  bingoWins: (d.bingoStats && d.bingoStats.wins) ?? (aw.bingo || 0),
-                  ludoWins: (d.ludoStats && d.ludoStats.wins) ?? (aw.ludo || 0),
-                  snakesWins: (d.snakesStats && d.snakesStats.wins) ?? (aw.snakes || 0),
+                  bingoWins: bw,
+                  ludoWins: lw,
+                  snakesWins: sw,
                   played: Math.max(tw, st.gamesPlayed || 0)
                 };
               });
@@ -11312,23 +11349,31 @@
             };
           }
         } catch (e) {}
-        this.updatePresence('online');
+        this.updatePresence('Online');
         this.subscribeInvites();
         this.subscribeFriendsPresence();
         this.updateBadge();
         this.syncInGameInviteButtons();
         if (!this._presenceTimer) {
+          const getCurPres = () => {
+            if (activeScreen === 'game') return 'In Bingo 25';
+            if (activeScreen === 'ludo') return 'In Ludo';
+            if (activeScreen === 'snakes') return 'In Snakes & Ladders';
+            if (typeof online !== 'undefined' && online.roomCode) return 'In Lobby';
+            return 'Online';
+          };
           this._presenceTimer = setInterval(() => {
-            if (document.visibilityState !== 'hidden') {
-              const st = (typeof online !== 'undefined' && online.roomCode)
-                ? (activeScreen === 'game' || activeScreen === 'ludo' || activeScreen === 'snakes' ? 'match' : 'lobby')
-                : 'online';
-              this.updatePresence(st);
+            if (document.visibilityState === 'visible') {
+              this.updatePresence(getCurPres());
             }
-          }, 26000);
+          }, 20000);
           document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible') this.updatePresence('online');
+            if (document.visibilityState === 'visible') this.updatePresence(getCurPres());
           });
+          window.addEventListener('focus', () => this.updatePresence(getCurPres()));
+          const markOffline = () => this.updatePresence('Offline', false);
+          window.addEventListener('pagehide', markOffline);
+          window.addEventListener('beforeunload', markOffline);
         }
       },
 
@@ -11364,23 +11409,23 @@
         badge.textContent = String(pending);
       },
 
-      async updatePresence(status = 'online') {
+      async updatePresence(statusText = 'Online', isOnline = true) {
         const uids = this.getMyUids();
         if (!uids.length) return;
         const primaryUid = uids[0];
         const now = Date.now();
         try {
           const all = JSON.parse(localStorage.getItem(STORAGE_KEY_PRESENCE) || '{}');
-          uids.forEach(u => { all[u] = { status, updatedAt: now }; });
+          uids.forEach(u => { all[u] = { status: statusText, isOnline, updatedAt: now }; });
           localStorage.setItem(STORAGE_KEY_PRESENCE, JSON.stringify(all));
         } catch (e) {}
         try {
           const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
           if (db) {
             await BingoAuth.ensureFirebaseAuth();
-            const payload = { uid: primaryUid, status, updatedAt: now };
+            const payload = { uid: primaryUid, status: statusText, statusText, isOnline, updatedAt: now };
             db.collection('presence').doc(primaryUid).set(payload, { merge: true }).catch(() => {});
-            const userUpdate = { isOnline: true, presenceStatus: status, lastActiveAt: now };
+            const userUpdate = { isOnline, statusText, presenceStatus: statusText, lastActiveAt: now };
             if (window.firebase?.firestore?.FieldValue?.serverTimestamp) {
               userUpdate.lastSeenAt = window.firebase.firestore.FieldValue.serverTimestamp();
             }
@@ -11402,14 +11447,22 @@
               const pDoc = await db.collection('presence').doc(f.uid).get();
               if (pDoc.exists) {
                 const pd = pDoc.data() || {};
-                this._cloudPresence[f.uid] = { status: pd.status || 'online', updatedAt: pd.updatedAt || 0 };
+                this._cloudPresence[f.uid] = {
+                  status: pd.statusText || pd.status || 'Online',
+                  isOnline: pd.isOnline !== false,
+                  updatedAt: pd.updatedAt || 0
+                };
               } else {
                 const uDoc = await db.collection('users').doc(f.uid).get();
                 if (uDoc.exists) {
                   const ud = uDoc.data() || {};
+                  const ts = ud.lastSeenAt && typeof ud.lastSeenAt.toMillis === 'function'
+                    ? ud.lastSeenAt.toMillis()
+                    : (ud.lastActiveAt || ud.updatedAt || 0);
                   this._cloudPresence[f.uid] = {
-                    status: ud.presenceStatus || (ud.isOnline ? 'online' : 'offline'),
-                    updatedAt: ud.lastActiveAt || ud.updatedAt || 0
+                    status: ud.statusText || ud.presenceStatus || (ud.isOnline ? 'Online' : 'Offline'),
+                    isOnline: ud.isOnline === true,
+                    updatedAt: ts
                   };
                 }
               }
@@ -11424,15 +11477,15 @@
       getPresence(uid) {
         const now = Date.now();
         const cp = this._cloudPresence && this._cloudPresence[uid];
-        if (cp && cp.updatedAt && (now - cp.updatedAt) < 75000) {
-          return cp.status || 'online';
+        if (cp && cp.isOnline !== false && cp.updatedAt && (now - cp.updatedAt) < 60000) {
+          return cp.status || 'Online';
         }
         try {
           const all = JSON.parse(localStorage.getItem(STORAGE_KEY_PRESENCE) || '{}');
           const p = all[uid];
-          if (p && p.updatedAt && (now - p.updatedAt) < 75000) return p.status || 'online';
+          if (p && p.isOnline !== false && p.updatedAt && (now - p.updatedAt) < 60000) return p.status || 'Online';
         } catch (e) {}
-        return 'offline';
+        return 'Offline';
       },
 
       getMyUids() {
@@ -11747,16 +11800,16 @@
             html += `<div style="font-size:0.68rem; color:var(--text-muted); padding:2px 4px;">Create or join an Online Room to invite friends directly.</div>`;
           }
           html += friends.map(f => {
-            const st = this.getPresence(f.uid);
-            const stLabel = st === 'match' ? 'In Game' : st === 'lobby' ? 'In Lobby' : st === 'online' ? 'Online' : 'Offline';
+            const stLabel = this.getPresence(f.uid);
+            const dotCls = stLabel === 'Offline' ? 'offline' : stLabel === 'In Lobby' ? 'lobby' : stLabel.startsWith('In ') ? 'match' : 'online';
             return `
               <div class="lb-row">
                 <div style="display:flex; align-items:center; gap:8px; min-width:0;">
-                  <span class="presence-dot ${st}"></span>
+                  <span class="presence-dot ${dotCls}"></span>
                   <span style="font-size:1.1rem;">${f.avatar || '🦁'}</span>
                   <div style="min-width:0;">
                     <div style="font-size:0.8rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(f.name)}</div>
-                    <div style="font-size:0.64rem; color:var(--text-muted);">${stLabel}${f.username ? ' • @' + escapeHtml(f.username) : ''}</div>
+                    <div style="font-size:0.64rem; color:var(--text-muted);">${escapeHtml(stLabel)}${f.username ? ' • @' + escapeHtml(f.username) : ''}</div>
                   </div>
                 </div>
                 ${inRoom ? `<button type="button" onclick="FalconSocial.sendRoomInvite('${f.uid}', '${escapeHtml(f.username || '')}', this)" class="btn btn-amber" style="padding:5px 10px; font-size:0.72rem;">Invite to Room</button>` : ''}
