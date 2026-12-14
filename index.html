@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.16",
+      currentVersion: "1.6.17",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -1875,13 +1875,13 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 6px;
+      gap: 4px;
       overflow: visible;
     }
     .ludo-pods-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 6px;
+      gap: 4px;
       flex-shrink: 0;
       position: relative;
       z-index: 10;
@@ -2029,10 +2029,10 @@
     .dice-face {
       position: absolute;
       inset: 0;
-      border-radius: 7px;
-      border: 1.5px solid #f59e0b;
-      background: linear-gradient(145deg, #ffffff 0%, #fef3c7 70%, #fde68a 100%);
-      box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.96), inset 0 -2px 3px rgba(180, 83, 9, 0.28);
+      border-radius: 8px;
+      border: 1.5px solid #cbd5e1;
+      background: linear-gradient(145deg, #ffffff 0%, #f8fafc 72%, #e2e8f0 100%);
+      box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.98), inset 0 -2px 3px rgba(15, 23, 42, 0.14);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -2067,13 +2067,13 @@
     }
     .ludo-board-box {
       width: 100%;
-      max-width: min(100%, 380px);
+      max-width: min(100%, 540px);
       aspect-ratio: 1 / 1;
       max-height: 100%;
       background: #ffffff;
-      border-radius: 18px;
-      border: 3px solid rgba(255, 255, 255, 0.9);
-      padding: 6px;
+      border-radius: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.95);
+      padding: 4px;
       position: relative;
       transform: none;
       box-shadow: 0 14px 32px rgba(0, 0, 0, 0.44);
@@ -2096,7 +2096,7 @@
     }
     .ludo-tokens-layer {
       position: absolute;
-      inset: 6px;
+      inset: 4px;
       pointer-events: none;
       z-index: 6;
     }
@@ -10512,6 +10512,7 @@
         });
         this.turnIdx = 0;
         this.diceVal = null;
+        this.lastDiceVal = this.lastDiceVal || 6;
         this.phase = 'roll';
         this.sixCount = 0;
         this.gameOver = false;
@@ -10647,6 +10648,8 @@
         const colorKey = LUDO_HOUSES[cur.houseId]?.name?.toLowerCase() || null;
         const roll = cryptoRandomDie(colorKey);
         this.diceVal = roll;
+        this.lastDiceVal = roll;
+        cur.lastRoll = roll;
         BingoAudioFX.playDiceRattle();
 
         if (roll === 6) {
@@ -10870,6 +10873,7 @@
         if (bonusTurn) {
           this.phase = 'roll';
           this.diceVal = null;
+        this.lastDiceVal = this.lastDiceVal || 6;
           this.setStatus(`${cur.name} gets a BONUS ROLL!`);
           this.render();
           if (this.isOnline && online.isHost) broadcastOnlineStateSync();
@@ -10890,6 +10894,7 @@
         }
         this.phase = 'roll';
         this.diceVal = null;
+        this.lastDiceVal = this.lastDiceVal || 6;
         this.sixCount = 0;
         const cur = this.players[this.turnIdx];
         this.setStatus(`${cur.name}'s Turn — Roll the dice`);
@@ -10925,7 +10930,7 @@
         };
         const faceSvg = (n) => {
           const pts = pipMap[n] || pipMap[1];
-          const fill = n === 1 ? '#dc2626' : '#1e1052';
+          const fill = n === 1 ? '#dc2626' : '#1e293b';
           const r = n === 1 ? 2.8 : 2.15;
           return `<svg viewBox="0 0 24 24" width="24" height="24">${pts.map(([x, y]) => `<circle cx="${x}" cy="${y + 0.4}" r="${r}" fill="rgba(255,255,255,0.75)"/><circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`).join('')}</svg>`;
         };
@@ -11106,7 +11111,8 @@
             const isRightPod = visPodId === 1 || visPodId === 2;
             pod.className = `ludo-pod ${p.rank === 1 ? 'winner-pod' : ''} ${isTurn ? 'active-turn' : ''}`;
             const doneCount = p.tokens.filter(t => t === 56).length;
-            const diceFace = this.diceSvg(isTurn ? this.diceVal : null);
+            const shownRoll = isTurn ? (this.diceVal || p.lastRoll || this.lastDiceVal || 6) : (p.lastRoll || this.lastDiceVal || 6);
+            const diceFace = this.diceSvg(shownRoll);
             const canRoll = isTurn && !p.isBot && this.phase === 'roll' && canLocalControl;
             const arrow = canRoll ? `<span class="ludo-turn-arrow ${isRightPod ? 'right' : 'left'}">${isRightPod ? '←' : '→'}</span>` : '';
             const rankLabel = p.rank === 1 ? 'WINNER' : (p.rank === 2 ? '2ND' : '3RD');

@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.16",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.16/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.16/index.html",
-    "notes":  "Add actionable auth/unauthorized-domain guidance, unified Owner sign-in, and 1-click localhost redirect in Studio",
-    "releasedAt":  "2026-12-14T12:23:44Z"
+    "version":  "1.6.17",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.17/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.17/index.html",
+    "notes":  "Classic white Ludo King-style dice, persist last rolled dice value, and enlarge Ludo board",
+    "releasedAt":  "2026-12-14T12:38:34Z"
 }
