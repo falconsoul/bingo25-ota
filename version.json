@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.25",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.25/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.25/index.html",
-    "notes":  "Hierarchical 5-level mobile back navigation (never exit app: overlay -\u003e game -\u003e lobby -\u003e Home, bottom tabs -\u003e Home)",
-    "releasedAt":  "2026-12-14T15:43:03Z"
+    "version":  "1.6.26",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.26/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.26/index.html",
+    "notes":  "Consolidate FalconBackHandler with history sentinel + backbutton listeners and wire MainActivity OnBackPressedCallback",
+    "releasedAt":  "2026-12-14T16:40:32Z"
 }

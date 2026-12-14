@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.25",
+      currentVersion: "1.6.26",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -14355,12 +14355,25 @@
         init() {
           if (this._initialized) return;
           this._initialized = true;
-          try { history.replaceState({ falconGuard: true }, ''); } catch (e) {}
-          try { history.pushState({ falconGuard: true }, ''); } catch (e) {}
-          window.addEventListener('popstate', () => {
+          const ensureSentinel = () => {
+            try {
+              if (!history.state || !history.state.falconRoot) {
+                history.replaceState({ falconRoot: true }, '');
+              }
+              history.pushState({ falconRoot: true, ts: Date.now() }, '');
+            } catch (e) {}
+          };
+          ensureSentinel();
+          ensureSentinel();
+          window.addEventListener('popstate', (ev) => {
+            if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
             this.handleBack();
-            try { history.pushState({ falconGuard: true }, ''); } catch (e) {}
+            ensureSentinel();
           });
+          document.addEventListener('backbutton', (ev) => {
+            if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+            this.handleBack();
+          }, false);
           document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') this.handleBack();
           });
@@ -14375,9 +14388,10 @@
         }
       };
       window.FalconNavStack = FalconNavStack;
+      window.FalconBackHandler = FalconNavStack;
 
       showScreen('home');
-      FalconNavStack.init();
+      FalconBackHandler.init();
       const otaPill = document.getElementById('home-ota-version-pill');
       if (otaPill && typeof OTA_CONFIG !== 'undefined') otaPill.textContent = `OTA v${OTA_CONFIG.currentVersion}`;
       if (typeof BingoAuth !== 'undefined' && BingoAuth.isSignedInNonAnonymous()) {
