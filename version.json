@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.15",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.15/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.15/index.html",
-    "notes":  "Decouple live Firestore notifications \u0026 events from OTA, add Owner Sign-In gate, and listen for live/active events",
-    "releasedAt":  "2026-12-14T12:12:18Z"
+    "version":  "1.6.16",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.16/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.16/index.html",
+    "notes":  "Add actionable auth/unauthorized-domain guidance, unified Owner sign-in, and 1-click localhost redirect in Studio",
+    "releasedAt":  "2026-12-14T12:23:44Z"
 }
