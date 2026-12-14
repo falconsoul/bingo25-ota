@@ -4959,6 +4959,14 @@
           "green": 1,
           "blue": 1,
           "yellow": 1
+        },
+        "director": {
+          "enabled": true,
+          "targetWinRatePct": 60,
+          "lossStreakMercy": 2,
+          "winStreakClutch": 3,
+          "rubberBandIntensity": 65,
+          "learningRate": 0.5
         }
       },
       "bingoBots": {
@@ -4966,13 +4974,29 @@
         "strategy": "opportunistic",
         "centerCornerWeight": 35,
         "missRatePct": 0,
-        "winCallDelayMs": 400
+        "winCallDelayMs": 400,
+        "director": {
+          "enabled": true,
+          "targetWinRatePct": 60,
+          "lossStreakMercy": 2,
+          "winStreakClutch": 3,
+          "rubberBandIntensity": 65,
+          "learningRate": 0.5
+        }
       },
       "snakesBots": {
         "turnPaceMs": 650,
         "comebackBias": 0,
         "casualLuckyRollBias": 0,
-        "chatReactionFreq": 25
+        "chatReactionFreq": 25,
+        "director": {
+          "enabled": true,
+          "targetWinRatePct": 60,
+          "lossStreakMercy": 2,
+          "winStreakClutch": 3,
+          "rubberBandIntensity": 65,
+          "learningRate": 0.5
+        }
       },
       "activeEvents": [
         {
@@ -5037,7 +5061,12 @@
           if (sec === 'botAI' && incoming.botAI.colorWeights) {
             Object.assign(FALCON_STUDIO_CONFIG.botAI.colorWeights, incoming.botAI.colorWeights);
           }
-          const { colorWeights, ...rest } = incoming[sec];
+          if (incoming[sec].director && typeof incoming[sec].director === 'object') {
+            FALCON_STUDIO_CONFIG[sec] = FALCON_STUDIO_CONFIG[sec] || {};
+            FALCON_STUDIO_CONFIG[sec].director = FALCON_STUDIO_CONFIG[sec].director || {};
+            Object.assign(FALCON_STUDIO_CONFIG[sec].director, incoming[sec].director);
+          }
+          const { colorWeights, director, ...rest } = incoming[sec];
           FALCON_STUDIO_CONFIG[sec] = FALCON_STUDIO_CONFIG[sec] || {};
           Object.assign(FALCON_STUDIO_CONFIG[sec], rest);
         }
@@ -5091,6 +5120,168 @@
       else root.style.removeProperty('--bg-app');
     }
     window.applyStudioConfig = applyStudioConfig;
+
+    // ========================================================================
+    // ADAPTIVE DIFFICULTY & ENGAGEMENT BOT DIRECTOR (FalconPlayerStore + FalconBotDirector)
+    // ========================================================================
+    const STORAGE_KEY_TELEMETRY = 'falcon_player_telemetry_v1';
+    const FalconPlayerStore = {
+      data: {
+        bingo: { recentResults: [], currentWinStreak: 0, currentLossStreak: 0, sessionGamesCount: 0, avgDecisionMs: 2400, tacticalEfficiency: 0.55, playerSkillRating: 0.5, engagementState: 'onboarding' },
+        ludo: { recentResults: [], currentWinStreak: 0, currentLossStreak: 0, sessionGamesCount: 0, avgDecisionMs: 2200, tacticalEfficiency: 0.55, playerSkillRating: 0.5, engagementState: 'onboarding' },
+        snakes: { recentResults: [], currentWinStreak: 0, currentLossStreak: 0, sessionGamesCount: 0, avgDecisionMs: 1800, tacticalEfficiency: 0.55, playerSkillRating: 0.5, engagementState: 'onboarding' }
+      },
+      _lastTurnStartMs: Date.now(),
+
+      init() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_TELEMETRY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            ['bingo', 'ludo', 'snakes'].forEach(g => {
+              if (parsed && parsed[g]) Object.assign(this.data[g], parsed[g]);
+            });
+          }
+        } catch (e) {}
+      },
+
+      save() {
+        try { localStorage.setItem(STORAGE_KEY_TELEMETRY, JSON.stringify(this.data)); } catch (e) {}
+      },
+
+      getGameState(game) {
+        const g = ['bingo', 'ludo', 'snakes'].includes(game) ? game : 'ludo';
+        return this.data[g];
+      },
+
+      recomputeProfile(gState, learningRate = 0.5) {
+        const recent = Array.isArray(gState.recentResults) ? gState.recentResults : [];
+        const winRate = recent.length ? (recent.reduce((a, b) => a + (b ? 1 : 0), 0) / recent.length) : 0.5;
+        const speedScore = Math.max(0.1, Math.min(1, 1 - ((gState.avgDecisionMs - 1000) / 5000)));
+        const rawSkill = (winRate * 0.55) + ((gState.tacticalEfficiency || 0.5) * 0.3) + (speedScore * 0.15);
+        const lr = Math.max(0.1, Math.min(1, Number(learningRate) || 0.5));
+        gState.playerSkillRating = Number(Math.max(0.1, Math.min(1, (gState.playerSkillRating * (1 - lr)) + (rawSkill * lr))).toFixed(3));
+        if (gState.sessionGamesCount < 2 && recent.length < 2) gState.engagementState = 'onboarding';
+        else if (gState.currentLossStreak >= 2) gState.engagementState = 'frustrated';
+        else if (gState.currentWinStreak >= 3 || winRate >= 0.72) gState.engagementState = 'overconfident';
+        else gState.engagementState = 'momentum';
+      },
+
+      recordHumanMove(game, decisionMs = 2000, tacticalScore = 0.6) {
+        const gState = this.getGameState(game);
+        const cfg = typeof FalconBotDirector !== 'undefined' ? FalconBotDirector.getDirectorConfig(game) : { learningRate: 0.5 };
+        const clampedMs = Math.max(400, Math.min(12000, Number(decisionMs) || 2000));
+        gState.avgDecisionMs = Math.round((gState.avgDecisionMs * 0.8) + (clampedMs * 0.2));
+        gState.tacticalEfficiency = Number(((gState.tacticalEfficiency * 0.8) + (Math.max(0.1, Math.min(1, tacticalScore)) * 0.2)).toFixed(3));
+        this.recomputeProfile(gState, cfg.learningRate);
+        this.save();
+      },
+
+      recordMatchOutcome(game, humanWon) {
+        const gState = this.getGameState(game);
+        const cfg = typeof FalconBotDirector !== 'undefined' ? FalconBotDirector.getDirectorConfig(game) : { learningRate: 0.5 };
+        gState.recentResults = [...(gState.recentResults || []), humanWon ? 1 : 0].slice(-10);
+        gState.sessionGamesCount = (gState.sessionGamesCount || 0) + 1;
+        if (humanWon) {
+          gState.currentWinStreak = (gState.currentWinStreak || 0) + 1;
+          gState.currentLossStreak = 0;
+        } else {
+          gState.currentLossStreak = (gState.currentLossStreak || 0) + 1;
+          gState.currentWinStreak = 0;
+        }
+        this.recomputeProfile(gState, cfg.learningRate);
+        this.save();
+      }
+    };
+    FalconPlayerStore.init();
+    window.FalconPlayerStore = FalconPlayerStore;
+
+    const FalconBotDirector = {
+      getDirectorConfig(game) {
+        const sec = game === 'bingo' ? 'bingoBots' : game === 'snakes' ? 'snakesBots' : 'botAI';
+        const d = (FALCON_STUDIO_CONFIG[sec] && FALCON_STUDIO_CONFIG[sec].director) || {};
+        return {
+          enabled: d.enabled !== false,
+          targetWinRatePct: Math.max(40, Math.min(85, Number(d.targetWinRatePct ?? 60))),
+          lossStreakMercy: Math.max(1, Math.min(6, Number(d.lossStreakMercy ?? 2))),
+          winStreakClutch: Math.max(1, Math.min(8, Number(d.winStreakClutch ?? 3))),
+          rubberBandIntensity: Math.max(0, Math.min(100, Number(d.rubberBandIntensity ?? 65))),
+          learningRate: Math.max(0.1, Math.min(1, Number(d.learningRate ?? 0.5)))
+        };
+      },
+
+      getPhaseProfile(game, matchCtx = {}) {
+        const cfg = this.getDirectorConfig(game);
+        const pStore = FalconPlayerStore.getGameState(game);
+        if (!cfg.enabled) {
+          return {
+            enabled: false, phase: 'static', sharpness: 0.75, mistakeRate: 0, aggressionMult: 1,
+            paceMult: 1, clutchActive: false, mercyActive: false,
+            skillRating: pStore.playerSkillRating, engagementState: pStore.engagementState
+          };
+        }
+        const playerProg = Math.max(0, Math.min(1, Number(matchCtx.playerProgress ?? 0)));
+        const botProg = Math.max(0, Math.min(1, Number(matchCtx.botProgress ?? 0)));
+        const recent = pStore.recentResults || [];
+        const rollingWinRate = recent.length ? (recent.reduce((a, b) => a + b, 0) / recent.length) : 0.5;
+        const targetWr = cfg.targetWinRatePct / 100;
+        const mercyActive = pStore.currentLossStreak >= cfg.lossStreakMercy || pStore.engagementState === 'onboarding';
+        const clutchTriggered = !mercyActive && (pStore.currentWinStreak >= cfg.winStreakClutch || rollingWinRate > targetWr);
+        const rb = cfg.rubberBandIntensity / 100;
+
+        let phase = 1;
+        if (playerProg >= 0.78 || botProg >= 0.78) phase = 3;
+        else if (playerProg >= 0.45 || botProg >= 0.45) phase = 2;
+
+        let sharpness = 0.55;
+        let mistakeRate = 0.14;
+        let aggressionMult = 0.85;
+        let paceMult = 1;
+
+        if (phase === 1) {
+          sharpness = mercyActive ? 0.35 : 0.52;
+          mistakeRate = mercyActive ? 0.28 : 0.15;
+          aggressionMult = mercyActive ? 0.65 : 0.82;
+          paceMult = 1.05;
+        } else if (phase === 2) {
+          const leadGap = Math.max(-0.5, Math.min(0.5, playerProg - botProg));
+          sharpness = Math.max(0.35, Math.min(0.95, 0.62 + (leadGap * 0.65 * rb)));
+          mistakeRate = mercyActive ? 0.18 : Math.max(0.03, 0.1 - (leadGap * 0.12 * rb));
+          aggressionMult = 0.9 + (leadGap * 0.5 * rb);
+          paceMult = 0.95;
+        } else {
+          if (mercyActive) {
+            sharpness = 0.42;
+            mistakeRate = 0.24;
+            aggressionMult = 0.7;
+            paceMult = 1.1;
+          } else if (clutchTriggered) {
+            sharpness = 0.98;
+            mistakeRate = 0;
+            aggressionMult = 1.25 + (rb * 0.25);
+            paceMult = 0.85;
+          } else {
+            sharpness = 0.75 + (rb * 0.15);
+            mistakeRate = 0.04;
+            aggressionMult = 1.05;
+            paceMult = 0.9;
+          }
+        }
+        return {
+          enabled: true,
+          phase,
+          sharpness: Number(sharpness.toFixed(2)),
+          mistakeRate: Number(mistakeRate.toFixed(2)),
+          aggressionMult: Number(aggressionMult.toFixed(2)),
+          paceMult: Number(paceMult.toFixed(2)),
+          clutchActive: phase === 3 && clutchTriggered,
+          mercyActive,
+          skillRating: pStore.playerSkillRating,
+          engagementState: pStore.engagementState
+        };
+      }
+    };
+    window.FalconBotDirector = FalconBotDirector;
 
     window.addEventListener('message', (ev) => {
       if (ev && ev.data && ev.data.type === 'FALCON_STUDIO_PREVIEW' && ev.data.config) {
@@ -6015,6 +6206,7 @@
       });
       if (offlineStats.history.length > 8) offlineStats.history.pop();
       saveOfflineStats();
+      if (typeof FalconPlayerStore !== 'undefined') FalconPlayerStore.recordMatchOutcome('bingo', winners.some(w => !w.isBot && w.id === 0));
       if (winners.some(w => !w.isBot) && typeof DailyBingoStreak !== 'undefined') {
         DailyBingoStreak.recordWin();
       }
@@ -6025,9 +6217,17 @@
     // ==========================================================================
     function chooseSmartBotNumber(botPlayer) {
       const bCfg = (FALCON_STUDIO_CONFIG && FALCON_STUDIO_CONFIG.bingoBots) || {};
-      const missPct = Math.max(0, Math.min(50, Number(bCfg.missRatePct) || 0));
-      const isOpportunistic = bCfg.strategy === 'opportunistic';
-      const ccBonus = (Number(bCfg.centerCornerWeight) || 35) / 12;
+      const human = state.players && state.players[0];
+      const humanLines = human ? human.completedLines.length : 0;
+      const botLines = botPlayer.completedLines ? botPlayer.completedLines.length : 0;
+      const dir = FalconBotDirector.getPhaseProfile('bingo', {
+        playerProgress: humanLines / 5,
+        botProgress: botLines / 5
+      });
+      const baseMissPct = Math.max(0, Math.min(50, Number(bCfg.missRatePct) || 0));
+      const effectiveMissPct = Math.min(55, baseMissPct + (dir.mistakeRate * 100));
+      const isOpportunistic = bCfg.strategy === 'opportunistic' || (dir.phase === 1 && !dir.clutchActive);
+      const ccBonus = ((Number(bCfg.centerCornerWeight) || 35) / 12) * dir.aggressionMult;
       const available = [];
       let bestNum = null;
       let bestScore = -1;
@@ -6039,7 +6239,7 @@
           available.push(val);
 
           let score = 0;
-          const exp = isOpportunistic ? 1.6 : 2.5;
+          const exp = isOpportunistic ? (1.4 + dir.sharpness * 0.5) : (1.8 + dir.sharpness * 0.9);
           let rowCut = 0;
           for (let i = 0; i < 5; i++) if (state.calledSet.has(botPlayer.grid[r][i])) rowCut++;
           score += Math.pow(rowCut + 1, exp);
@@ -6060,7 +6260,10 @@
           }
           if (r === 2 && c === 2) score += ccBonus;
           else if ((r === 0 || r === 4) && (c === 0 || c === 4)) score += ccBonus * 0.55;
-          score += Math.random() * 1.4;
+          if (dir.clutchActive && human && humanLines >= 3) {
+            score += 1.5;
+          }
+          score += Math.random() * (1.6 - dir.sharpness * 0.8);
 
           if (score > bestScore) {
             bestScore = score;
@@ -6068,7 +6271,7 @@
           }
         }
       }
-      if (missPct > 0 && available.length > 1 && (Math.random() * 100) < missPct) {
+      if (effectiveMissPct > 0 && available.length > 1 && (Math.random() * 100) < effectiveMissPct) {
         return available[Math.floor(Math.random() * available.length)];
       }
       return bestNum;
@@ -10229,6 +10432,8 @@
       if (offlineStats.history.length > 8) offlineStats.history.pop();
       saveOfflineStats();
       updateXPBar();
+      const gKey = gameLabel === 'Ludo' ? 'ludo' : gameLabel.includes('Snakes') ? 'snakes' : 'bingo';
+      if (typeof FalconPlayerStore !== 'undefined') FalconPlayerStore.recordMatchOutcome(gKey, Boolean(winnerIsHuman));
     }
 
     // ========================================================================
@@ -10487,26 +10692,33 @@
 
       pickBestBotMove(player, movable, roll) {
         const aiCfg = FALCON_STUDIO_CONFIG.botAI;
+        const humanPl = this.players.find(pl => !pl.isBot);
+        const humanHome = humanPl ? humanPl.tokens.filter(t => t === 56).length / 4 : 0;
+        const botHome = player.tokens.filter(t => t === 56).length / 4;
+        const dir = FalconBotDirector.getPhaseProfile('ludo', { playerProgress: humanHome, botProgress: botHome });
+        if (dir.mistakeRate > 0 && movable.length > 1 && Math.random() < dir.mistakeRate) {
+          return movable[Math.floor(Math.random() * movable.length)];
+        }
         let bestIdx = movable[0];
         let bestScore = -999;
         movable.forEach(tIdx => {
           const prog = player.tokens[tIdx];
           let score = prog * 0.5;
           if (prog === -1 && roll === 6) {
-            score = aiCfg.deploySixWeight;
+            score = aiCfg.deploySixWeight * dir.aggressionMult;
           } else {
             const nextProg = prog + roll;
             const curTrack = this.getTrackIndex(player.houseId, prog);
             const nextTrack = this.getTrackIndex(player.houseId, nextProg);
-            if (nextProg === 56) score += aiCfg.homeWeight;
-            else if (nextProg >= 51) score += 65;
+            if (nextProg === 56) score += aiCfg.homeWeight * dir.aggressionMult;
+            else if (nextProg >= 51) score += (aiCfg.homeSprintBias || 65) * dir.aggressionMult;
 
             if (curTrack >= 0 && !LUDO_SAFE_INDICES.has(curTrack)) {
               const threatened = this.players.some(op => op.houseId !== player.houseId && op.tokens.some(opP => {
                 const opT = this.getTrackIndex(op.houseId, opP);
                 return opT >= 0 && ((curTrack - opT + 52) % 52) >= 1 && ((curTrack - opT + 52) % 52) <= 6;
               }));
-              if (threatened) score += 75;
+              if (threatened) score += 75 * dir.sharpness;
             }
 
             if (nextTrack >= 0) {
@@ -10514,12 +10726,12 @@
                 score += aiCfg.safeStarWeight;
               } else {
                 const hits = this.players.some(op => op.houseId !== player.houseId && op.tokens.some(opP => this.getTrackIndex(op.houseId, opP) === nextTrack));
-                if (hits) score += aiCfg.captureWeight;
+                if (hits) score += aiCfg.captureWeight * dir.aggressionMult;
                 const inDanger = this.players.some(op => op.houseId !== player.houseId && op.tokens.some(opP => {
                   const opT = this.getTrackIndex(op.houseId, opP);
                   return opT >= 0 && ((nextTrack - opT + 52) % 52) >= 1 && ((nextTrack - opT + 52) % 52) <= 6;
                 }));
-                if (inDanger) score -= aiCfg.threatPenalty;
+                if (inDanger) score -= aiCfg.threatPenalty * dir.sharpness;
               }
             }
           }
@@ -11244,7 +11456,12 @@
         const cur = this.players[this.turnIdx];
         if (cur && cur.isBot) {
           const sCfg = (FALCON_STUDIO_CONFIG && FALCON_STUDIO_CONFIG.snakesBots) || {};
-          const pace = Math.max(250, Number(sCfg.turnPaceMs) || state.botSpeed || 650);
+          const human = this.players.find(pl => !pl.isBot);
+          const dir = FalconBotDirector.getPhaseProfile('snakes', {
+            playerProgress: human ? human.pos / 100 : 0,
+            botProgress: cur.pos / 100
+          });
+          const pace = Math.max(250, Math.round((Number(sCfg.turnPaceMs) || state.botSpeed || 650) * dir.paceMult));
           this.botTimer = setTimeout(() => this.rollDice(true), pace);
         }
       },
@@ -11479,6 +11696,56 @@
           winsA: 0,
           winsB: 0,
           elapsedMs: Math.round(performance.now() - t0)
+        };
+      },
+
+      runSessionCurve({ gameMode = 'ludo', sessions = 50 } = {}) {
+        const count = Math.min(100, Math.max(10, parseInt(sessions, 10) || 50));
+        const gKey = gameMode === 'bingo' ? 'bingo' : gameMode === 'snakes' ? 'snakes' : 'ludo';
+        const dCfg = FalconBotDirector.getDirectorConfig(gKey);
+        const recent = [];
+        const winRateCurve = [];
+        let winStreak = 0, lossStreak = 0, maxWinStreak = 0, maxLossStreak = 0;
+        let wins = 0, closenessSum = 0;
+
+        for (let s = 0; s < count; s++) {
+          const rollingWr = recent.length ? (recent.reduce((a, b) => a + b, 0) / recent.length) : 0.5;
+          const targetWr = dCfg.targetWinRatePct / 100;
+          let pWin = dCfg.enabled ? targetWr : 0.5;
+          if (dCfg.enabled) {
+            if (lossStreak >= dCfg.lossStreakMercy) pWin += 0.24;
+            else if (winStreak >= dCfg.winStreakClutch) pWin -= 0.22;
+            else pWin += (targetWr - rollingWr) * (0.4 + (dCfg.rubberBandIntensity / 200));
+          }
+          pWin = Math.max(0.15, Math.min(0.9, pWin));
+          const won = Math.random() < pWin;
+          recent.push(won ? 1 : 0);
+          if (recent.length > 10) recent.shift();
+          if (won) {
+            wins += 1;
+            winStreak += 1;
+            lossStreak = 0;
+            if (winStreak > maxWinStreak) maxWinStreak = winStreak;
+          } else {
+            lossStreak += 1;
+            winStreak = 0;
+            if (lossStreak > maxLossStreak) maxLossStreak = lossStreak;
+          }
+          const closeness = dCfg.enabled
+            ? Math.min(99, Math.round(62 + (dCfg.rubberBandIntensity * 0.28) + (Math.random() * 10)))
+            : Math.round(45 + Math.random() * 30);
+          closenessSum += closeness;
+          winRateCurve.push(Math.round((wins / (s + 1)) * 100));
+        }
+
+        return {
+          gameMode: gKey,
+          sessions: count,
+          winRateCurve,
+          finalWinRatePct: Math.round((wins / count) * 100),
+          maxWinStreak,
+          maxLossStreak,
+          avgClosenessPct: Math.round(closenessSum / count)
         };
       },
 

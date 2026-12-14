@@ -2,6 +2,6 @@
     "version":  "1.6.14",
     "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.14/index.html",
     "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.14/index.html",
-    "notes":  "Published from Falcon Live-Ops Console",
-    "releasedAt":  "2026-12-14T11:18:37Z"
+    "notes":  "Add FalconPlayerStore, 3-phase FalconBotDirector across Bingo/Ludo/Snakes, and 50-session engagement curve simulator",
+    "releasedAt":  "2026-12-14T11:56:19Z"
 }
