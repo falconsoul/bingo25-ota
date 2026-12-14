@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.10",
+      currentVersion: "1.6.11",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -3162,6 +3162,20 @@
       gap: 6px;
     }
     .room-chat-panel.visible { display: flex; }
+    .owner-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.58rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #fff;
+      vertical-align: middle;
+      margin-left: 4px;
+    }
   </style>
 </head>
 <body>
@@ -6411,7 +6425,7 @@
         acctBanner.style.display = 'flex';
         if (BingoAuth.currentUser) {
           const prov = BingoAuth.currentUser.provider === 'google' ? 'Google Account' : 'Email Account';
-          acctLabel.textContent = `✓ ${prov}`;
+          acctLabel.innerHTML = `✓ ${prov}${BingoAuth.ownerBadgeHtml(BingoAuth.currentUser)}`;
           acctEmail.textContent = BingoAuth.currentUser.email;
           acctBtn.textContent = 'Sign Out';
           acctBtn.style.color = '#e11d48';
@@ -8115,6 +8129,17 @@
         }, 280);
       },
 
+      isOwnerUser(u) {
+        if (!u) return false;
+        if (typeof u === 'string') return u.trim().toLowerCase().replace(/^@+/, '') === 'falcon';
+        const uname = String(u.username || '').trim().toLowerCase().replace(/^@+/, '');
+        return uname === 'falcon' || u.isOwner === true || u.role === 'owner';
+      },
+
+      ownerBadgeHtml(u) {
+        return this.isOwnerUser(u) ? '<span class="owner-badge" title="Official Owner">OWNER</span>' : '';
+      },
+
       async claimUsername(raw) {
         const v = this.validateUsername(raw);
         if (!v.ok) return { ok: false, error: v.error };
@@ -8129,8 +8154,11 @@
           await db.runTransaction(async (tx) => {
             const unameRef = db.collection('usernames').doc(newUname);
             const snap = await tx.get(unameRef);
-            if (snap.exists && snap.data().uid !== uid) {
-              throw new Error('USERNAME_TAKEN');
+            if (snap.exists && snap.data().uid && snap.data().uid !== uid) {
+              const ownerDoc = await tx.get(db.collection('users').doc(snap.data().uid));
+              if (ownerDoc.exists) {
+                throw new Error('USERNAME_TAKEN');
+              }
             }
             if (oldUname && oldUname !== newUname) {
               const oldRef = db.collection('usernames').doc(oldUname);
@@ -8140,10 +8168,13 @@
               }
             }
             tx.set(unameRef, { uid, username: newUname, updatedAt: Date.now() });
-            tx.set(db.collection('users').doc(uid), { uid, username: newUname, updatedAt: Date.now() }, { merge: true });
+            const uUpdate = { uid, username: newUname, updatedAt: Date.now() };
+            if (newUname === 'falcon') { uUpdate.isOwner = true; uUpdate.role = 'owner'; }
+            tx.set(db.collection('users').doc(uid), uUpdate, { merge: true });
           });
           if (this.currentUser) {
             this.currentUser.username = newUname;
+            if (newUname === 'falcon') { this.currentUser.isOwner = true; this.currentUser.role = 'owner'; }
             this.updateCurrentUserProfile({ username: newUname });
           }
           return { ok: true, username: newUname };
@@ -8307,7 +8338,25 @@
             stats: offlineStats,
             updatedAt: Date.now()
           };
-          if (u.username) payload.username = u.username;
+          if (u.username) {
+            const cleanU = String(u.username).trim().toLowerCase().replace(/^@+/, '');
+            payload.username = cleanU;
+            if (cleanU === 'falcon') {
+              payload.isOwner = true;
+              payload.role = 'owner';
+            }
+            try {
+              const uDoc = await db.collection('usernames').doc(cleanU).get();
+              if (!uDoc.exists || !uDoc.data().uid) {
+                await db.collection('usernames').doc(cleanU).set({ uid: targetUid, username: cleanU, updatedAt: Date.now() });
+              } else if (uDoc.data().uid !== targetUid) {
+                const staleUser = await db.collection('users').doc(uDoc.data().uid).get();
+                if (!staleUser.exists) {
+                  await db.collection('usernames').doc(cleanU).set({ uid: targetUid, username: cleanU, updatedAt: Date.now() });
+                }
+              }
+            } catch (e) {}
+          }
           await db.collection('users').doc(targetUid).set(payload, { merge: true });
           const okMsg = `Cloud Synced ✓ (${targetUid.slice(0, 6)})`;
           this.setSyncStatus(true, okMsg);
@@ -11568,13 +11617,14 @@
           const wins = r[field] || 0;
           const rate = r.played > 0 ? Math.round((wins / r.played) * 100) : 0;
           const unameTag = r.username ? ` <span style="font-size:0.68rem; font-weight:700; color:var(--text-muted);">@${escapeHtml(r.username)}</span>` : '';
+          const ownerTag = BingoAuth.ownerBadgeHtml(r);
           return `
             <div class="lb-row ${isMe ? 'me' : ''}">
               <div style="display:flex; align-items:center; gap:8px; min-width:0;">
                 <span class="lb-rank ${rankCls}">#${i + 1}</span>
                 <span style="font-size:1.15rem; flex-shrink:0;">${r.avatar}</span>
                 <div style="min-width:0;">
-                  <div style="font-size:0.8rem; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(r.name)}${isMe ? ' (You)' : ''}${unameTag}</div>
+                  <div style="font-size:0.8rem; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(r.name)}${isMe ? ' (You)' : ''}${unameTag}${ownerTag}</div>
                   <div style="font-size:0.65rem; color:var(--text-muted);">Lv.${r.level} • ${r.xp} XP</div>
                 </div>
               </div>
@@ -11776,8 +11826,9 @@
         if (titleEl) titleEl.textContent = 'Friends & Social';
         const unameEl = document.getElementById('social-my-username');
         if (unameEl) {
-          unameEl.textContent = BingoAuth.currentUser && BingoAuth.currentUser.username
-            ? '@' + BingoAuth.currentUser.username
+          const uname = BingoAuth.currentUser && BingoAuth.currentUser.username;
+          unameEl.innerHTML = uname
+            ? `@${escapeHtml(uname)}${BingoAuth.ownerBadgeHtml(uname)}`
             : '@unset (tap Profile to claim)';
         }
         this.setStatusMsg('');
@@ -11980,7 +12031,7 @@
         const rawReqs = this.getRequests();
         const reqMap = new Map();
         rawReqs.filter(r => myUids.includes(r.toUid) && r.status === 'pending').forEach(r => {
-          const k = r.fromUsername ? 'u_' + r.fromUsername.toLowerCase() : ('id_' + r.fromUid);
+          const k = r.fromUsername ? 'u_' + String(r.fromUsername).toLowerCase() : ('id_' + r.fromUid);
           if (!reqMap.has(k)) reqMap.set(k, r);
         });
         const requests = Array.from(reqMap.values());
@@ -11988,12 +12039,12 @@
         let html = '';
         if (q.length >= 2) {
           const candidates = BingoAuth.getAccounts().filter(a =>
-            a.uid !== myUid &&
+            !myUids.includes(a.uid) &&
             !friends.some(f => f.uid === a.uid) &&
-            (a.name.toLowerCase().includes(q) || (a.username && a.username.toLowerCase().includes(q)))
+            (String(a.name || '').toLowerCase().includes(q) || (a.username && String(a.username).toLowerCase().includes(q)))
           );
-          if (this._lastCloudSearchMatch && this._lastCloudSearchMatch.uid !== myUid && !friends.some(f => f.uid === this._lastCloudSearchMatch.uid) && !candidates.some(c => c.uid === this._lastCloudSearchMatch.uid)) {
-            if (this._lastCloudSearchMatch.username.toLowerCase().includes(q)) {
+          if (this._lastCloudSearchMatch && !myUids.includes(this._lastCloudSearchMatch.uid) && !friends.some(f => f.uid === this._lastCloudSearchMatch.uid) && !candidates.some(c => c.uid === this._lastCloudSearchMatch.uid)) {
+            if (String(this._lastCloudSearchMatch.username || '').toLowerCase().includes(q)) {
               candidates.unshift(this._lastCloudSearchMatch);
             }
           }
@@ -12006,11 +12057,11 @@
                 <div style="display:flex; align-items:center; gap:8px;">
                   <span style="font-size:1.15rem;">${c.avatar || '🦁'}</span>
                   <div>
-                    <div style="font-size:0.8rem; font-weight:800;">${escapeHtml(c.name)} <span style="font-size:0.68rem; color:var(--text-muted);">Lv.${c.level || 1}</span></div>
+                    <div style="font-size:0.8rem; font-weight:800;">${escapeHtml(c.name || 'Player')}${BingoAuth.ownerBadgeHtml(c)} <span style="font-size:0.68rem; color:var(--text-muted);">Lv.${c.level || 1}</span></div>
                     <div style="font-size:0.66rem; color:var(--accent-secondary); font-weight:800;">${c.username ? '@' + escapeHtml(c.username) : '@player'}</div>
                   </div>
                 </div>
-                <button type="button" onclick="FalconSocial.sendFriendRequest('${c.uid}', '${escapeHtml(c.name)}', '${escapeHtml(c.username || '')}', '${c.avatar || '🦁'}')" class="btn btn-primary" style="padding:5px 10px; font-size:0.72rem;">Send Request</button>
+                <button type="button" onclick="FalconSocial.sendFriendRequest('${c.uid}', '${escapeHtml(c.name || 'Player')}', '${escapeHtml(c.username || '')}', '${c.avatar || '🦁'}')" class="btn btn-primary" style="padding:5px 10px; font-size:0.72rem;">Send Request</button>
               </div>
             `).join('');
           }
@@ -12079,13 +12130,13 @@
                   <span class="presence-dot ${dotCls}"></span>
                   <span style="font-size:1.1rem;">${f.avatar || '🦁'}</span>
                   <div style="min-width:0;">
-                    <div style="font-size:0.8rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(f.name)}</div>
+                    <div style="font-size:0.8rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(f.name || 'Friend')}${BingoAuth.ownerBadgeHtml(f)}</div>
                     <div style="font-size:0.64rem; color:var(--text-muted);">${escapeHtml(stLabel)}${f.username ? ' • @' + escapeHtml(f.username) : ''}</div>
                   </div>
                 </div>
                 <div style="display:flex; gap:5px; flex-shrink:0;">
-                  <button type="button" onclick="FalconChat.openDm('${f.uid}', '${escapeHtml(f.name)}', '${escapeHtml(f.username || '')}')" class="btn btn-ghost" style="padding:5px 9px; font-size:0.72rem;">Chat${hasUnread ? '<span class="chat-unread-dot"></span>' : ''}</button>
-                  ${inRoom ? `<button type="button" onclick="FalconSocial.sendRoomInvite('${f.uid}', '${escapeHtml(f.username || '')}', this)" class="btn btn-amber" style="padding:5px 10px; font-size:0.72rem;">Invite to Room</button>` : ''}
+                  <button type="button" onclick="FalconChat.openDm('${f.uid}', '${escapeHtml(f.name || 'Friend')}', '${escapeHtml(f.username || '')}')" class="btn btn-ghost" style="padding:5px 9px; font-size:0.72rem;">Chat${hasUnread ? '<span class="chat-unread-dot"></span>' : ''}</button>
+                  ${inRoom ? `<button type="button" onclick="FalconSocial.sendRoomInvite('${f.uid}', '${escapeHtml(f.username || '')}', this)" class="btn btn-amber" style="padding:5px 10px; font-size:0.72rem;">Invite to Room</button>` : `<button type="button" onclick="FalconSocial.removeFriend('${f.uid}')" class="btn btn-ghost" style="padding:5px 8px; font-size:0.68rem; color:#f43f5e;" title="Remove Friend">✕</button>`}
                 </div>
               </div>
             `;
@@ -12146,15 +12197,82 @@
         this.renderBody(document.getElementById('social-search-input')?.value || '');
       },
 
+      async writeBidirectionalFriendship(myUid, myInfo, theirUid, theirInfo) {
+        const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
+        if (!db || !myUid || !theirUid) return;
+        const batch = db.batch();
+        const now = Date.now();
+        batch.set(db.collection('users').doc(myUid).collection('friends').doc(theirUid), {
+          uid: theirUid,
+          name: theirInfo.name || 'Friend',
+          username: String(theirInfo.username || '').trim().toLowerCase(),
+          avatar: theirInfo.avatar || '🦁',
+          addedAt: now
+        }, { merge: true });
+        batch.set(db.collection('users').doc(theirUid).collection('friends').doc(myUid), {
+          uid: myUid,
+          name: myInfo.name || 'Player',
+          username: String(myInfo.username || '').trim().toLowerCase(),
+          avatar: myInfo.avatar || '🦁',
+          addedAt: now
+        }, { merge: true });
+        await batch.commit();
+      },
+
+      async removeFriend(friendUid) {
+        if (!friendUid) return;
+        const friends = this.getFriends().filter(f => f.uid !== friendUid);
+        this.saveFriends(friends);
+        try {
+          const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
+          if (db) {
+            const fbUser = await BingoAuth.ensureFirebaseAuth();
+            const myUid = (fbUser && fbUser.uid) || this.getMyUids()[0];
+            if (myUid) {
+              const batch = db.batch();
+              batch.delete(db.collection('users').doc(myUid).collection('friends').doc(friendUid));
+              batch.delete(db.collection('users').doc(friendUid).collection('friends').doc(myUid));
+              await batch.commit();
+            }
+          }
+        } catch (err) {
+          const msg = `${err?.code || 'remove-err'}: ${err?.message || err}`;
+          this.setStatusMsg(msg, false);
+          showToast(msg);
+        }
+        this.setStatusMsg('Friend removed.', true);
+        this.renderBody(document.getElementById('social-search-input')?.value || '');
+      },
+
       subscribeRealtime(uid) {
         if (!uid || this._subscribedUid === uid) return;
         this._subscribedUid = uid;
         if (this._unsubIncomingReqs) { try { this._unsubIncomingReqs(); } catch (e) {} this._unsubIncomingReqs = null; }
         if (this._unsubOutgoingReqs) { try { this._unsubOutgoingReqs(); } catch (e) {} this._unsubOutgoingReqs = null; }
         if (this._unsubInvites) { try { this._unsubInvites(); } catch (e) {} this._unsubInvites = null; }
+        if (this._unsubFriendsCol) { try { this._unsubFriendsCol(); } catch (e) {} this._unsubFriendsCol = null; }
         try {
           const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
           if (!db) return;
+          this._unsubFriendsCol = db.collection('users').doc(uid).collection('friends')
+            .onSnapshot((snap) => {
+              const friends = this.getFriends();
+              let changed = false;
+              snap.docs.forEach(doc => {
+                const d = doc.data() || {};
+                const fUid = d.uid || doc.id;
+                if (fUid && !friends.some(f => f.uid === fUid)) {
+                  friends.push({ uid: fUid, name: d.name || 'Friend', username: d.username || '', avatar: d.avatar || '🦁' });
+                  changed = true;
+                }
+              });
+              if (changed) {
+                this.saveFriends(friends);
+                if (document.getElementById('social-modal')?.classList.contains('visible')) {
+                  this.renderBody(document.getElementById('social-search-input')?.value || '');
+                }
+              }
+            }, () => {});
           this._unsubIncomingReqs = db.collection('friendRequests')
             .where('toUid', '==', uid)
             .onSnapshot((snap) => {
@@ -12164,7 +12282,9 @@
               if (document.getElementById('social-modal')?.classList.contains('visible')) {
                 this.renderBody(document.getElementById('social-search-input')?.value || '');
               }
-            }, () => {});
+            }, (err) => {
+              showToast(`${err?.code || 'req-err'}: ${err?.message || err}`);
+            });
           this._unsubOutgoingReqs = db.collection('friendRequests')
             .where('fromUid', '==', uid)
             .onSnapshot((snap) => {
@@ -12202,28 +12322,44 @@
         const reqs = this.getRequests();
         const req = reqs.find(r => r.id === reqId);
         if (!req) return;
-        req.status = 'accepted';
-        this.saveRequests(reqs);
         const friends = this.getFriends();
         if (!friends.some(f => f.uid === req.fromUid)) {
-          friends.push({ uid: req.fromUid, name: req.fromName, username: req.fromUsername || '', avatar: req.fromAvatar || '🦁' });
+          friends.push({ uid: req.fromUid, name: req.fromName || 'Friend', username: req.fromUsername || '', avatar: req.fromAvatar || '🦁' });
           this.saveFriends(friends);
         }
+        const cleanedReqs = reqs.filter(r => r.id !== reqId && !(r.fromUid === req.fromUid && r.toUid === req.toUid));
+        this.saveRequests(cleanedReqs);
         try {
           const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
-          if (db) db.collection('friendRequests').doc(reqId).update({ status: 'accepted' }).catch(() => {});
-        } catch (e) {}
-        showToast(`Added ${req.fromName} as a friend!`);
+          if (db) {
+            const fbUser = await BingoAuth.ensureFirebaseAuth();
+            const myUid = (fbUser && fbUser.uid) || this.getMyUids()[0];
+            await this.writeBidirectionalFriendship(
+              myUid,
+              { name: BingoAuth.currentUser?.name || 'Player', username: BingoAuth.currentUser?.username || '', avatar: BingoAuth.currentUser?.avatar || '🦁' },
+              req.fromUid,
+              { name: req.fromName || 'Friend', username: req.fromUsername || '', avatar: req.fromAvatar || '🦁' }
+            );
+            await db.collection('friendRequests').doc(reqId).update({ status: 'accepted' }).catch(() => {});
+          }
+        } catch (err) {
+          const msg = `${err?.code || 'accept-err'}: ${err?.message || err}`;
+          this.setStatusMsg(msg, false);
+          showToast(msg);
+        }
+        showToast(`Added ${req.fromName || 'Friend'} as a friend!`);
         this.renderBody('');
       },
 
-      declineRequest(reqId) {
+      async declineRequest(reqId) {
         const reqs = this.getRequests().filter(r => r.id !== reqId);
         this.saveRequests(reqs);
         try {
           const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
-          if (db) db.collection('friendRequests').doc(reqId).update({ status: 'declined' }).catch(() => {});
-        } catch (e) {}
+          if (db) await db.collection('friendRequests').doc(reqId).update({ status: 'declined' });
+        } catch (err) {
+          showToast(`${err?.code || 'decline-err'}: ${err?.message || err}`);
+        }
         this.renderBody('');
       },
 
@@ -12381,7 +12517,7 @@
 
           const titleEl = document.getElementById('dm-chat-title');
           const subEl = document.getElementById('dm-chat-sub');
-          if (titleEl) titleEl.textContent = friendName || 'Direct Chat';
+          if (titleEl) titleEl.innerHTML = `${escapeHtml(friendName || 'Direct Chat')}${BingoAuth.ownerBadgeHtml(friendUsername)}`;
           if (subEl) subEl.textContent = friendUsername ? '@' + friendUsername : 'Direct Message';
           const stEl = document.getElementById('dm-chat-status');
           if (stEl) { stEl.style.display = 'none'; stEl.textContent = ''; }

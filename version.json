@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.10",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.10/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.10/index.html",
-    "notes":  "Add Home Alerts strip, Notifications Center drawer, Test Local Alert, Android channel wiring, and push diagnostics",
-    "releasedAt":  "2026-12-14T07:07:55Z"
+    "version":  "1.6.11",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.11/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.11/index.html",
+    "notes":  "Designate @falcon as Owner, fix bidirectional Friends/Requests pipeline \u0026 stale UID repair, and add #owner-social Hub in Studio",
+    "releasedAt":  "2026-12-14T07:21:19Z"
 }
