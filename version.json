@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.13",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.13/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.13/index.html",
-    "notes":  "Add toPlainFirestoreData sanitizer, separate Bingo/Ludo/Snakes bot settings, and Falcon Live-Ops Console redesign",
-    "releasedAt":  "2026-12-14T10:42:33Z"
+    "version":  "1.6.14",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.14/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.14/index.html",
+    "notes":  "Published from Falcon Live-Ops Console",
+    "releasedAt":  "2026-12-14T11:18:37Z"
 }
