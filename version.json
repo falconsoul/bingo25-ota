@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.11",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.11/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.11/index.html",
-    "notes":  "Designate @falcon as Owner, fix bidirectional Friends/Requests pipeline \u0026 stale UID repair, and add #owner-social Hub in Studio",
-    "releasedAt":  "2026-12-14T07:21:19Z"
+    "version":  "1.6.12",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.12/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.12/index.html",
+    "notes":  "Fix #owner-social permission-denied by aligning ownerUid with request.auth.uid and excluding self row",
+    "releasedAt":  "2026-12-14T08:39:42Z"
 }
