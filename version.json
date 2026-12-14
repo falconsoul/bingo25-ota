@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.23",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.23/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.23/index.html",
-    "notes":  "Remove bottom banner ad, add 5-item bottom nav bar (Home, Leaderboard, Store, Friends, Settings), Store modal, and FalconNavStack mobile back handling",
-    "releasedAt":  "2026-12-14T15:14:28Z"
+    "version":  "1.6.24",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.24/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.24/index.html",
+    "notes":  "Convert Leaderboard, Store, Friends, and Settings to full-screen bottom-bar pages and exit app on mobile back button",
+    "releasedAt":  "2026-12-14T15:30:16Z"
 }

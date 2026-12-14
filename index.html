@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.23",
+      currentVersion: "1.6.24",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -3347,6 +3347,36 @@
       vertical-align: middle;
       margin-left: 4px;
     }
+    /* Full-Screen Bottom-Bar Tab Pages (Leaderboard, Store, Friends, Settings) */
+    .modal-backdrop.full-tab-page.visible {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background: var(--bg-app);
+      padding: 0 0 calc(58px + env(safe-area-inset-bottom, 0px)) 0 !important;
+      align-items: stretch;
+      justify-content: center;
+      backdrop-filter: none;
+    }
+    .modal-backdrop.full-tab-page.visible > .bottom-sheet {
+      width: 100%;
+      max-width: 480px;
+      height: 100%;
+      max-height: 100% !important;
+      border-radius: 0 !important;
+      border: none !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      padding: 14px 14px 16px !important;
+      overflow-y: auto;
+    }
+    .modal-backdrop.full-tab-page.visible > .bottom-sheet > .sheet-handle {
+      display: none !important;
+    }
+    body.on-home-screen .modal-backdrop.full-tab-page.visible .close-btn {
+      display: none !important;
+    }
+
     /* 5-Item Docked Bottom Navigation Bar */
     #home-screen {
       padding-bottom: 72px !important;
@@ -4042,7 +4072,7 @@
     <!-- ========================================================================
          THEME & GAMEPLAY SETTINGS BOTTOM SHEET
          ======================================================================== -->
-    <div id="settings-sheet" class="modal-backdrop" onclick="if(event.target===this) closeSettingsSheet()">
+    <div id="settings-sheet" class="modal-backdrop full-tab-page" onclick="if(event.target===this) closeSettingsSheet()">
       <div class="bottom-sheet">
         <div class="sheet-handle"></div>
         <div class="modal-header">
@@ -4437,7 +4467,7 @@
          IN-MATCH FLOATING ROOM CHAT (#room-chat-fab, #room-chat-bubble, #room-chat-panel)
          ======================================================================== -->
     <!-- Store & Winter Rewards Modal -->
-    <div id="store-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this) FalconNavStack.closeTopModal()">
+    <div id="store-modal" class="modal-backdrop full-tab-page" role="dialog" aria-modal="true" onclick="if(event.target===this) FalconNavStack.closeTopModal()">
       <div class="bottom-sheet" style="max-height:85vh; display:flex; flex-direction:column;">
         <div class="sheet-handle"></div>
         <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
@@ -4503,7 +4533,7 @@
     <!-- ========================================================================
          LEADERBOARD MODAL (#leaderboard-modal)
          ======================================================================== -->
-    <div id="leaderboard-modal" class="modal-backdrop" onclick="if(event.target===this) FalconLeaderboard.close()">
+    <div id="leaderboard-modal" class="modal-backdrop full-tab-page" onclick="if(event.target===this) FalconLeaderboard.close()">
       <div class="bottom-sheet" style="max-height:84vh; display:flex; flex-direction:column;">
         <div class="sheet-handle"></div>
         <div class="modal-header">
@@ -4526,7 +4556,7 @@
     <!-- ========================================================================
          SOCIAL / FRIENDS MODAL (#social-modal)
          ======================================================================== -->
-    <div id="social-modal" class="modal-backdrop" onclick="if(event.target===this) FalconSocial.close()">
+    <div id="social-modal" class="modal-backdrop full-tab-page" onclick="if(event.target===this) FalconSocial.close()">
       <div class="bottom-sheet" style="max-height:86vh; display:flex; flex-direction:column;">
         <div class="sheet-handle"></div>
         <div class="modal-header">
@@ -6933,7 +6963,10 @@
       if (typeof FalconNotifications !== 'undefined') FalconNotifications.renderSettingsPrefs();
       document.getElementById('settings-sheet').classList.add('visible');
     }
-    function closeSettingsSheet() { document.getElementById('settings-sheet').classList.remove('visible'); }
+    function closeSettingsSheet() {
+      document.getElementById('settings-sheet').classList.remove('visible');
+      if (typeof FalconNavStack !== 'undefined' && !document.querySelector('.modal-backdrop.visible')) FalconNavStack.setActiveNav('home');
+    }
 
     function openBuilderSheet(playerIdx) {
       if (state.gameStarted) {
@@ -12172,6 +12205,7 @@
 
       close() {
         document.getElementById('leaderboard-modal')?.classList.remove('visible');
+        if (typeof FalconNavStack !== 'undefined' && !document.querySelector('.modal-backdrop.visible')) FalconNavStack.setActiveNav('home');
       },
 
       setTab(tab, btn) {
@@ -14261,52 +14295,43 @@
           } else if (tab === 'settings' && typeof openSettingsSheet === 'function') {
             openSettingsSheet();
           }
-          try { history.pushState({ falconNav: tab }, ''); } catch (e) {}
         },
 
         onScreenChange(screen) {
           if (screen === 'home') {
             this.setActiveNav('home');
-          } else {
-            try { history.pushState({ falconScreen: screen }, ''); } catch (e) {}
           }
         },
 
+        exitApp() {
+          try {
+            if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App && typeof window.Capacitor.Plugins.App.exitApp === 'function') {
+              window.Capacitor.Plugins.App.exitApp();
+              return true;
+            }
+          } catch (e) {}
+          try {
+            if (navigator.app && typeof navigator.app.exitApp === 'function') {
+              navigator.app.exitApp();
+              return true;
+            }
+          } catch (e) {}
+          try { window.close(); } catch (e) {}
+          return false;
+        },
+
         handleBack() {
-          if (this.closeTopModal()) return true;
-          if (typeof activeScreen !== 'undefined' && activeScreen !== 'home') {
-            if (typeof showScreen === 'function') showScreen('home');
-            return true;
-          }
-          const now = Date.now();
-          if (now - this._lastHomeBackTs < 2000) {
-            try {
-              window.Capacitor?.Plugins?.App?.exitApp?.();
-            } catch (e) {}
-            return false;
-          }
-          this._lastHomeBackTs = now;
-          if (typeof showToast === 'function') showToast('Press Back again to exit');
-          try { history.pushState({ falconGuard: true }, ''); } catch (e) {}
-          return true;
+          return this.exitApp();
         },
 
         init() {
           if (this._initialized) return;
           this._initialized = true;
-          try { history.replaceState({ falconGuard: true }, ''); } catch (e) {}
-          try { history.pushState({ falconGuard: true }, ''); } catch (e) {}
-          window.addEventListener('popstate', () => {
-            this.handleBack();
-          });
-          document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') this.handleBack();
-          });
           try {
             const appPlugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
             if (appPlugin && typeof appPlugin.addListener === 'function') {
               appPlugin.addListener('backButton', () => {
-                this.handleBack();
+                this.exitApp();
               });
             }
           } catch (e) {}
