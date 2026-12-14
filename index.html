@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.21",
+      currentVersion: "1.6.22",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -290,11 +290,48 @@
       border: 1px solid rgba(247, 201, 82, 0.42);
       color: #fde68a;
     }
-    body.theme-winter .home-join-bar,
+    body.theme-winter .home-join-bar {
+      background: linear-gradient(145deg, rgba(12, 34, 58, 0.94), rgba(9, 25, 42, 0.96));
+      border: 1.5px solid rgba(247, 201, 82, 0.52);
+      box-shadow: 0 4px 14px rgba(4, 11, 20, 0.45), inset 0 1px 0 rgba(186, 230, 253, 0.22);
+    }
     body.theme-winter .home-social-btn {
-      background: linear-gradient(145deg, rgba(12, 34, 58, 0.92), rgba(9, 25, 42, 0.95));
-      border: 1.5px solid rgba(247, 201, 82, 0.46);
-      box-shadow: 0 4px 14px rgba(4, 11, 20, 0.42), inset 0 1px 0 rgba(186, 230, 253, 0.2);
+      background: linear-gradient(180deg, #163a63 0%, #0d2440 100%);
+      border: 1.5px solid rgba(247, 201, 82, 0.64);
+      color: #f8fafc;
+      box-shadow: 0 3px 0 #051120, 0 5px 12px rgba(4, 11, 20, 0.45), inset 0 1px 0 rgba(186, 230, 253, 0.28);
+    }
+    body.theme-winter .home-social-btn:active {
+      transform: translateY(2px) scale(0.98);
+      box-shadow: 0 1px 0 #051120;
+    }
+    body.theme-winter .btn-primary {
+      background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 55%, #d97706 100%);
+      color: #1e1406;
+      border: 1.5px solid #fef3c7;
+      font-weight: 900;
+      box-shadow: 0 3px 0 #92400e, 0 5px 14px rgba(217, 119, 6, 0.35), inset 0 1.5px 0 rgba(255, 255, 255, 0.6);
+    }
+    body.theme-winter .btn-primary:active {
+      transform: translateY(2px) scale(0.97);
+      box-shadow: 0 1px 0 #92400e;
+    }
+    body.theme-winter .btn-amber,
+    body.theme-winter .daily-claim-btn {
+      background: linear-gradient(180deg, #fde68a 0%, #f59e0b 60%, #b45309 100%);
+      color: #1e1406;
+      border: 1.5px solid #fef3c7;
+      font-weight: 900;
+      box-shadow: 0 2px 0 #78350f, inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    }
+    body.theme-winter .game-select-card:not(.primary-game) {
+      border-color: rgba(247, 201, 82, 0.65);
+    }
+    body.theme-winter .game-select-card {
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    body.theme-winter .game-select-card:active {
+      transform: translateY(2px) scale(0.99);
     }
     body.theme-winter .saga-sparkles span {
       width: 10px;
@@ -3458,7 +3495,7 @@
 
       <!-- 3-Game Selection Stack + Universal Join Online Room Bar -->
       <div class="game-select-stack">
-        <button type="button" onclick="openMatchSetup('local', 'bingo')" class="game-select-card primary-game">
+        <button type="button" id="home-card-bingo" onclick="openMatchSetup('local', 'bingo')" class="game-select-card primary-game">
           <div style="display:flex; align-items:center; gap:10px; min-width:0;">
             <div class="game-card-ico">
               <svg class="ico-svg" style="width:20px; height:20px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
@@ -5253,7 +5290,7 @@
       if (Array.isArray(incoming.activeEvents)) {
         FALCON_STUDIO_CONFIG.activeEvents = incoming.activeEvents;
         if (typeof FalconNotifications !== 'undefined' && FalconNotifications.renderHomeEventBanner) {
-          const act = incoming.activeEvents.find(e => e && e.status === 'active') || null;
+          const act = incoming.activeEvents.find(e => e && (e.status === 'active' || e.status === 'live')) || null;
           if (act) FalconNotifications.renderHomeEventBanner(act);
         }
       }
@@ -5264,6 +5301,8 @@
       toggleEl('home-card-snakes', ff.snakesEnabled);
       toggleEl('home-leaderboard-btn', ff.leaderboardEnabled);
       toggleEl('home-friends-btn', ff.invitesEnabled);
+      toggleEl('daily-quests-card', ff.questsEnabled);
+      if (ff.eventsBannerEnabled === false) toggleEl('home-live-event-banner', false);
       if (typeof FalconChat !== 'undefined') FalconChat.syncRoomChatFab();
       if (!['crypto', 'weighted'].includes(FALCON_STUDIO_CONFIG.botAI.fairDiceMode)) {
         FALCON_STUDIO_CONFIG.botAI.fairDiceMode = 'crypto';
@@ -5289,8 +5328,15 @@
         state.botSpeed = Number(FALCON_STUDIO_CONFIG.botAI.botMoveDelayMs) || 650;
         if (va.defaultTheme && typeof applyThemeClass === 'function') {
           state.theme = va.defaultTheme;
+          try { localStorage.setItem('bingo25_board_theme', state.theme); } catch (e) {}
           applyThemeClass();
+          if (typeof syncMobileUI === 'function') syncMobileUI();
         }
+      }
+      const snowEl = document.getElementById('falcon-snow-overlay');
+      if (snowEl) snowEl.style.opacity = Number(va.animationIntensity) === 0 ? '0' : '1';
+      if (typeof FalconNotifications !== 'undefined' && FalconNotifications.renderHomeEventBanner) {
+        FalconNotifications.renderHomeEventBanner(FalconNotifications.activeEvent || FalconNotifications.getDefaultWinterEvent());
       }
       const root = document.documentElement;
       if (va.accentOverride) root.style.setProperty('--accent-primary', va.accentOverride);
@@ -13962,7 +14008,9 @@
           this._unsubEvents = db.collection('events')
             .limit(10)
             .onSnapshot((snap) => {
-              const all = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+              const all = snap.docs
+                .map(d => ({ id: d.id, ...d.data() }))
+                .sort((a, b) => Number(b.updatedAt || b.createdAt || 0) - Number(a.updatedAt || a.createdAt || 0));
               all.forEach(e => {
                 if (e.status === 'ended' || (e.endAt && Number(e.endAt) <= Date.now())) {
                   this.purgeEventNotifications(e.id);
