@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.17",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.17/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.17/index.html",
-    "notes":  "Classic white Ludo King-style dice, persist last rolled dice value, and enlarge Ludo board",
-    "releasedAt":  "2026-12-14T12:38:34Z"
+    "version":  "1.6.18",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.18/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.18/index.html",
+    "notes":  "Maximize Ludo board size on mobile \u0026 desktop and add natural decelerating dice roll",
+    "releasedAt":  "2026-12-14T12:56:50Z"
 }

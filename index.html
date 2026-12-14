@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.17",
+      currentVersion: "1.6.18",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -293,6 +293,10 @@
         border: 1px solid var(--border-subtle);
         box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
         padding: 12px 14px calc(14px + var(--admob-banner-height));
+      }
+      .mobile-shell:has(#ludo-screen.active) {
+        max-width: 640px;
+        padding: 8px 10px calc(10px + var(--admob-banner-height));
       }
     }
 
@@ -1869,13 +1873,21 @@
         radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.05) 0%, transparent 45%),
         repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.02) 0px, rgba(255, 255, 255, 0.02) 2px, transparent 2px, transparent 14px);
     }
+    #ludo-screen .mobile-hud {
+      padding: 4px 6px;
+      margin-bottom: 2px;
+      min-height: 36px;
+    }
+    #ludo-screen .ludo-pod {
+      padding: 4px 7px;
+    }
     .ludo-arena {
       flex: 1;
       min-height: 0;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 4px;
+      gap: 3px;
       overflow: visible;
     }
     .ludo-pods-row {
@@ -2047,16 +2059,15 @@
     .ludo-dice-btn.rolling { z-index: 30; }
     .ludo-dice-btn.rolling .dice-cube {
       will-change: transform;
-      animation: cubeRollTumble 0.64s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: cubeRollTumble 0.68s cubic-bezier(0.16, 1, 0.3, 1);
     }
     @keyframes cubeRollTumble {
       0% { transform: translate3d(0, 0, 0) scale3d(1, 1, 1) rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
-      22% { transform: translate3d(0, -24px, 0) scale3d(1.34, 1.34, 1.34) rotateX(190deg) rotateY(160deg) rotateZ(75deg); }
-      42% { transform: translate3d(0, 0, 0) scale3d(1.12, 1.12, 1.12) rotateX(270deg) rotateY(250deg) rotateZ(135deg); }
-      58% { transform: translate3d(0, -12px, 0) scale3d(1.18, 1.18, 1.18) rotateX(325deg) rotateY(310deg) rotateZ(165deg); }
-      74% { transform: translate3d(0, 0, 0) scale3d(1.04, 1.04, 1.04) rotateX(345deg) rotateY(340deg) rotateZ(180deg); }
-      88% { transform: translate3d(0, -4px, 0) scale3d(1.06, 1.06, 1.06) rotateX(355deg) rotateY(355deg) rotateZ(180deg); }
-      100% { transform: translate3d(0, 0, 0) scale3d(1, 1, 1) rotateX(360deg) rotateY(360deg) rotateZ(180deg); }
+      20% { transform: translate3d(0, -18px, 0) scale3d(1.26, 1.26, 1.26) rotateX(130deg) rotateY(115deg) rotateZ(35deg); }
+      45% { transform: translate3d(0, 0, 0) scale3d(1.08, 1.08, 1.08) rotateX(235deg) rotateY(210deg) rotateZ(70deg); }
+      68% { transform: translate3d(0, -8px, 0) scale3d(1.12, 1.12, 1.12) rotateX(315deg) rotateY(295deg) rotateZ(20deg); }
+      85% { transform: translate3d(0, 1px, 0) scale3d(0.98, 0.98, 0.98) rotateX(352deg) rotateY(348deg) rotateZ(-4deg); }
+      100% { transform: translate3d(0, 0, 0) scale3d(1, 1, 1) rotateX(360deg) rotateY(360deg) rotateZ(0deg); }
     }
     .ludo-board-wrap {
       flex: 0 0 auto;
@@ -2066,14 +2077,14 @@
       position: relative;
     }
     .ludo-board-box {
-      width: 100%;
-      max-width: min(100%, 540px);
+      width: min(96vw, 68dvh, 580px);
+      max-width: 100%;
       aspect-ratio: 1 / 1;
       max-height: 100%;
       background: #ffffff;
-      border-radius: 16px;
+      border-radius: 14px;
       border: 2px solid rgba(255, 255, 255, 0.95);
-      padding: 4px;
+      padding: 3px;
       position: relative;
       transform: none;
       box-shadow: 0 14px 32px rgba(0, 0, 0, 0.44);
@@ -10617,21 +10628,40 @@
 
       triggerDiceRollAnim(houseId) {
         if (this.rollAnimTimer) { clearTimeout(this.rollAnimTimer); this.rollAnimTimer = null; }
+        if (Array.isArray(this._diceCycleTimers)) {
+          this._diceCycleTimers.forEach(t => clearTimeout(t));
+        }
+        this._diceCycleTimers = [];
         const diceBtn = document.getElementById(`ludo-dice-${houseId}`);
         if (!diceBtn) return;
         const cube = diceBtn.querySelector('.dice-cube');
-        if (cube && this.diceVal) cube.setAttribute('data-face', String(this.diceVal));
+        const finalFace = String(this.diceVal || this.lastDiceVal || 6);
         if (diceBtn.classList.contains('rolling')) {
           diceBtn.classList.remove('rolling');
           requestAnimationFrame(() => diceBtn.classList.add('rolling'));
         } else {
           diceBtn.classList.add('rolling');
         }
+        // Decelerating ease-out face cycle before settling on finalFace
+        const stepDelays = [45, 110, 200, 320, 470];
+        const cycleFaces = [2, 5, 3, 6, 4].map(n => String(n === Number(finalFace) ? ((n % 6) + 1) : n));
+        stepDelays.forEach((ms, idx) => {
+          const t = setTimeout(() => {
+            const c = document.querySelector(`#ludo-dice-${houseId} .dice-cube`);
+            if (c) c.setAttribute('data-face', cycleFaces[idx]);
+          }, ms);
+          this._diceCycleTimers.push(t);
+        });
+        const settleTimer = setTimeout(() => {
+          const c = document.querySelector(`#ludo-dice-${houseId} .dice-cube`);
+          if (c) c.setAttribute('data-face', finalFace);
+        }, 560);
+        this._diceCycleTimers.push(settleTimer);
         this.rollAnimTimer = setTimeout(() => {
           const btn = document.getElementById(`ludo-dice-${houseId}`);
           if (btn) btn.classList.remove('rolling');
           this.rollAnimTimer = null;
-        }, 660);
+        }, 700);
       },
 
       rollDice(fromAuthority = false) {
