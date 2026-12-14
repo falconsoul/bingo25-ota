@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.19",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.19/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.19/index.html",
-    "notes":  "Upgrade Events with themes (Christmas), XP gifts, gameplay modifiers, bot overrides, and auto-cleanup",
-    "releasedAt":  "2026-12-14T13:23:17Z"
+    "version":  "1.6.20",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.20/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.20/index.html",
+    "notes":  "Apply Winter Festival theme (midnight-navy aurora, gold-beveled cards, snowflakes, +500 XP event card) as active preset and in Studio",
+    "releasedAt":  "2026-12-14T14:23:05Z"
 }

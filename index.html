@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.19",
+      currentVersion: "1.6.20",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -207,6 +207,72 @@
       --tile-border: rgba(56, 189, 248, 0.35);
       --tile-shadow: #020617;
       --tile-hover-bg: rgba(6, 182, 212, 0.22);
+    }
+
+    body.theme-winter,
+    :root.theme-winter,
+    html[data-theme="winter"] {
+      --bg-app:
+        radial-gradient(ellipse at 24% 18%, rgba(76, 201, 240, 0.24) 0%, transparent 46%),
+        radial-gradient(ellipse at 80% 12%, rgba(31, 92, 62, 0.36) 0%, transparent 48%),
+        linear-gradient(180deg, #091a2c 0%, #102d4a 54%, #071321 100%);
+      --bg-elevated: #0b2136;
+      --surface-card: rgba(12, 34, 58, 0.88);
+      --surface-pill: rgba(76, 201, 240, 0.12);
+      --border-subtle: rgba(247, 201, 82, 0.42);
+      --accent-primary: #f7c952;
+      --accent-secondary: #4cc9f0;
+      --text-primary: #f8fafc;
+      --text-secondary: #bae6fd;
+      --text-muted: #93c5fd;
+      --tile-bg: #102d4a;
+      --tile-marked: #e59a24;
+      --status-bar-hex: #091a2c;
+      --outer-bg: #071321;
+      --tile-border: rgba(247, 201, 82, 0.38);
+      --tile-shadow: #040b14;
+      --tile-hover-bg: rgba(76, 201, 240, 0.2);
+    }
+
+    /* Winter Festival non-intrusive home/lobby accents */
+    body.theme-winter .mobile-shell {
+      box-shadow: inset 0 3px 0 rgba(247, 201, 82, 0.65), inset 0 -2px 0 rgba(76, 201, 240, 0.35);
+    }
+    body.theme-winter .home-profile-bar {
+      background: linear-gradient(135deg, rgba(11, 33, 54, 0.94), rgba(16, 45, 74, 0.9));
+      border: 1.5px solid rgba(247, 201, 82, 0.55);
+      box-shadow: 0 6px 18px rgba(4, 11, 20, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    body.theme-winter .bingo-emblem-card {
+      background: linear-gradient(160deg, rgba(16, 45, 74, 0.92), rgba(9, 26, 44, 0.94));
+      border: 1.5px solid rgba(247, 201, 82, 0.55);
+      box-shadow: 0 10px 24px rgba(4, 11, 20, 0.52), inset 0 1px 0 rgba(247, 201, 82, 0.28);
+      position: relative;
+      overflow: hidden;
+    }
+    body.theme-winter .bingo-emblem-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: repeating-linear-gradient(90deg, #1f5c3e 0 14px, #f7c952 14px 20px, #c92a2a 20px 30px, #4cc9f0 30px 36px);
+      opacity: 0.9;
+      pointer-events: none;
+    }
+    body.theme-winter .game-select-card {
+      border: 1.5px solid rgba(247, 201, 82, 0.52);
+      box-shadow: 0 8px 20px rgba(4, 11, 20, 0.5), inset 0 2px 0 rgba(224, 242, 254, 0.22), inset 0 -2px 0 rgba(229, 154, 36, 0.32);
+    }
+    body.theme-winter .game-select-card.primary-game {
+      border-color: rgba(247, 201, 82, 0.72);
+    }
+    body.theme-winter .saga-sparkles span {
+      width: 10px;
+      height: 10px;
+      background: radial-gradient(circle, #ffffff 0%, rgba(186, 230, 253, 0.75) 55%, transparent 72%);
+      box-shadow: 0 0 8px rgba(76, 201, 240, 0.65);
     }
 
     body.theme-daylight,
@@ -3187,6 +3253,11 @@
       vertical-align: middle;
       margin-left: 4px;
     }
+    #home-live-event-banner[data-event-theme="winter"] {
+      background: linear-gradient(135deg, rgba(16, 45, 74, 0.92), rgba(31, 92, 62, 0.45), rgba(201, 42, 42, 0.28)) !important;
+      border: 1.5px solid rgba(247, 201, 82, 0.7) !important;
+      box-shadow: 0 6px 20px rgba(4, 11, 20, 0.45), inset 0 1px 0 rgba(186, 230, 253, 0.25);
+    }
     #home-live-event-banner[data-event-theme="christmas"] {
       background: linear-gradient(135deg, rgba(185, 28, 28, 0.34), rgba(21, 128, 61, 0.32)) !important;
       border-color: rgba(253, 224, 71, 0.65) !important;
@@ -3819,7 +3890,8 @@
           Arcade Board Theme
         </label>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px;">
-          <button type="button" onclick="setBoardTheme('saga')" class="btn btn-ghost" id="thm-saga" style="grid-column:1 / -1;">Royal Bingo Saga (Default)</button>
+          <button type="button" onclick="setBoardTheme('winter')" class="btn btn-ghost" id="thm-winter" style="grid-column:1 / -1;">Winter Festival (Default)</button>
+          <button type="button" onclick="setBoardTheme('saga')" class="btn btn-ghost" id="thm-saga">Royal Bingo Saga</button>
           <button type="button" onclick="setBoardTheme('emerald')" class="btn btn-ghost" id="thm-emerald">Midnight Emerald</button>
           <button type="button" onclick="setBoardTheme('obsidian')" class="btn btn-ghost" id="thm-obsidian">Royal Obsidian</button>
           <button type="button" onclick="setBoardTheme('neon')" class="btn btn-ghost" id="thm-neon">Cyber Neon</button>
@@ -5060,7 +5132,7 @@
         "questPlayLabel": "Complete 2 Matches"
       },
       "visualsAudio": {
-        "defaultTheme": "saga",
+        "defaultTheme": "winter",
         "accentOverride": "",
         "bgOverride": "",
         "soundEnabled": true,
@@ -5562,7 +5634,7 @@
         if (!saved || !Array.isArray(saved.players) || saved.players.length < 2 || saved.players.length > 5) return false;
 
         state.playMode = saved.playMode === 'passplay' ? 'passplay' : 'solo';
-        state.theme = saved.theme || 'classic';
+        state.theme = saved.theme || (FALCON_STUDIO_CONFIG.visualsAudio && FALCON_STUDIO_CONFIG.visualsAudio.defaultTheme) || 'winter';
         state.botSpeed = saved.botSpeed || 650;
         state.calledNumbers = Array.isArray(saved.calledNumbers) ? saved.calledNumbers : [];
         state.calledSet = new Set(state.calledNumbers);
@@ -5900,6 +5972,7 @@
     }
 
     const THEME_META = {
+      winter: { className: 'theme-winter', statusBarHex: '#091a2c', isLight: false, iconKey: 'gold' },
       saga: { className: '', statusBarHex: '#1E1052', isLight: false, iconKey: 'gold' },
       emerald: { className: 'theme-emerald', statusBarHex: '#092629', isLight: false, iconKey: 'emerald' },
       obsidian: { className: 'theme-obsidian', statusBarHex: '#141417', isLight: false, iconKey: 'obsidian' },
@@ -5911,7 +5984,7 @@
       if (themeId === 'classic') return 'daylight';
       if (themeId === 'royal') return 'obsidian';
       if (themeId === 'mint') return 'emerald';
-      return THEME_META[themeId] ? themeId : 'saga';
+      return THEME_META[themeId] ? themeId : 'winter';
     }
 
     function setBoardTheme(themeId) {
@@ -5929,14 +6002,19 @@
 
     function applyThemeClass() {
       try {
+        if (!localStorage.getItem('falcon_winter_default_v1') && FALCON_STUDIO_CONFIG.visualsAudio && FALCON_STUDIO_CONFIG.visualsAudio.defaultTheme === 'winter') {
+          localStorage.setItem('falcon_winter_default_v1', '1');
+          localStorage.setItem('bingo25_board_theme', 'winter');
+          state.theme = 'winter';
+        }
         const saved = localStorage.getItem('bingo25_board_theme');
         if (saved && !state.theme) state.theme = saved;
       } catch (e) {}
       const activeTheme = normalizeThemeId(state.theme);
       state.theme = activeTheme;
       document.documentElement.setAttribute('data-theme', activeTheme);
-      document.documentElement.classList.remove('theme-emerald', 'theme-obsidian', 'theme-neon', 'theme-daylight');
-      document.body.classList.remove('theme-emerald', 'theme-obsidian', 'theme-neon', 'theme-daylight', 'theme-royal', 'theme-mint');
+      document.documentElement.classList.remove('theme-winter', 'theme-emerald', 'theme-obsidian', 'theme-neon', 'theme-daylight');
+      document.body.classList.remove('theme-winter', 'theme-emerald', 'theme-obsidian', 'theme-neon', 'theme-daylight', 'theme-royal', 'theme-mint');
       const meta = THEME_META[activeTheme];
       if (meta && meta.className) {
         document.documentElement.classList.add(meta.className);
@@ -6023,7 +6101,7 @@
       document.getElementById('fourth-dock-ico').textContent = !state.gameStarted ? '🎲' : '👀';
       document.getElementById('fourth-dock-lbl').textContent = !state.gameStarted ? 'Shuffle' : 'All Boards';
 
-      ['saga', 'emerald', 'obsidian', 'neon', 'daylight'].forEach(t => {
+      ['winter', 'saga', 'emerald', 'obsidian', 'neon', 'daylight'].forEach(t => {
         const el = document.getElementById(`thm-${t}`);
         if (el) el.style.borderColor = state.theme === t ? 'var(--accent-primary)' : 'var(--border-subtle)';
       });
@@ -13781,11 +13859,30 @@
         }
       },
 
+      getDefaultWinterEvent() {
+        const curTheme = (typeof state !== 'undefined' && state.theme) || (FALCON_STUDIO_CONFIG.visualsAudio && FALCON_STUDIO_CONFIG.visualsAudio.defaultTheme);
+        if (curTheme !== 'winter') return null;
+        return {
+          id: 'winter_festival_2026',
+          name: 'Winter Festival Live Event',
+          title: 'Winter Festival Live Event',
+          subtitle: '+2x XP Boost • Special Gifts • Live Leaderboard',
+          gameMode: 'All Games',
+          status: 'live',
+          theme: 'winter',
+          multiplier: 2,
+          xpGiftAmount: 500,
+          giftId: 'winter_fest_gift_500',
+          modifiers: ['xp_2x', 'bonus_chest'],
+          ruleNotes: '+2x XP Boost • Special Gifts • Live Leaderboard'
+        };
+      },
+
       subscribeActiveEvents() {
         try {
           const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
           if (!db) {
-            const fallback = (FALCON_STUDIO_CONFIG.activeEvents || []).find(e => this.isEventCurrentlyActive(e)) || null;
+            const fallback = (FALCON_STUDIO_CONFIG.activeEvents || []).find(e => this.isEventCurrentlyActive(e)) || this.getDefaultWinterEvent();
             this.renderHomeEventBanner(fallback);
             return;
           }
@@ -13800,9 +13897,12 @@
                 }
               });
               const live = all.find(e => this.isEventCurrentlyActive(e))
-                || ((FALCON_STUDIO_CONFIG.activeEvents || []).find(e => this.isEventCurrentlyActive(e)) || null);
+                || ((FALCON_STUDIO_CONFIG.activeEvents || []).find(e => this.isEventCurrentlyActive(e)) || this.getDefaultWinterEvent());
               this.renderHomeEventBanner(live);
-            }, () => {});
+            }, () => {
+              const fallback = (FALCON_STUDIO_CONFIG.activeEvents || []).find(e => this.isEventCurrentlyActive(e)) || this.getDefaultWinterEvent();
+              this.renderHomeEventBanner(fallback);
+            });
         } catch (e) {}
       },
 
