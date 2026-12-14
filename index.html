@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.24",
+      currentVersion: "1.6.25",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -14243,13 +14243,16 @@
           this.setActiveNav('home');
         },
 
-        closeTopModal() {
+        closeTopOverlay(includeFullTabPages = false) {
           const roomPanel = document.getElementById('room-chat-panel');
           if (roomPanel && roomPanel.classList.contains('visible')) {
             roomPanel.classList.remove('visible');
             return true;
           }
-          const openModals = [...document.querySelectorAll('.modal-backdrop.visible')];
+          const selector = includeFullTabPages
+            ? '.modal-backdrop.visible'
+            : '.modal-backdrop.visible:not(.full-tab-page)';
+          const openModals = [...document.querySelectorAll(selector)];
           if (!openModals.length) return false;
           const top = openModals[openModals.length - 1];
           const closeMap = {
@@ -14271,8 +14274,13 @@
           };
           if (closeMap[top.id]) closeMap[top.id]();
           else top.classList.remove('visible');
-          if (!document.querySelector('.modal-backdrop.visible')) this.setActiveNav('home');
           return true;
+        },
+
+        closeTopModal() {
+          const closed = this.closeTopOverlay(true);
+          if (!document.querySelector('.modal-backdrop.visible')) this.setActiveNav('home');
+          return closed;
         },
 
         goHome() {
@@ -14295,43 +14303,72 @@
           } else if (tab === 'settings' && typeof openSettingsSheet === 'function') {
             openSettingsSheet();
           }
+          try { history.pushState({ falconTab: tab }, ''); } catch (e) {}
         },
 
         onScreenChange(screen) {
           if (screen === 'home') {
             this.setActiveNav('home');
+          } else {
+            try { history.pushState({ falconScreen: screen }, ''); } catch (e) {}
           }
         },
 
-        exitApp() {
-          try {
-            if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App && typeof window.Capacitor.Plugins.App.exitApp === 'function') {
-              window.Capacitor.Plugins.App.exitApp();
-              return true;
-            }
-          } catch (e) {}
-          try {
-            if (navigator.app && typeof navigator.app.exitApp === 'function') {
-              navigator.app.exitApp();
-              return true;
-            }
-          } catch (e) {}
-          try { window.close(); } catch (e) {}
-          return false;
+        _cleanupActiveMatchTimers() {
+          try { if (typeof state !== 'undefined' && state.botTimer) { clearTimeout(state.botTimer); state.botTimer = null; } } catch (e) {}
+          try { if (typeof LudoEngine !== 'undefined' && LudoEngine.botTimer) { clearTimeout(LudoEngine.botTimer); LudoEngine.botTimer = null; } } catch (e) {}
+          try { if (typeof SnakesEngine !== 'undefined' && SnakesEngine.botTimer) { clearTimeout(SnakesEngine.botTimer); SnakesEngine.botTimer = null; } } catch (e) {}
+          try { if (typeof online !== 'undefined' && online.roomCode && typeof leaveOnlineRoom === 'function') leaveOnlineRoom(false); } catch (e) {}
         },
 
         handleBack() {
-          return this.exitApp();
+          // 1. Close any open modal / drawer / DM chat thread first and stay on current page
+          if (this.closeTopOverlay(false)) return true;
+          const curScreen = typeof activeScreen !== 'undefined' ? activeScreen : 'home';
+          if (curScreen !== 'home' && this.closeTopOverlay(true)) return true;
+
+          // 2. Active Game Match -> Game Lobby / Mode-Selection Sub-Page
+          if (curScreen === 'game' || curScreen === 'ludo' || curScreen === 'snakes') {
+            this._cleanupActiveMatchTimers();
+            const gKey = curScreen === 'ludo' ? 'ludo' : curScreen === 'snakes' ? 'snakes' : 'bingo';
+            if (typeof openMatchSetup === 'function') openMatchSetup('local', gKey);
+            else if (typeof showScreen === 'function') showScreen('setup');
+            return true;
+          }
+
+          // 3. Game Lobby / Sub-Page -> Home Page
+          if (curScreen === 'setup') {
+            this.goHome();
+            return true;
+          }
+
+          // 4. Bottom-Bar Pages (Leaderboard, Store, Friends, Settings) -> Home Page
+          if (document.querySelector('.modal-backdrop.full-tab-page.visible')) {
+            this.goHome();
+            return true;
+          }
+
+          // 5. Already on Root Home Page: do nothing (never exit the app)
+          return true;
         },
 
         init() {
           if (this._initialized) return;
           this._initialized = true;
+          try { history.replaceState({ falconGuard: true }, ''); } catch (e) {}
+          try { history.pushState({ falconGuard: true }, ''); } catch (e) {}
+          window.addEventListener('popstate', () => {
+            this.handleBack();
+            try { history.pushState({ falconGuard: true }, ''); } catch (e) {}
+          });
+          document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') this.handleBack();
+          });
           try {
             const appPlugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
             if (appPlugin && typeof appPlugin.addListener === 'function') {
               appPlugin.addListener('backButton', () => {
-                this.exitApp();
+                this.handleBack();
               });
             }
           } catch (e) {}

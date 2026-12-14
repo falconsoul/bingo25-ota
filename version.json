@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.24",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.24/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.24/index.html",
-    "notes":  "Convert Leaderboard, Store, Friends, and Settings to full-screen bottom-bar pages and exit app on mobile back button",
-    "releasedAt":  "2026-12-14T15:30:16Z"
+    "version":  "1.6.25",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.25/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.25/index.html",
+    "notes":  "Hierarchical 5-level mobile back navigation (never exit app: overlay -\u003e game -\u003e lobby -\u003e Home, bottom tabs -\u003e Home)",
+    "releasedAt":  "2026-12-14T15:43:03Z"
 }
