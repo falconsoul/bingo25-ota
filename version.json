@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.20",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.20/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.20/index.html",
-    "notes":  "Apply Winter Festival theme (midnight-navy aurora, gold-beveled cards, snowflakes, +500 XP event card) as active preset and in Studio",
-    "releasedAt":  "2026-12-14T14:23:05Z"
+    "version":  "1.6.21",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.21/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.21/index.html",
+    "notes":  "Refine Winter Festival card bevels, string-light emblem, and gentle snowfall overlay across all screens",
+    "releasedAt":  "2026-12-14T14:35:16Z"
 }
