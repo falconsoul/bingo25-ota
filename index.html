@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.22",
+      currentVersion: "1.6.23",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -3347,6 +3347,63 @@
       vertical-align: middle;
       margin-left: 4px;
     }
+    /* 5-Item Docked Bottom Navigation Bar */
+    #home-screen {
+      padding-bottom: 72px !important;
+    }
+    #falcon-bottom-nav {
+      display: none;
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: calc(58px + env(safe-area-inset-bottom, 0px));
+      padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px));
+      background: linear-gradient(180deg, rgba(11, 33, 54, 0.96), rgba(5, 15, 28, 0.99));
+      border-top: 1.5px solid rgba(247, 201, 82, 0.52);
+      box-shadow: 0 -6px 20px rgba(4, 11, 20, 0.65);
+      z-index: 950;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      gap: 2px;
+      backdrop-filter: blur(12px);
+    }
+    body.on-home-screen #falcon-bottom-nav {
+      display: grid;
+    }
+    .falcon-bnav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      height: 100%;
+      border: none;
+      background: transparent;
+      color: #93c5fd;
+      font-size: 0.64rem;
+      font-weight: 800;
+      border-radius: 10px;
+      cursor: pointer;
+      position: relative;
+      padding: 2px 0;
+      transition: color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+    }
+    .falcon-bnav-btn svg {
+      width: 19px;
+      height: 19px;
+    }
+    .falcon-bnav-btn.is-active {
+      color: #fde68a;
+      background: linear-gradient(180deg, rgba(247, 201, 82, 0.22), rgba(229, 154, 36, 0.08));
+      box-shadow: inset 0 2px 0 #f7c952;
+    }
+    .falcon-bnav-btn:active {
+      transform: scale(0.94);
+    }
+
     #home-live-event-banner[data-event-theme="winter"] {
       background: linear-gradient(135deg, rgba(16, 45, 74, 0.92), rgba(31, 92, 62, 0.45), rgba(201, 42, 42, 0.28)) !important;
       border: 1.5px solid rgba(247, 201, 82, 0.7) !important;
@@ -3425,8 +3482,9 @@
           <button type="button" onclick="event.stopPropagation(); toggleSound()" class="icon-btn" title="Sound" style="width:30px; height:30px;">
             <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
           </button>
-          <button type="button" onclick="event.stopPropagation(); openSettingsSheet()" class="icon-btn" title="Themes & Settings" style="width:30px; height:30px;">
-            <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16c3.3 0 6-2.7 6-6 0-4.9-4.5-8.6-10-8.6z"/></svg>
+          <button type="button" id="home-notif-btn" onclick="event.stopPropagation(); FalconNotifications.openCenter()" class="icon-btn" title="Alerts" style="width:30px; height:30px; position:relative;">
+            <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span id="home-notif-badge" class="seat-badge live" style="display:none; position:absolute; top:-4px; right:-4px; font-size:0.55rem; padding:1px 4px;">0</span>
           </button>
         </div>
       </div>
@@ -3539,29 +3597,6 @@
           <input type="text" id="home-join-code-input" class="home-join-input" maxlength="8" placeholder="JOIN ROOM (6-CHAR CODE)" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')" onkeydown="if(event.key==='Enter') joinOnlineFromHome()" />
           <button type="button" onclick="joinOnlineFromHome()" class="btn btn-primary" style="padding:6px 12px; font-size:0.74rem; border-radius:11px;">Join</button>
         </div>
-        <div class="home-social-row">
-          <button type="button" id="home-leaderboard-btn" onclick="FalconLeaderboard.open()" class="home-social-btn">
-            <svg class="ico-svg" style="color:#fbbf24;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>
-            <span>Leaderboard</span>
-          </button>
-          <button type="button" id="home-friends-btn" onclick="requireOnlineSignIn(() => FalconSocial.open())" class="home-social-btn">
-            <svg class="ico-svg" style="color:var(--accent-secondary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            <span>Friends</span>
-            <span id="home-friends-badge" class="seat-badge live" style="display:none; font-size:0.6rem; padding:1px 5px;">0</span>
-          </button>
-          <button type="button" id="home-notif-btn" onclick="FalconNotifications.openCenter()" class="home-social-btn">
-            <svg class="ico-svg" style="color:#60a5fa;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-            <span>Alerts</span>
-            <span id="home-notif-badge" class="seat-badge live" style="display:none; font-size:0.6rem; padding:1px 5px;">0</span>
-          </button>
-        </div>
-        <div id="home-alerts-strip" onclick="FalconNotifications.openCenter()" style="display:none; margin-top:8px; padding:8px 11px; border-radius:12px; background:rgba(59,130,246,0.16); border:1px solid rgba(59,130,246,0.4); align-items:center; justify-content:space-between; gap:8px; cursor:pointer;">
-          <div style="min-width:0; text-align:left;">
-            <div id="home-alerts-strip-title" style="font-size:0.75rem; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">New Notification</div>
-            <div id="home-alerts-strip-sub" style="font-size:0.65rem; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Tap to view alerts</div>
-          </div>
-          <span class="seat-badge live" style="font-size:0.6rem; flex-shrink:0;">View</span>
-        </div>
         <div id="home-live-event-banner" style="display:none; margin-top:8px; padding:10px 12px; border-radius:14px; background:linear-gradient(135deg, rgba(88,101,242,0.22), rgba(251,191,36,0.16)); border:1px solid rgba(88,101,242,0.45); align-items:center; justify-content:space-between; gap:8px;">
           <div style="min-width:0; text-align:left; flex:1;">
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
@@ -3578,12 +3613,32 @@
           </div>
         </div>
       </div>
-
-      <button type="button" onclick="openTermsSheet()" class="home-footer-link" style="color:var(--text-muted);">
-        Terms &amp; Conditions • Falcon Games by Ashutosh Singh
-      </button>
-      <div id="home-ota-version-pill" style="text-align:center; margin-top:4px; font-size:0.65rem; font-weight:800; color:var(--text-muted); opacity:0.85;">OTA v1.6.1</div>
     </section>
+
+    <!-- 5-Item Bottom Navigation Bar (Home far left) -->
+    <nav id="falcon-bottom-nav" aria-label="Primary Navigation">
+      <button type="button" class="falcon-bnav-btn is-active" data-nav="home" onclick="FalconNavStack.goHome()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span>Home</span>
+      </button>
+      <button type="button" class="falcon-bnav-btn" data-nav="leaderboard" onclick="FalconNavStack.openTab('leaderboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>
+        <span>Leaderboard</span>
+      </button>
+      <button type="button" class="falcon-bnav-btn" data-nav="store" onclick="FalconNavStack.openTab('store')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
+        <span>Store</span>
+      </button>
+      <button type="button" class="falcon-bnav-btn" data-nav="friends" onclick="FalconNavStack.openTab('friends')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Friends</span>
+        <span id="home-friends-badge" class="seat-badge live" style="display:none; position:absolute; top:2px; right:10px; font-size:0.55rem; padding:1px 4px;">0</span>
+      </button>
+      <button type="button" class="falcon-bnav-btn" data-nav="settings" onclick="FalconNavStack.openTab('settings')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Settings</span>
+      </button>
+    </nav>
 
     <!-- ========================================================================
          PRE-BOARD MATCH SETUP SCREEN (#match-setup-screen)
@@ -4381,6 +4436,46 @@
     <!-- ========================================================================
          IN-MATCH FLOATING ROOM CHAT (#room-chat-fab, #room-chat-bubble, #room-chat-panel)
          ======================================================================== -->
+    <!-- Store & Winter Rewards Modal -->
+    <div id="store-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this) FalconNavStack.closeTopModal()">
+      <div class="bottom-sheet" style="max-height:85vh; display:flex; flex-direction:column;">
+        <div class="sheet-handle"></div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+          <div>
+            <h2 style="font-family:var(--font-display); font-size:1.15rem;">Falcon Store &amp; Rewards</h2>
+            <p style="font-size:0.7rem; color:var(--text-muted); font-weight:700;">Winter Festival Gifts, Chests &amp; Themes</p>
+          </div>
+          <button type="button" onclick="FalconNavStack.closeTopModal()" class="close-btn">✕</button>
+        </div>
+        <div style="overflow-y:auto; display:flex; flex-direction:column; gap:10px; padding-bottom:8px;">
+          <div style="padding:12px; border-radius:14px; background:linear-gradient(135deg, rgba(247,201,82,0.18), rgba(16,45,74,0.9)); border:1.5px solid rgba(247,201,82,0.55); display:flex; align-items:center; justify-content:space-between; gap:10px;">
+            <div>
+              <div style="font-size:0.86rem; font-weight:900; color:#fde68a;">Winter Festival Gift</div>
+              <div style="font-size:0.7rem; color:var(--text-secondary);">Claim bonus XP during active Winter Festival</div>
+            </div>
+            <button type="button" onclick="FalconNotifications.claimActiveEventGift()" class="btn btn-amber" style="padding:7px 12px; font-size:0.74rem; flex-shrink:0;">Claim Gift</button>
+          </div>
+          <div style="padding:12px; border-radius:14px; background:var(--surface-card); border:1px solid var(--border-subtle); display:flex; align-items:center; justify-content:space-between; gap:10px;">
+            <div>
+              <div style="font-size:0.86rem; font-weight:900;">Daily Mystery Chest</div>
+              <div style="font-size:0.7rem; color:var(--text-muted);">Complete 3 daily quests to unlock</div>
+            </div>
+            <button type="button" onclick="FalconDailyQuests.claimChest()" class="btn btn-primary" style="padding:7px 12px; font-size:0.74rem; flex-shrink:0;">Open Chest</button>
+          </div>
+          <div style="padding:12px; border-radius:14px; background:var(--surface-card); border:1px solid var(--border-subtle);">
+            <div style="font-size:0.8rem; font-weight:900; margin-bottom:8px;">App Themes</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+              <button type="button" onclick="setBoardTheme('winter')" class="btn btn-primary" style="padding:8px; font-size:0.74rem; grid-column:1 / -1;">Winter Festival (Active)</button>
+              <button type="button" onclick="setBoardTheme('saga')" class="btn btn-ghost" style="padding:7px; font-size:0.72rem;">Royal Saga</button>
+              <button type="button" onclick="setBoardTheme('emerald')" class="btn btn-ghost" style="padding:7px; font-size:0.72rem;">Midnight Emerald</button>
+              <button type="button" onclick="setBoardTheme('obsidian')" class="btn btn-ghost" style="padding:7px; font-size:0.72rem;">Royal Obsidian</button>
+              <button type="button" onclick="setBoardTheme('neon')" class="btn btn-ghost" style="padding:7px; font-size:0.72rem;">Cyber Neon</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div id="room-chat-bubble" class="room-chat-bubble" aria-live="polite"></div>
     <button type="button" id="room-chat-fab" class="room-chat-fab" onclick="FalconChat.toggleRoomPanel()" title="Room Chat">
       <svg class="ico-svg" style="width:15px;height:15px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
@@ -4945,9 +5040,10 @@
             initializeForTesting: Boolean(ADMOB_CONFIG.isTesting)
           });
 
-          if (ADMOB_CONFIG.showBannerOnLaunch) {
+          if (false && ADMOB_CONFIG.showBannerOnLaunch) {
             await this.showBanner();
           }
+          await this.hideBanner();
           await this.prepareInterstitial();
         } catch (err) {
           // Graceful fallback if AdMob native module is not bundled yet
@@ -4964,29 +5060,10 @@
       },
 
       async showBanner() {
-        const plugin = this.getPlugin();
-        if (!plugin || !ADMOB_CONFIG.enabled) {
-          this.updateSettingsUI();
-          return false;
-        }
-        try {
-          const ids = this.getPlatformIds();
-          this.bannerVisible = true;
-          document.documentElement.style.setProperty('--admob-banner-height', '60px');
-          await plugin.showBanner({
-            adId: ids.bannerAdId,
-            adSize: 'ADAPTIVE_BANNER',
-            position: 'BOTTOM_CENTER',
-            margin: 0,
-            isTesting: Boolean(ADMOB_CONFIG.isTesting)
-          });
-          this.updateSettingsUI();
-          return true;
-        } catch (e) {
-          this.bannerVisible = false;
-          document.documentElement.style.setProperty('--admob-banner-height', '0px');
-          return false;
-        }
+        this.bannerVisible = false;
+        document.documentElement.style.setProperty('--admob-banner-height', '0px');
+        this.updateSettingsUI();
+        return false;
       },
 
       async hideBanner() {
@@ -9386,6 +9463,8 @@
         const el = document.getElementById(id);
         if (el) el.classList.toggle('active', activeScreen === k);
       });
+      document.body.classList.toggle('on-home-screen', activeScreen === 'home');
+      if (typeof FalconNavStack !== 'undefined') FalconNavStack.onScreenChange(activeScreen);
       if (typeof FalconSocial !== 'undefined') {
         FalconSocial.syncInGameInviteButtons();
         const pres = activeScreen === 'game' ? 'In Bingo 25'
@@ -10846,7 +10925,7 @@
           this.isOnline = false;
           leaveOnlineRoom(false);
         }
-        showScreen('home');
+      showScreen('home');
       },
 
       getTrackIndex(houseId, progress) {
@@ -11614,7 +11693,7 @@
           this.isOnline = false;
           leaveOnlineRoom(false);
         }
-        showScreen('home');
+      showScreen('home');
       },
 
       getSquareCenterPct(sq) {
@@ -14113,7 +14192,130 @@
           saveGameToStorage();
         }
       }
+      const FalconNavStack = {
+        _lastHomeBackTs: 0,
+        _initialized: false,
+
+        setActiveNav(tab) {
+          document.querySelectorAll('#falcon-bottom-nav .falcon-bnav-btn').forEach(btn => {
+            btn.classList.toggle('is-active', btn.dataset.nav === tab);
+          });
+        },
+
+        closeAllModals() {
+          document.querySelectorAll('.modal-backdrop.visible').forEach(m => m.classList.remove('visible'));
+          const roomPanel = document.getElementById('room-chat-panel');
+          if (roomPanel) roomPanel.classList.remove('visible');
+          this.setActiveNav('home');
+        },
+
+        closeTopModal() {
+          const roomPanel = document.getElementById('room-chat-panel');
+          if (roomPanel && roomPanel.classList.contains('visible')) {
+            roomPanel.classList.remove('visible');
+            return true;
+          }
+          const openModals = [...document.querySelectorAll('.modal-backdrop.visible')];
+          if (!openModals.length) return false;
+          const top = openModals[openModals.length - 1];
+          const closeMap = {
+            'settings-sheet': typeof closeSettingsSheet === 'function' ? closeSettingsSheet : null,
+            'terms-sheet': typeof closeTermsSheet === 'function' ? closeTermsSheet : null,
+            'mode-sheet': typeof closeModeSheet === 'function' ? closeModeSheet : null,
+            'online-sheet': typeof closeOnlineSheet === 'function' ? closeOnlineSheet : null,
+            'builder-sheet': typeof closeBuilderSheet === 'function' ? closeBuilderSheet : null,
+            'profile-sheet': typeof closeProfileSheet === 'function' ? closeProfileSheet : null,
+            'master-sheet': typeof closeMasterSheet === 'function' ? closeMasterSheet : null,
+            'stats-sheet': typeof closeStatsSheet === 'function' ? closeStatsSheet : null,
+            'rules-sheet': typeof closeRulesSheet === 'function' ? closeRulesSheet : null,
+            'solo-setup-sheet': typeof closeSoloSetupSheet === 'function' ? closeSoloSetupSheet : null,
+            'passplay-setup-sheet': typeof closePassPlaySetupSheet === 'function' ? closePassPlaySetupSheet : null,
+            'notifications-modal': typeof FalconNotifications !== 'undefined' ? () => FalconNotifications.closeCenter() : null,
+            'leaderboard-modal': typeof FalconLeaderboard !== 'undefined' ? () => FalconLeaderboard.close() : null,
+            'social-modal': typeof FalconSocial !== 'undefined' ? () => FalconSocial.close() : null,
+            'dm-chat-modal': typeof FalconChat !== 'undefined' ? () => FalconChat.closeDm() : null
+          };
+          if (closeMap[top.id]) closeMap[top.id]();
+          else top.classList.remove('visible');
+          if (!document.querySelector('.modal-backdrop.visible')) this.setActiveNav('home');
+          return true;
+        },
+
+        goHome() {
+          this.closeAllModals();
+          if (typeof showScreen === 'function') showScreen('home');
+          this.setActiveNav('home');
+        },
+
+        openTab(tab) {
+          if (tab === 'home') return this.goHome();
+          this.closeAllModals();
+          this.setActiveNav(tab);
+          if (tab === 'leaderboard' && typeof FalconLeaderboard !== 'undefined') {
+            FalconLeaderboard.open();
+          } else if (tab === 'store') {
+            const st = document.getElementById('store-modal');
+            if (st) st.classList.add('visible');
+          } else if (tab === 'friends') {
+            requireOnlineSignIn(() => FalconSocial.open());
+          } else if (tab === 'settings' && typeof openSettingsSheet === 'function') {
+            openSettingsSheet();
+          }
+          try { history.pushState({ falconNav: tab }, ''); } catch (e) {}
+        },
+
+        onScreenChange(screen) {
+          if (screen === 'home') {
+            this.setActiveNav('home');
+          } else {
+            try { history.pushState({ falconScreen: screen }, ''); } catch (e) {}
+          }
+        },
+
+        handleBack() {
+          if (this.closeTopModal()) return true;
+          if (typeof activeScreen !== 'undefined' && activeScreen !== 'home') {
+            if (typeof showScreen === 'function') showScreen('home');
+            return true;
+          }
+          const now = Date.now();
+          if (now - this._lastHomeBackTs < 2000) {
+            try {
+              window.Capacitor?.Plugins?.App?.exitApp?.();
+            } catch (e) {}
+            return false;
+          }
+          this._lastHomeBackTs = now;
+          if (typeof showToast === 'function') showToast('Press Back again to exit');
+          try { history.pushState({ falconGuard: true }, ''); } catch (e) {}
+          return true;
+        },
+
+        init() {
+          if (this._initialized) return;
+          this._initialized = true;
+          try { history.replaceState({ falconGuard: true }, ''); } catch (e) {}
+          try { history.pushState({ falconGuard: true }, ''); } catch (e) {}
+          window.addEventListener('popstate', () => {
+            this.handleBack();
+          });
+          document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') this.handleBack();
+          });
+          try {
+            const appPlugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+            if (appPlugin && typeof appPlugin.addListener === 'function') {
+              appPlugin.addListener('backButton', () => {
+                this.handleBack();
+              });
+            }
+          } catch (e) {}
+        }
+      };
+      window.FalconNavStack = FalconNavStack;
+
       showScreen('home');
+      FalconNavStack.init();
       const otaPill = document.getElementById('home-ota-version-pill');
       if (otaPill && typeof OTA_CONFIG !== 'undefined') otaPill.textContent = `OTA v${OTA_CONFIG.currentVersion}`;
       if (typeof BingoAuth !== 'undefined' && BingoAuth.isSignedInNonAnonymous()) {
