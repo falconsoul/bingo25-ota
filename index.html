@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.18",
+      currentVersion: "1.6.19",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -3187,6 +3187,26 @@
       vertical-align: middle;
       margin-left: 4px;
     }
+    #home-live-event-banner[data-event-theme="christmas"] {
+      background: linear-gradient(135deg, rgba(185, 28, 28, 0.34), rgba(21, 128, 61, 0.32)) !important;
+      border-color: rgba(253, 224, 71, 0.65) !important;
+      box-shadow: 0 6px 20px rgba(185, 28, 28, 0.25);
+    }
+    #home-live-event-banner[data-event-theme="golden"] {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.3), rgba(180, 83, 9, 0.28)) !important;
+      border-color: rgba(251, 191, 36, 0.7) !important;
+    }
+    #home-live-event-banner[data-event-theme="neon"] {
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.28), rgba(6, 182, 212, 0.28)) !important;
+      border-color: rgba(34, 211, 238, 0.65) !important;
+    }
+    #home-live-event-banner[data-event-theme="midnight"] {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.34), rgba(15, 23, 42, 0.6)) !important;
+      border-color: rgba(129, 140, 248, 0.65) !important;
+    }
+    body[data-event-theme="christmas"] .mobile-shell { box-shadow: inset 0 3px 0 #ef4444, inset 0 -3px 0 #22c55e; }
+    body[data-event-theme="golden"] .mobile-shell { box-shadow: inset 0 3px 0 #f59e0b; }
+    body[data-event-theme="neon"] .mobile-shell { box-shadow: inset 0 3px 0 #22d3ee; }
   </style>
 </head>
 <body>
@@ -3363,15 +3383,19 @@
           <span class="seat-badge live" style="font-size:0.6rem; flex-shrink:0;">View</span>
         </div>
         <div id="home-live-event-banner" style="display:none; margin-top:8px; padding:10px 12px; border-radius:14px; background:linear-gradient(135deg, rgba(88,101,242,0.22), rgba(251,191,36,0.16)); border:1px solid rgba(88,101,242,0.45); align-items:center; justify-content:space-between; gap:8px;">
-          <div style="min-width:0; text-align:left;">
-            <div style="display:flex; align-items:center; gap:6px;">
+          <div style="min-width:0; text-align:left; flex:1;">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
               <span id="home-event-badge" class="seat-badge live" style="font-size:0.58rem;">LIVE EVENT</span>
               <span id="home-event-mult" style="font-size:0.66rem; font-weight:900; color:#fbbf24;">2x XP</span>
             </div>
             <div id="home-event-title" style="font-size:0.8rem; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px;">Weekend Blitz</div>
             <div id="home-event-sub" style="font-size:0.66rem; color:var(--text-muted);">Ludo • Active Now</div>
+            <div id="home-event-rules" style="display:none; font-size:0.62rem; color:var(--text-secondary); margin-top:2px;"></div>
           </div>
-          <button type="button" id="home-event-play-btn" onclick="FalconNotifications.openActiveEvent()" class="btn btn-primary" style="padding:6px 11px; font-size:0.72rem; flex-shrink:0;">Play Event</button>
+          <div style="display:flex; flex-direction:column; gap:4px; flex-shrink:0;">
+            <button type="button" id="home-event-gift-btn" onclick="FalconNotifications.claimActiveEventGift()" class="btn btn-amber" style="display:none; padding:5px 9px; font-size:0.66rem;">Claim Gift</button>
+            <button type="button" id="home-event-play-btn" onclick="FalconNotifications.openActiveEvent()" class="btn btn-primary" style="padding:6px 11px; font-size:0.72rem;">Play Event</button>
+          </div>
         </div>
       </div>
 
@@ -5224,6 +5248,27 @@
       getPhaseProfile(game, matchCtx = {}) {
         const cfg = this.getDirectorConfig(game);
         const pStore = FalconPlayerStore.getGameState(game);
+        const activeEv = (typeof FalconNotifications !== 'undefined' && FalconNotifications.activeEvent && FalconNotifications.isEventCurrentlyActive(FalconNotifications.activeEvent))
+          ? FalconNotifications.activeEvent : null;
+        if (activeEv && activeEv.botOverride && activeEv.botOverride.enabled) {
+          const evMode = String(activeEv.gameMode || 'All Games').toLowerCase();
+          const applies = evMode === 'all games' || evMode.includes(game);
+          if (applies) {
+            const ov = activeEv.botOverride;
+            const lvl = ov.skillLevel || 'balanced';
+            const sharpness = lvl === 'competitive' ? 0.96 : lvl === 'chill' ? 0.38 : 0.7;
+            const mistakeRate = lvl === 'competitive' ? 0.02 : lvl === 'chill' ? 0.26 : 0.1;
+            const aggressionMult = lvl === 'competitive' ? 1.25 : lvl === 'chill' ? 0.72 : 1.0;
+            const paceMult = ov.paceMs ? Math.max(0.4, Math.min(1.6, Number(ov.paceMs) / 650)) : 1;
+            return {
+              enabled: true, eventOverride: true, phase: 2,
+              sharpness, mistakeRate, aggressionMult, paceMult,
+              clutchActive: lvl === 'competitive' && (Number(ov.clutchBias) || 50) >= 60,
+              mercyActive: lvl === 'chill',
+              skillRating: pStore.playerSkillRating, engagementState: pStore.engagementState
+            };
+          }
+        }
         if (!cfg.enabled) {
           return {
             enabled: false, phase: 'static', sharpness: 0.75, mistakeRate: 0, aggressionMult: 1,
@@ -6181,8 +6226,10 @@
     }
 
     function recordMatchResult(winners) {
+      const evMult = (typeof FalconNotifications !== 'undefined' && FalconNotifications.getActiveXpMultiplier)
+        ? FalconNotifications.getActiveXpMultiplier('bingo') : 1;
       offlineStats.gamesPlayed += 1;
-      offlineStats.xp += 120;
+      offlineStats.xp += Math.round(120 * evMult);
       const winnerIds = new Set(winners.map(w => w.id));
 
       if (!offlineStats.arcadeWins) offlineStats.arcadeWins = { bingo: 0, ludo: 0, snakes: 0 };
@@ -10429,8 +10476,11 @@
     }
 
     function recordArcadeWin(gameLabel, winnerName, winnerIsHuman) {
+      const gKey = gameLabel === 'Ludo' ? 'ludo' : gameLabel.includes('Snakes') ? 'snakes' : 'bingo';
+      const evMult = (typeof FalconNotifications !== 'undefined' && FalconNotifications.getActiveXpMultiplier)
+        ? FalconNotifications.getActiveXpMultiplier(gKey) : 1;
       offlineStats.gamesPlayed += 1;
-      offlineStats.xp += winnerIsHuman ? 140 : 40;
+      offlineStats.xp += Math.round((winnerIsHuman ? 140 : 40) * evMult);
       if (!offlineStats.arcadeWins) offlineStats.arcadeWins = { bingo: 0, ludo: 0, snakes: 0 };
       if (winnerIsHuman) {
         if (gameLabel === 'Ludo') offlineStats.arcadeWins.ludo = (offlineStats.arcadeWins.ludo || 0) + 1;
@@ -10452,7 +10502,6 @@
       if (offlineStats.history.length > 8) offlineStats.history.pop();
       saveOfflineStats();
       updateXPBar();
-      const gKey = gameLabel === 'Ludo' ? 'ludo' : gameLabel.includes('Snakes') ? 'snakes' : 'bingo';
       if (typeof FalconPlayerStore !== 'undefined') FalconPlayerStore.recordMatchOutcome(gKey, Boolean(winnerIsHuman));
     }
 
@@ -13228,6 +13277,10 @@
         this.renderSettingsPrefs();
         this.refreshHomeAlertsStrip();
         this.subscribeActiveEvents();
+        this.cleanupExpiredEvents();
+        if (!this._eventCleanupTimer) {
+          this._eventCleanupTimer = setInterval(() => this.cleanupExpiredEvents(), 30000);
+        }
         if (typeof BingoAuth !== 'undefined' && BingoAuth.initAuthListener) {
           BingoAuth.initAuthListener().then((fbUser) => {
             if (fbUser && fbUser.uid) this.subscribeUserAlerts(fbUser.uid);
@@ -13634,33 +13687,140 @@
         } catch (e) {}
       },
 
+      isEventCurrentlyActive(ev) {
+        if (!ev) return false;
+        const st = String(ev.status || '').toLowerCase();
+        if (st !== 'active' && st !== 'live') return false;
+        const now = Date.now();
+        if (ev.startAt && Number(ev.startAt) > now) return false;
+        if (ev.endAt && Number(ev.endAt) <= now) return false;
+        return true;
+      },
+
+      getActiveXpMultiplier(gameKey) {
+        const ev = this.activeEvent;
+        if (!this.isEventCurrentlyActive(ev)) return 1;
+        const gm = String(ev.gameMode || 'All Games').toLowerCase();
+        if (gm === 'all games' || gm.includes(gameKey)) {
+          return Math.max(1, Number(ev.multiplier) || 1);
+        }
+        return 1;
+      },
+
+      getClaimedGifts() {
+        try {
+          const raw = localStorage.getItem('falcon_claimed_event_gifts_v1');
+          return raw ? JSON.parse(raw) : [];
+        } catch (e) { return []; }
+      },
+
+      hasClaimedGift(giftId) {
+        if (!giftId) return false;
+        return this.getClaimedGifts().includes(giftId);
+      },
+
+      async claimActiveEventGift() {
+        const ev = this.activeEvent;
+        if (!ev || !this.isEventCurrentlyActive(ev)) return;
+        const amt = Number(ev.xpGiftAmount) || 0;
+        const giftId = ev.giftId || ev.id;
+        if (amt <= 0 || !giftId) return;
+        if (this.hasClaimedGift(giftId)) {
+          showToast('Event gift already claimed!');
+          return;
+        }
+        const claimed = [...this.getClaimedGifts(), giftId];
+        try { localStorage.setItem('falcon_claimed_event_gifts_v1', JSON.stringify(claimed)); } catch (e) {}
+        offlineStats.xp = (offlineStats.xp || 0) + amt;
+        saveOfflineStats();
+        updateXPBar();
+        try {
+          const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
+          if (db) {
+            const fbUser = await BingoAuth.ensureFirebaseAuth();
+            if (fbUser && fbUser.uid) {
+              await db.collection('users').doc(fbUser.uid).set({ claimedEventGifts: claimed, xp: offlineStats.xp }, { merge: true }).catch(() => {});
+            }
+          }
+        } catch (e) {}
+        showToast(`Claimed +${amt} XP Event Gift!`);
+        this.renderHomeEventBanner(ev);
+      },
+
+      async purgeEventNotifications(eventId) {
+        if (!eventId) return;
+        const before = this.inbox.length;
+        this.inbox = this.inbox.filter(x => x.eventId !== eventId && x.id !== eventId && x.id !== ('evt_gift_' + eventId));
+        if (this.inbox.length !== before) this.saveInbox();
+        try {
+          const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
+          if (!db) return;
+          const fbUser = await BingoAuth.ensureFirebaseAuth();
+          if (fbUser && fbUser.uid) {
+            const uSnap = await db.collection('userNotifications').where('toUid', '==', fbUser.uid).limit(30).get();
+            uSnap.docs.forEach(doc => {
+              const d = doc.data() || {};
+              if (d.eventId === eventId) doc.ref.delete().catch(() => {});
+            });
+          }
+        } catch (e) {}
+      },
+
+      cleanupExpiredEvents() {
+        if (this.activeEvent && !this.isEventCurrentlyActive(this.activeEvent)) {
+          const oldId = this.activeEvent.id;
+          this.renderHomeEventBanner(null);
+          if (oldId) this.purgeEventNotifications(oldId);
+        }
+        if (Array.isArray(FALCON_STUDIO_CONFIG.activeEvents)) {
+          FALCON_STUDIO_CONFIG.activeEvents = FALCON_STUDIO_CONFIG.activeEvents.filter(e => {
+            const ok = this.isEventCurrentlyActive(e);
+            if (!ok && e && e.id) this.purgeEventNotifications(e.id);
+            return ok;
+          });
+        }
+      },
+
       subscribeActiveEvents() {
         try {
           const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
           if (!db) {
-            const fallback = (FALCON_STUDIO_CONFIG.activeEvents || []).find(e => e && e.status === 'active') || null;
-            if (fallback) this.renderHomeEventBanner(fallback);
+            const fallback = (FALCON_STUDIO_CONFIG.activeEvents || []).find(e => this.isEventCurrentlyActive(e)) || null;
+            this.renderHomeEventBanner(fallback);
             return;
           }
           if (this._unsubEvents) { try { this._unsubEvents(); } catch (e) {} }
           this._unsubEvents = db.collection('events')
-            .where('status', 'in', ['active', 'live'])
-            .limit(3)
+            .limit(10)
             .onSnapshot((snap) => {
-              const ev = !snap.empty
-                ? { id: snap.docs[0].id, ...snap.docs[0].data() }
-                : ((FALCON_STUDIO_CONFIG.activeEvents || []).find(e => e && (e.status === 'active' || e.status === 'live')) || null);
-              this.renderHomeEventBanner(ev);
+              const all = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+              all.forEach(e => {
+                if (e.status === 'ended' || (e.endAt && Number(e.endAt) <= Date.now())) {
+                  this.purgeEventNotifications(e.id);
+                }
+              });
+              const live = all.find(e => this.isEventCurrentlyActive(e))
+                || ((FALCON_STUDIO_CONFIG.activeEvents || []).find(e => this.isEventCurrentlyActive(e)) || null);
+              this.renderHomeEventBanner(live);
             }, () => {});
         } catch (e) {}
       },
 
       renderHomeEventBanner(ev) {
-        this.activeEvent = ev || null;
+        const valid = this.isEventCurrentlyActive(ev) ? ev : null;
+        this.activeEvent = valid;
         const box = document.getElementById('home-live-event-banner');
+        const theme = (valid && valid.theme && valid.theme !== 'default') ? String(valid.theme).toLowerCase() : '';
+        if (theme) {
+          document.body.setAttribute('data-event-theme', theme);
+          if (box) box.setAttribute('data-event-theme', theme);
+        } else {
+          document.body.removeAttribute('data-event-theme');
+          if (box) box.removeAttribute('data-event-theme');
+        }
         if (!box) return;
         const enabled = (FALCON_STUDIO_CONFIG.featureFlags && FALCON_STUDIO_CONFIG.featureFlags.eventsBannerEnabled) !== false;
-        if (!ev || !enabled) {
+        if (!valid || !enabled) {
           box.style.display = 'none';
           return;
         }
@@ -13668,10 +13828,35 @@
         const mult = document.getElementById('home-event-mult');
         const title = document.getElementById('home-event-title');
         const sub = document.getElementById('home-event-sub');
-        if (badge) badge.textContent = ev.badge || 'LIVE EVENT';
-        if (mult) mult.textContent = ev.multiplier ? `${ev.multiplier}x XP` : 'FEATURED';
-        if (title) title.textContent = ev.name || 'Special Event';
-        if (sub) sub.textContent = `${ev.gameMode || 'All Games'} • Active Now`;
+        const rulesEl = document.getElementById('home-event-rules');
+        const giftBtn = document.getElementById('home-event-gift-btn');
+        if (badge) badge.textContent = valid.badge || 'LIVE EVENT';
+        if (mult) mult.textContent = valid.multiplier ? `${valid.multiplier}x XP` : 'FEATURED';
+        if (title) title.textContent = valid.name || 'Special Event';
+        if (sub) sub.textContent = `${valid.gameMode || 'All Games'} • Live Now`;
+        if (rulesEl) {
+          const mods = [];
+          if (valid.modifiers && valid.modifiers.fastPace) mods.push('Fast Pace');
+          if (valid.modifiers && valid.modifiers.doubleQuests) mods.push('2x Quests');
+          if (valid.modifiers && valid.modifiers.bonusChest) mods.push('Bonus Chest');
+          if (valid.ruleNotes) mods.push(valid.ruleNotes);
+          if (mods.length) {
+            rulesEl.textContent = mods.join(' • ');
+            rulesEl.style.display = 'block';
+          } else {
+            rulesEl.style.display = 'none';
+          }
+        }
+        if (giftBtn) {
+          const amt = Number(valid.xpGiftAmount) || 0;
+          const giftId = valid.giftId || valid.id;
+          if (amt > 0 && !this.hasClaimedGift(giftId)) {
+            giftBtn.textContent = `Claim +${amt} XP`;
+            giftBtn.style.display = 'inline-flex';
+          } else {
+            giftBtn.style.display = 'none';
+          }
+        }
         box.style.display = 'flex';
       },
 
