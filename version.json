@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.9",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.9/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.9/index.html",
-    "notes":  "Add FalconNotifications push/event pipeline and Discord-style Admin Hub in Studio",
-    "releasedAt":  "2026-12-12T11:29:34Z"
+    "version":  "1.6.10",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.10/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.10/index.html",
+    "notes":  "Add Home Alerts strip, Notifications Center drawer, Test Local Alert, Android channel wiring, and push diagnostics",
+    "releasedAt":  "2026-12-14T07:07:55Z"
 }

@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.9",
+      currentVersion: "1.6.10",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -2391,8 +2391,8 @@
     }
     .home-social-row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
       margin-top: 2px;
       flex-shrink: 0;
     }
@@ -3324,6 +3324,18 @@
             <span>Friends</span>
             <span id="home-friends-badge" class="seat-badge live" style="display:none; font-size:0.6rem; padding:1px 5px;">0</span>
           </button>
+          <button type="button" id="home-notif-btn" onclick="FalconNotifications.openCenter()" class="home-social-btn">
+            <svg class="ico-svg" style="color:#60a5fa;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span>Alerts</span>
+            <span id="home-notif-badge" class="seat-badge live" style="display:none; font-size:0.6rem; padding:1px 5px;">0</span>
+          </button>
+        </div>
+        <div id="home-alerts-strip" onclick="FalconNotifications.openCenter()" style="display:none; margin-top:8px; padding:8px 11px; border-radius:12px; background:rgba(59,130,246,0.16); border:1px solid rgba(59,130,246,0.4); align-items:center; justify-content:space-between; gap:8px; cursor:pointer;">
+          <div style="min-width:0; text-align:left;">
+            <div id="home-alerts-strip-title" style="font-size:0.75rem; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">New Notification</div>
+            <div id="home-alerts-strip-sub" style="font-size:0.65rem; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Tap to view alerts</div>
+          </div>
+          <span class="seat-badge live" style="font-size:0.6rem; flex-shrink:0;">View</span>
         </div>
         <div id="home-live-event-banner" style="display:none; margin-top:8px; padding:10px 12px; border-radius:14px; background:linear-gradient(135deg, rgba(88,101,242,0.22), rgba(251,191,36,0.16)); border:1px solid rgba(88,101,242,0.45); align-items:center; justify-content:space-between; gap:8px;">
           <div style="min-width:0; text-align:left;">
@@ -3816,7 +3828,10 @@
               <div style="font-size:0.84rem; font-weight:800;">Notifications &amp; Push Alerts</div>
               <div id="notif-push-status" style="font-size:0.68rem; color:var(--text-muted);">Tap to enable device alerts</div>
             </div>
-            <button type="button" id="notif-enable-push-btn" onclick="FalconNotifications.requestPushPermission()" class="btn btn-primary" style="padding:6px 10px; font-size:0.72rem;">Enable Push</button>
+            <div style="display:flex; gap:5px; flex-shrink:0;">
+              <button type="button" id="notif-test-btn" onclick="FalconNotifications.testLocalAlert()" class="btn btn-ghost" style="padding:6px 9px; font-size:0.7rem;">Test Alert</button>
+              <button type="button" id="notif-enable-push-btn" onclick="FalconNotifications.requestPushPermission()" class="btn btn-primary" style="padding:6px 10px; font-size:0.72rem;">Enable Push</button>
+            </div>
           </div>
           <div id="notif-prefs-list" style="display:flex; flex-direction:column; gap:5px; padding-top:6px; border-top:1px solid var(--border-subtle);"></div>
         </div>
@@ -4073,6 +4088,27 @@
           <input type="text" id="profile-username-input" maxlength="21" placeholder="@your_username" oninput="BingoAuth.onUsernameInput(this.value, 'profile-username-status')" style="width:100%; padding:10px 14px; border-radius:13px; border:2px solid var(--border-subtle); background:var(--surface-muted); color:var(--text-main); font-size:0.9rem; font-weight:800;" />
         </div>
         <button type="button" onclick="savePlayerProfile()" class="btn btn-primary" style="width:100%; padding:12px;">Save Profile</button>
+      </div>
+    </div>
+
+    <!-- ========================================================================
+         NOTIFICATIONS CENTER MODAL (#notifications-modal)
+         ======================================================================== -->
+    <div id="notifications-modal" class="modal-backdrop" onclick="if(event.target===this) FalconNotifications.closeCenter()">
+      <div class="bottom-sheet" style="max-height:84vh; display:flex; flex-direction:column;">
+        <div class="sheet-handle"></div>
+        <div class="modal-header">
+          <h2 class="modal-title">Notifications</h2>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span id="notif-diag-badge" class="seat-badge" style="font-size:0.62rem;">Checking...</span>
+            <button type="button" onclick="FalconNotifications.closeCenter()" class="close-btn">✕</button>
+          </div>
+        </div>
+        <div style="display:flex; gap:6px; margin-bottom:10px;">
+          <button type="button" id="notif-center-test-btn" onclick="FalconNotifications.testLocalAlert()" class="btn btn-primary" style="flex:1; padding:7px; font-size:0.74rem;">Test Local Alert</button>
+          <button type="button" onclick="FalconNotifications.markAllRead()" class="btn btn-ghost" style="flex:1; padding:7px; font-size:0.74rem;">Mark All Read</button>
+        </div>
+        <div id="notifications-list" style="overflow-y:auto; display:flex; flex-direction:column; gap:7px; padding-bottom:8px;"></div>
       </div>
     </div>
 
@@ -12623,6 +12659,7 @@
     // CENTRALIZED PUSH & IN-APP NOTIFICATION MANAGER (FalconNotifications)
     // ========================================================================
     const STORAGE_KEY_NOTIF_PREFS = 'falcon_notif_prefs_v1';
+    const STORAGE_KEY_NOTIF_INBOX = 'falcon_notif_inbox_v1';
     const FalconNotifications = {
       prefs: {
         friendRequests: true,
@@ -12631,7 +12668,9 @@
         dailyChestQuests: true,
         liveEventsBroadcasts: true
       },
+      inbox: [],
       activeEvent: null,
+      _pushToken: '',
       _toastTimer: null,
       _pendingAction: null,
       _subUid: '',
@@ -12650,14 +12689,17 @@
 
       init() {
         this.loadPrefs();
+        this.loadInbox();
+        this.ensureAndroidChannel();
         this.renderSettingsPrefs();
+        this.refreshHomeAlertsStrip();
         this.subscribeActiveEvents();
         if (typeof BingoAuth !== 'undefined' && BingoAuth.initAuthListener) {
           BingoAuth.initAuthListener().then((fbUser) => {
             if (fbUser && fbUser.uid) this.subscribeUserAlerts(fbUser.uid);
           });
         }
-        setTimeout(() => this.checkDailyChestReminder(), 3500);
+        setTimeout(() => this.checkDailyChestReminder(), 2500);
       },
 
       loadPrefs() {
@@ -12665,6 +12707,169 @@
           const raw = localStorage.getItem(STORAGE_KEY_NOTIF_PREFS);
           if (raw) Object.assign(this.prefs, JSON.parse(raw));
         } catch (e) {}
+      },
+
+      loadInbox() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_NOTIF_INBOX);
+          const list = raw ? JSON.parse(raw) : [];
+          this.inbox = Array.isArray(list) ? list.slice(0, 25) : [];
+        } catch (e) { this.inbox = []; }
+      },
+
+      saveInbox() {
+        try { localStorage.setItem(STORAGE_KEY_NOTIF_INBOX, JSON.stringify(this.inbox.slice(0, 25))); } catch (e) {}
+        this.refreshHomeAlertsStrip();
+      },
+
+      addToInbox({ id, category, title, body, actionType = '', read = false, createdAt = Date.now() }) {
+        if (id && this.inbox.some(x => x.id === id)) return;
+        this.inbox.unshift({
+          id: id || ('n_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5)),
+          category, title, body, actionType, read, createdAt
+        });
+        if (this.inbox.length > 25) this.inbox.length = 25;
+        this.saveInbox();
+        if (document.getElementById('notifications-modal')?.classList.contains('visible')) {
+          this.renderCenter();
+        }
+      },
+
+      markAllRead() {
+        this.inbox.forEach(x => { x.read = true; });
+        this.saveInbox();
+        this.renderCenter();
+      },
+
+      getUnreadCount() {
+        const unreadInbox = this.inbox.filter(x => !x.read).length;
+        let pendingReqs = 0;
+        try {
+          if (typeof FalconSocial !== 'undefined') {
+            const myUids = FalconSocial.getMyUids();
+            pendingReqs = FalconSocial.getRequests().filter(r => myUids.includes(r.toUid) && r.status === 'pending').length;
+          }
+        } catch (e) {}
+        return unreadInbox + pendingReqs;
+      },
+
+      refreshHomeAlertsStrip() {
+        const badge = document.getElementById('home-notif-badge');
+        const strip = document.getElementById('home-alerts-strip');
+        const sTitle = document.getElementById('home-alerts-strip-title');
+        const sSub = document.getElementById('home-alerts-strip-sub');
+        const count = this.getUnreadCount();
+        if (badge) {
+          badge.style.display = count > 0 ? 'inline-flex' : 'none';
+          badge.textContent = String(count);
+        }
+        if (strip) {
+          const top = this.inbox.find(x => !x.read);
+          if (top) {
+            if (sTitle) sTitle.textContent = top.title || 'New Alert';
+            if (sSub) sSub.textContent = top.body || 'Tap to view notifications';
+            strip.style.display = 'flex';
+          } else if (count > 0) {
+            if (sTitle) sTitle.textContent = `${count} Pending Alert${count > 1 ? 's' : ''}`;
+            if (sSub) sSub.textContent = 'Tap to view requests & invites';
+            strip.style.display = 'flex';
+          } else {
+            strip.style.display = 'none';
+          }
+        }
+      },
+
+      openCenter() {
+        this.renderCenter();
+        document.getElementById('notifications-modal')?.classList.add('visible');
+      },
+
+      closeCenter() {
+        document.getElementById('notifications-modal')?.classList.remove('visible');
+      },
+
+      runInboxAction(actionType, id) {
+        const item = this.inbox.find(x => x.id === id);
+        if (item) { item.read = true; this.saveInbox(); }
+        this.closeCenter();
+        if (actionType === 'friends') requireOnlineSignIn(() => FalconSocial.open());
+        else if (actionType === 'leaderboard') FalconLeaderboard.open();
+        else if (actionType === 'event') this.openActiveEvent();
+        else if (actionType === 'chest') showScreen('home');
+      },
+
+      renderCenter() {
+        const diag = this.getDiagnosticStatus();
+        const badge = document.getElementById('notif-diag-badge');
+        if (badge) {
+          badge.textContent = diag.label;
+          badge.className = 'seat-badge ' + (diag.code === 'native-ready' ? 'live' : '');
+        }
+        const listEl = document.getElementById('notifications-list');
+        if (!listEl) return;
+        const items = [...this.inbox];
+        if (items.length === 0) {
+          listEl.innerHTML = `<div style="text-align:center; padding:18px; font-size:0.78rem; color:var(--text-muted);">No notifications yet. Tap "Test Local Alert" above to verify alerts!</div>`;
+          return;
+        }
+        listEl.innerHTML = items.map(n => {
+          const btnLabel = n.actionType === 'friends' ? 'Open Friends'
+            : n.actionType === 'event' ? 'View Event'
+            : n.actionType === 'leaderboard' ? 'Leaderboard'
+            : n.actionType === 'chest' ? 'Claim Chest' : '';
+          return `
+            <div class="lb-row ${n.read ? '' : 'me'}" style="align-items:flex-start;">
+              <div style="min-width:0; flex:1;">
+                <div style="font-size:0.78rem; font-weight:900;">${escapeHtml(n.title || 'Alert')}</div>
+                <div style="font-size:0.7rem; color:var(--text-muted); margin-top:2px;">${escapeHtml(n.body || '')}</div>
+              </div>
+              ${btnLabel ? `<button type="button" onclick="FalconNotifications.runInboxAction('${n.actionType}', '${n.id}')" class="btn btn-primary" style="padding:5px 9px; font-size:0.68rem; flex-shrink:0;">${btnLabel}</button>` : ''}
+            </div>
+          `;
+        }).join('');
+      },
+
+      getDiagnosticStatus() {
+        const isNative = Boolean(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+        const pushPlugin = window.Capacitor?.Plugins?.PushNotifications;
+        const localPlugin = window.Capacitor?.Plugins?.LocalNotifications;
+        if (isNative) {
+          if (!pushPlugin && !localPlugin) {
+            return { code: 'missing-fcm', label: 'Missing FCM Setup' };
+          }
+          return { code: 'native-ready', label: 'Native Push Ready' };
+        }
+        if (typeof Notification !== 'undefined') {
+          if (Notification.permission === 'denied') return { code: 'denied', label: 'Permission Denied' };
+          if (Notification.permission === 'granted') return { code: 'web-granted', label: 'Web Fallback Only (Granted)' };
+        }
+        return { code: 'web-fallback', label: 'Web Fallback Only' };
+      },
+
+      async ensureAndroidChannel() {
+        try {
+          const channel = { id: 'falcon_alerts', name: 'Falcon Games Alerts', description: 'Invites, DMs, Chest & Events', importance: 4, vibration: true };
+          const localPlugin = window.Capacitor?.Plugins?.LocalNotifications;
+          if (localPlugin && typeof localPlugin.createChannel === 'function') {
+            await localPlugin.createChannel(channel).catch(() => {});
+          }
+          const pushPlugin = window.Capacitor?.Plugins?.PushNotifications;
+          if (pushPlugin && typeof pushPlugin.createChannel === 'function') {
+            await pushPlugin.createChannel(channel).catch(() => {});
+          }
+        } catch (e) {}
+      },
+
+      testLocalAlert() {
+        this.notify({
+          category: 'liveEventsBroadcasts',
+          title: 'Falcon Alerts Working!',
+          body: 'In-app & device notifications are active.',
+          actionLabel: 'Open Alerts',
+          onAction: () => this.openCenter(),
+          actionType: 'event',
+          forceNative: true
+        });
       },
 
       async savePrefs() {
@@ -12696,14 +12901,13 @@
           `).join('');
         }
         const stEl = document.getElementById('notif-push-status');
-        if (stEl && typeof Notification !== 'undefined') {
-          stEl.textContent = Notification.permission === 'granted' ? 'Push alerts enabled ✓'
-            : Notification.permission === 'denied' ? 'Blocked in browser settings'
-            : 'Tap to enable device alerts';
+        if (stEl) {
+          stEl.textContent = this.getDiagnosticStatus().label;
         }
       },
 
       async savePushToken(token, platform = 'web') {
+        this._pushToken = token;
         try {
           const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
           if (!db || !token) return;
@@ -12719,7 +12923,12 @@
 
       async requestPushPermission() {
         const stEl = document.getElementById('notif-push-status');
+        await this.ensureAndroidChannel();
         try {
+          const localPlugin = window.Capacitor?.Plugins?.LocalNotifications;
+          if (localPlugin && typeof localPlugin.requestPermissions === 'function') {
+            await localPlugin.requestPermissions().catch(() => {});
+          }
           const pushPlugin = window.Capacitor?.Plugins?.PushNotifications;
           if (pushPlugin && typeof pushPlugin.requestPermissions === 'function') {
             const perm = await pushPlugin.requestPermissions();
@@ -12728,26 +12937,26 @@
                 if (t && t.value) this.savePushToken(t.value, 'android');
               });
               await pushPlugin.register();
-              if (stEl) stEl.textContent = 'Native push enabled ✓';
-              showToast('Push notifications enabled!');
+              if (stEl) stEl.textContent = 'Native Push Ready';
+              showToast('Native push notifications enabled!');
               return true;
             }
           }
           if (typeof Notification !== 'undefined' && typeof Notification.requestPermission === 'function') {
             const res = await Notification.requestPermission();
             if (res === 'granted') {
-              if (stEl) stEl.textContent = 'Web push enabled ✓';
               await this.savePushToken(`web_${Date.now().toString(36)}`, 'web');
-              showToast('Push notifications enabled!');
+              if (stEl) stEl.textContent = this.getDiagnosticStatus().label;
+              showToast('Web push notifications enabled!');
               return true;
             }
-            if (stEl) stEl.textContent = 'Permission ' + res;
+            if (stEl) stEl.textContent = this.getDiagnosticStatus().label;
             return false;
           }
-          if (stEl) stEl.textContent = 'In-app alerts active ✓';
+          if (stEl) stEl.textContent = this.getDiagnosticStatus().label;
           return true;
         } catch (e) {
-          if (stEl) stEl.textContent = 'In-app alerts active ✓';
+          if (stEl) stEl.textContent = this.getDiagnosticStatus().label;
           return false;
         }
       },
@@ -12759,8 +12968,9 @@
         return true;
       },
 
-      notify({ category = 'liveEventsBroadcasts', title = 'Falcon Games', body = '', actionLabel = '', onAction = null, persist = false, toUid = '' } = {}) {
+      notify({ id = '', category = 'liveEventsBroadcasts', title = 'Falcon Games', body = '', actionLabel = '', onAction = null, actionType = '', persist = false, toUid = '', forceNative = false } = {}) {
         if (!this.isCategoryEnabled(category)) return false;
+        this.addToInbox({ id, category, title, body, actionType, read: false });
         const tEl = document.getElementById('falcon-notif-title');
         const bEl = document.getElementById('falcon-notif-body');
         const actWrap = document.getElementById('falcon-notif-actions');
@@ -12787,11 +12997,13 @@
           if (this._toastTimer) clearTimeout(this._toastTimer);
           this._toastTimer = setTimeout(() => this.dismissToast(), 6000);
         }
-        if (document.visibilityState === 'hidden') {
+        if (forceNative || document.visibilityState === 'hidden') {
           try {
             const localNotif = window.Capacitor?.Plugins?.LocalNotifications;
             if (localNotif && typeof localNotif.schedule === 'function') {
-              localNotif.schedule({ notifications: [{ id: Date.now() % 100000, title, body }] }).catch(() => {});
+              localNotif.schedule({
+                notifications: [{ id: Date.now() % 100000, title, body, channelId: 'falcon_alerts' }]
+              }).catch(() => {});
             } else if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
               new Notification(title, { body });
             }
@@ -12803,7 +13015,7 @@
             if (db) {
               db.collection('userNotifications').add({
                 toUid: toUid || (FalconChat.getMyPrimaryUid && FalconChat.getMyPrimaryUid()) || '',
-                category, title, body, createdAt: Date.now(), read: false
+                category, title, body, actionType, createdAt: Date.now(), read: false
               }).catch(() => {});
             }
           } catch (e) {}
@@ -12822,10 +13034,12 @@
           if (!this.isCategoryEnabled('dailyChestQuests')) return;
           if (typeof FalconDailyQuests !== 'undefined' && FalconDailyQuests.isChestReady && FalconDailyQuests.isChestReady()) {
             this.notify({
+              id: 'chest_ready_' + new Date().toDateString(),
               category: 'dailyChestQuests',
               title: 'Daily Chest Ready!',
               body: 'Your Daily Mystery Chest is ready to claim.',
               actionLabel: 'Claim Chest',
+              actionType: 'chest',
               onAction: () => { showScreen('home'); }
             });
           }
@@ -12841,19 +13055,43 @@
           if (this._unsubBroadcasts) { try { this._unsubBroadcasts(); } catch (e) {} }
           this._unsubBroadcasts = db.collection('broadcastEvents')
             .orderBy('createdAt', 'desc')
-            .limit(3)
+            .limit(5)
             .onSnapshot((snap) => {
               snap.docChanges().forEach(chg => {
                 if (chg.type === 'added' && !this._seenNotifIds.has(chg.doc.id)) {
                   this._seenNotifIds.add(chg.doc.id);
                   const d = chg.doc.data() || {};
-                  if (d.createdAt && (Date.now() - d.createdAt) < 120000) {
+                  const actionType = d.deepLink === 'leaderboard' ? 'leaderboard' : d.deepLink === 'event' ? 'event' : '';
+                  if (d.createdAt && (Date.now() - d.createdAt) < 86400000) {
                     this.notify({
+                      id: chg.doc.id,
                       category: d.category || 'liveEventsBroadcasts',
                       title: d.title || 'Falcon Games Alert',
                       body: d.body || '',
-                      actionLabel: d.deepLink === 'event' ? 'Open Event' : d.deepLink === 'leaderboard' ? 'Leaderboard' : '',
-                      onAction: d.deepLink === 'leaderboard' ? () => FalconLeaderboard.open() : () => this.openActiveEvent()
+                      actionLabel: actionType === 'leaderboard' ? 'Leaderboard' : actionType === 'event' ? 'Open Event' : '',
+                      actionType,
+                      onAction: actionType === 'leaderboard' ? () => FalconLeaderboard.open() : () => this.openActiveEvent()
+                    });
+                  }
+                }
+              });
+            }, () => {});
+          if (this._unsubUserNotifs) { try { this._unsubUserNotifs(); } catch (e) {} }
+          this._unsubUserNotifs = db.collection('userNotifications')
+            .where('toUid', '==', uid)
+            .limit(15)
+            .onSnapshot((snap) => {
+              snap.docChanges().forEach(chg => {
+                if (chg.type === 'added' && !this._seenNotifIds.has(chg.doc.id)) {
+                  this._seenNotifIds.add(chg.doc.id);
+                  const d = chg.doc.data() || {};
+                  if (!d.read) {
+                    this.notify({
+                      id: chg.doc.id,
+                      category: d.category || 'liveEventsBroadcasts',
+                      title: d.title || 'Notification',
+                      body: d.body || '',
+                      actionType: d.actionType || ''
                     });
                   }
                 }
