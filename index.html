@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.12",
+      currentVersion: "1.6.13",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -4556,6 +4556,43 @@
     }
     window.getFirebaseAuth = getFirebaseAuth;
 
+    function toPlainFirestoreData(val, seen = new WeakSet()) {
+      if (val === null || val === undefined) return undefined;
+      const t = typeof val;
+      if (t === 'string' || t === 'number' || t === 'boolean') return Number.isNaN(val) ? null : val;
+      if (t === 'function' || t === 'symbol' || t === 'bigint') return undefined;
+      if (val instanceof Date) return new Date(val.getTime());
+      if (typeof window !== 'undefined' && window.firebase && window.firebase.firestore && window.firebase.firestore.FieldValue) {
+        if (val instanceof window.firebase.firestore.FieldValue) return val;
+      }
+      if (val && typeof val === 'object' && typeof val._methodName === 'string') {
+        try {
+          if (val._methodName === 'FieldValue.serverTimestamp' && window.firebase?.firestore?.FieldValue?.serverTimestamp) {
+            return window.firebase.firestore.FieldValue.serverTimestamp();
+          }
+        } catch (e) {}
+        return Date.now();
+      }
+      if (typeof Node !== 'undefined' && val instanceof Node) return undefined;
+      if (seen.has(val)) return undefined;
+      seen.add(val);
+      if (Array.isArray(val)) {
+        const arr = [];
+        for (const item of val) {
+          const clean = toPlainFirestoreData(item, seen);
+          if (clean !== undefined) arr.push(clean);
+        }
+        return arr;
+      }
+      const out = {};
+      for (const k of Object.keys(val)) {
+        const clean = toPlainFirestoreData(val[k], seen);
+        if (clean !== undefined) out[k] = clean;
+      }
+      return out;
+    }
+    window.toPlainFirestoreData = toPlainFirestoreData;
+
     function getFirestoreDb() {
       try {
         if (!window.firebase) return null;
@@ -4914,6 +4951,8 @@
         "safeStarWeight": 60,
         "deploySixWeight": 85,
         "threatPenalty": 65,
+        "homeSprintBias": 80,
+        "multiTokenSpread": 50,
         "fairDiceMode": "crypto",
         "colorWeights": {
           "red": 1,
@@ -4922,6 +4961,20 @@
           "yellow": 1
         }
       },
+      "bingoBots": {
+        "moveCadenceMs": 750,
+        "strategy": "line_hunter",
+        "centerCornerWeight": 35,
+        "missRatePct": 0,
+        "winCallDelayMs": 400
+      },
+      "snakesBots": {
+        "turnPaceMs": 650,
+        "comebackBias": 0,
+        "casualLuckyRollBias": 0,
+        "chatReactionFreq": 25
+      },
+      "activeEvents": [],
       "uiText": {
         "appName": "Falcon Games",
         "bingoTitle": "BINGO 25",
@@ -4969,15 +5022,23 @@
 
     function applyStudioConfig(incoming) {
       if (!incoming || typeof incoming !== 'object') return;
-      ['botAI', 'uiText', 'visualsAudio', 'featureFlags', 'notifRules'].forEach(sec => {
+      ['botAI', 'bingoBots', 'snakesBots', 'uiText', 'visualsAudio', 'featureFlags', 'notifRules'].forEach(sec => {
         if (incoming[sec] && typeof incoming[sec] === 'object') {
           if (sec === 'botAI' && incoming.botAI.colorWeights) {
             Object.assign(FALCON_STUDIO_CONFIG.botAI.colorWeights, incoming.botAI.colorWeights);
           }
           const { colorWeights, ...rest } = incoming[sec];
+          FALCON_STUDIO_CONFIG[sec] = FALCON_STUDIO_CONFIG[sec] || {};
           Object.assign(FALCON_STUDIO_CONFIG[sec], rest);
         }
       });
+      if (Array.isArray(incoming.activeEvents)) {
+        FALCON_STUDIO_CONFIG.activeEvents = incoming.activeEvents;
+        if (typeof FalconNotifications !== 'undefined' && FalconNotifications.renderHomeEventBanner) {
+          const act = incoming.activeEvents.find(e => e && e.status === 'active') || null;
+          if (act) FalconNotifications.renderHomeEventBanner(act);
+        }
+      }
       const ff = FALCON_STUDIO_CONFIG.featureFlags || {};
       const toggleEl = (id, show) => { const el = document.getElementById(id); if (el) el.style.display = show === false ? 'none' : ''; };
       toggleEl('home-card-bingo', ff.bingoEnabled);
@@ -5953,6 +6014,11 @@
     // SMART AI BOT SELECTION
     // ==========================================================================
     function chooseSmartBotNumber(botPlayer) {
+      const bCfg = (FALCON_STUDIO_CONFIG && FALCON_STUDIO_CONFIG.bingoBots) || {};
+      const missPct = Math.max(0, Math.min(50, Number(bCfg.missRatePct) || 0));
+      const isOpportunistic = bCfg.strategy === 'opportunistic';
+      const ccBonus = (Number(bCfg.centerCornerWeight) || 35) / 12;
+      const available = [];
       let bestNum = null;
       let bestScore = -1;
 
@@ -5960,27 +6026,30 @@
         for (let c = 0; c < 5; c++) {
           const val = botPlayer.grid[r][c];
           if (state.calledSet.has(val)) continue;
+          available.push(val);
 
           let score = 0;
+          const exp = isOpportunistic ? 1.6 : 2.5;
           let rowCut = 0;
           for (let i = 0; i < 5; i++) if (state.calledSet.has(botPlayer.grid[r][i])) rowCut++;
-          score += Math.pow(rowCut + 1, 2.5);
+          score += Math.pow(rowCut + 1, exp);
 
           let colCut = 0;
           for (let i = 0; i < 5; i++) if (state.calledSet.has(botPlayer.grid[i][c])) colCut++;
-          score += Math.pow(colCut + 1, 2.5);
+          score += Math.pow(colCut + 1, exp);
 
           if (r === c) {
             let d1 = 0;
             for (let i = 0; i < 5; i++) if (state.calledSet.has(botPlayer.grid[i][i])) d1++;
-            score += Math.pow(d1 + 1, 2.6);
+            score += Math.pow(d1 + 1, exp + 0.1);
           }
           if (r + c === 4) {
             let d2 = 0;
             for (let i = 0; i < 5; i++) if (state.calledSet.has(botPlayer.grid[i][4 - i])) d2++;
-            score += Math.pow(d2 + 1, 2.6);
+            score += Math.pow(d2 + 1, exp + 0.1);
           }
-          if (r === 2 && c === 2) score += 2.8;
+          if (r === 2 && c === 2) score += ccBonus;
+          else if ((r === 0 || r === 4) && (c === 0 || c === 4)) score += ccBonus * 0.55;
           score += Math.random() * 1.4;
 
           if (score > bestScore) {
@@ -5988,6 +6057,9 @@
             bestNum = val;
           }
         }
+      }
+      if (missPct > 0 && available.length > 1 && (Math.random() * 100) < missPct) {
+        return available[Math.floor(Math.random() * available.length)];
       }
       return bestNum;
     }
@@ -5999,11 +6071,13 @@
       const activePlayer = state.players[state.currentTurn];
       if (!activePlayer || !activePlayer.isBot) return;
 
+      const bCfg = (FALCON_STUDIO_CONFIG && FALCON_STUDIO_CONFIG.bingoBots) || {};
+      const delay = Math.max(200, Number(bCfg.moveCadenceMs) || state.botSpeed || 750);
       state.botTimer = setTimeout(() => {
         if (state.gameOver || activeScreen !== 'game') return;
         const chosen = chooseSmartBotNumber(activePlayer);
         if (chosen !== null) callNumber(chosen, activePlayer.id);
-      }, state.botSpeed);
+      }, delay);
     }
 
     // ==========================================================================
@@ -11159,7 +11233,9 @@
         if (this.isOnline && !online.isHost) return;
         const cur = this.players[this.turnIdx];
         if (cur && cur.isBot) {
-          this.botTimer = setTimeout(() => this.rollDice(true), Math.max(450, state.botSpeed || 650));
+          const sCfg = (FALCON_STUDIO_CONFIG && FALCON_STUDIO_CONFIG.snakesBots) || {};
+          const pace = Math.max(250, Number(sCfg.turnPaceMs) || state.botSpeed || 650);
+          this.botTimer = setTimeout(() => this.rollDice(true), pace);
         }
       },
 
@@ -13239,13 +13315,19 @@
       subscribeActiveEvents() {
         try {
           const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
-          if (!db) return;
+          if (!db) {
+            const fallback = (FALCON_STUDIO_CONFIG.activeEvents || []).find(e => e && e.status === 'active') || null;
+            if (fallback) this.renderHomeEventBanner(fallback);
+            return;
+          }
           if (this._unsubEvents) { try { this._unsubEvents(); } catch (e) {} }
           this._unsubEvents = db.collection('events')
             .where('status', '==', 'active')
             .limit(3)
             .onSnapshot((snap) => {
-              const ev = !snap.empty ? { id: snap.docs[0].id, ...snap.docs[0].data() } : null;
+              const ev = !snap.empty
+                ? { id: snap.docs[0].id, ...snap.docs[0].data() }
+                : ((FALCON_STUDIO_CONFIG.activeEvents || []).find(e => e && e.status === 'active') || null);
               this.renderHomeEventBanner(ev);
             }, () => {});
         } catch (e) {}

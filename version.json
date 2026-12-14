@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.12",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.12/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.12/index.html",
-    "notes":  "Fix #owner-social permission-denied by aligning ownerUid with request.auth.uid and excluding self row",
-    "releasedAt":  "2026-12-14T08:39:42Z"
+    "version":  "1.6.13",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.13/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.13/index.html",
+    "notes":  "Add toPlainFirestoreData sanitizer, separate Bingo/Ludo/Snakes bot settings, and Falcon Live-Ops Console redesign",
+    "releasedAt":  "2026-12-14T10:42:33Z"
 }
