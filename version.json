@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.36",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.36/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.36/index.html",
-    "notes":  "Add granular FALCON_UI_OVERRIDES engine (data-ui-key + applyFalconUiOverrides) and Visual \u0026 Detail Editor tab in studio.html",
-    "releasedAt":  "2026-12-15T12:05:30Z"
+    "version":  "1.6.37",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.37/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.37/index.html",
+    "notes":  "Image-layered Winter Festival Home (winter_home_art.jpg) with live interactive HTML overlays and 60fps snow/sparkle canvas",
+    "releasedAt":  "2026-12-15T12:58:31Z"
 }

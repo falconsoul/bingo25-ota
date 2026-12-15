@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.36",
+      currentVersion: "1.6.37",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -3415,6 +3415,120 @@
       vertical-align: middle;
       margin-left: 4px;
     }
+    /* Image-Layered Exact Winter Festival Home Stage */
+    #winter-home-art-bg {
+      display: none;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      pointer-events: none;
+      z-index: 0;
+    }
+    body.theme-winter #winter-home-art-bg { display: block; }
+    .winter-art-stage {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      min-height: 670px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    body.theme-winter #home-screen {
+      padding: 0 0 calc(60px + env(safe-area-inset-bottom, 0px)) 0 !important;
+      overflow-y: auto;
+    }
+    body.theme-winter .winter-art-stage {
+      display: block;
+      height: calc(100vh - 60px);
+      min-height: 660px;
+      max-height: 780px;
+    }
+    body.theme-winter .winter-layer-profile {
+      position: absolute !important;
+      top: 1.4%; left: 2.8%; width: 47%; height: 9.8%;
+      z-index: 3;
+      background: rgba(9, 24, 42, 0.72) !important;
+      border-radius: 14px !important;
+      border: 1px solid rgba(247, 201, 82, 0.55) !important;
+      padding: 4px 8px !important;
+    }
+    body.theme-winter .winter-layer-livepill {
+      position: absolute !important;
+      top: 11.8%; left: 3%;
+      z-index: 3;
+      margin-top: 0 !important;
+    }
+    body.theme-winter .winter-layer-topbtns {
+      position: absolute !important;
+      top: 1.8%; right: 2.8%;
+      z-index: 4;
+      display: flex; align-items: center; gap: 4px;
+    }
+    body.theme-winter .winter-layer-gift {
+      position: absolute !important;
+      top: 9.6%; right: 2.8%; width: 27%; height: 6.8%;
+      z-index: 4;
+      background: rgba(9, 24, 42, 0.45) !important;
+      border: 1px solid rgba(247, 201, 82, 0.65) !important;
+      padding: 2px 6px !important;
+    }
+    body.theme-winter .winter-layer-emblem {
+      position: absolute !important;
+      top: 14%; left: 20%; width: 60%; height: 18%;
+      z-index: 3;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+    }
+    body.theme-winter .winter-layer-emblem > img,
+    body.theme-winter .winter-layer-emblem > .winter-lights,
+    body.theme-winter .winter-layer-emblem > .emblem-lasers { display: none !important; }
+    body.theme-winter .winter-layer-event {
+      position: absolute !important;
+      top: 33.4%; left: 2.8%; right: 2.8%; height: 7.4%;
+      z-index: 3;
+      background: rgba(10, 34, 60, 0.62) !important;
+      border: 1px solid rgba(247, 201, 82, 0.55) !important;
+      padding: 4px 10px !important;
+      justify-content: center !important;
+    }
+    body.theme-winter .winter-layer-event .winter-event-pills { display: none !important; }
+    body.theme-winter .winter-layer-quests {
+      position: absolute !important;
+      top: 46.2%; left: 2.8%; right: 2.8%; height: 14.8%;
+      z-index: 3;
+      background: rgba(8, 22, 38, 0.72) !important;
+      border: 1px solid rgba(247, 201, 82, 0.5) !important;
+      padding: 6px 9px !important;
+      overflow: hidden;
+    }
+    body.theme-winter .winter-layer-card {
+      position: absolute !important;
+      left: 2.8%; right: 2.8%; height: 8.6%;
+      z-index: 3;
+      background: rgba(9, 24, 42, 0.35) !important;
+      border: 1px solid rgba(247, 201, 82, 0.55) !important;
+      padding: 4px 10px !important;
+      justify-content: center !important;
+    }
+    body.theme-winter .winter-layer-card img { opacity: 0; width: 58px !important; height: 44px !important; }
+    body.theme-winter #home-card-bingo { top: 62.2%; }
+    body.theme-winter #home-card-ludo { top: 71.5%; }
+    body.theme-winter #home-card-snakes { top: 80.8%; }
+    body.theme-winter .winter-layer-join {
+      position: absolute !important;
+      top: 90.2%; left: 2.8%; right: 2.8%; height: 5.4%;
+      z-index: 3;
+      background: rgba(8, 22, 38, 0.78) !important;
+      border: 1px solid rgba(247, 201, 82, 0.55) !important;
+      padding: 3px 6px 3px 10px !important;
+    }
+
     #falcon-winter-fx {
       display: none;
       position: fixed;
@@ -3715,14 +3829,12 @@
          HOME SCREEN / MAIN MENU (#home-screen)
          ======================================================================== -->
     <section id="home-screen" class="app-screen active" aria-label="Home Menu">
+      <div class="winter-art-stage">
+      <img src="assets/winter_home_art.jpg" id="winter-home-art-bg" alt="" aria-hidden="true" />
       <div class="winter-aurora" aria-hidden="true"></div>
-      <img src="assets/winter/pine-corner.svg" alt="" class="winter-corner-pine left" aria-hidden="true" />
-      <img src="assets/winter/pine-corner.svg" alt="" class="winter-corner-pine right" aria-hidden="true" />
       <div class="saga-sparkles" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
       <!-- Top Floating Glass Capsule + Top-Right Controls & Claim Gift Chest -->
-      <div class="winter-hero-top" style="align-items:flex-start;">
-      <div style="flex:1; min-width:0; display:flex; flex-direction:column; align-items:flex-start;">
-      <div id="home-profile-bar" data-ui-key="home.profileBar" class="home-profile-bar" onclick="openHomeProfileAction()" style="width:100%; padding:7px 10px;">
+      <div id="home-profile-bar" data-ui-key="home.profileBar" class="home-profile-bar winter-layer-profile" onclick="openHomeProfileAction()">
         <div style="display:flex; align-items:center; gap:7px; min-width:0; width:100%;">
           <div class="xp-ring-wrap">
             <svg class="xp-ring-svg" viewBox="0 0 44 44" aria-hidden="true">
@@ -3736,41 +3848,37 @@
           <div style="min-width:0; flex:1;">
             <div style="display:flex; align-items:center; gap:4px;">
               <span id="home-user-name" style="font-family:var(--font-display); font-size:0.84rem; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--text-primary);">Player 1</span>
-              <span id="home-auth-badge" class="seat-badge" style="background:rgba(37,99,235,0.35); color:#dbeafe; border-color:rgba(96,165,250,0.55);">Guest</span>
+              <span id="home-auth-badge" class="seat-badge" style="background:rgba(37,99,235,0.45); color:#dbeafe; border-color:rgba(96,165,250,0.6);">Guest</span>
             </div>
             <div style="display:flex; align-items:center; gap:5px; margin-top:2px;">
               <span id="home-xp-level" style="font-size:0.62rem; font-weight:900; color:#fde68a;">Lv.1</span>
-              <div class="xp-track" style="flex:1; max-width:72px; height:5px; background:rgba(15,23,42,0.75); border:1px solid rgba(247,201,82,0.35);"><div id="home-xp-fill" class="xp-fill" style="width:0%; background:linear-gradient(90deg,#f59e0b,#fde047);"></div></div>
+              <div class="xp-track" style="flex:1; max-width:72px; height:5px; background:rgba(15,23,42,0.85); border:1px solid rgba(247,201,82,0.45);"><div id="home-xp-fill" class="xp-fill" style="width:0%; background:linear-gradient(90deg,#f59e0b,#fde047);"></div></div>
             </div>
             <button type="button" id="home-win-streak" onclick="event.stopPropagation(); openStatsSheet()" title="Trophies & All-Game Stats" style="display:inline-flex; align-items:center; gap:3px; font-size:0.6rem; font-weight:800; color:#e2e8f0; background:transparent; border:none; padding:0; margin-top:2px; cursor:pointer;">0 Streak • 0 Wins</button>
           </div>
         </div>
       </div>
-      <div id="home-event-status-pill" data-ui-key="home.eventStatusPill" class="winter-live-pill">● LIVE EVENT • ACTIVE</div>
-      </div>
-      <div style="display:flex; flex-direction:column; align-items:flex-end; gap:5px; flex-shrink:0;">
-        <div style="display:flex; align-items:center; gap:4px;">
-          <button type="button" id="home-lang-btn" onclick="event.stopPropagation(); cycleAppLang()" class="icon-btn" title="Language" style="width:30px; height:28px; font-size:0.62rem; font-weight:900; border:1.5px solid rgba(247,201,82,0.62); color:#fde68a; background:rgba(11,33,54,0.92);">EN</button>
-          <button type="button" onclick="event.stopPropagation(); toggleSound()" class="icon-btn" title="Sound" style="width:28px; height:28px; border:1.5px solid rgba(247,201,82,0.62); color:#fde68a; background:rgba(11,33,54,0.92);">
-            <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-          </button>
-          <button type="button" id="home-notif-btn" onclick="event.stopPropagation(); FalconNotifications.openCenter()" class="icon-btn" title="Alerts" style="width:28px; height:28px; position:relative; border:1.5px solid rgba(247,201,82,0.62); color:#fde68a; background:rgba(11,33,54,0.92);">
-            <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-            <span id="home-notif-badge" class="seat-badge live" style="display:none; position:absolute; top:-4px; right:-4px; font-size:0.55rem; padding:1px 4px;">0</span>
-          </button>
-        </div>
-        <button type="button" id="home-hero-gift-btn" data-ui-key="home.heroGiftBtn" class="winter-gift-hero" onclick="FalconNotifications.claimActiveEventGift()" title="Claim Event Gift" style="flex-direction:row; padding:4px 8px; gap:6px; border-radius:12px;">
-          <div style="display:flex; flex-direction:column; align-items:flex-start; gap:2px;">
-            <span id="home-hero-gift-xp" class="winter-gift-xp">+500 XP</span>
-            <span class="winter-gift-cta" style="font-size:0.58rem; padding:1px 6px;">Claim Gift</span>
-          </div>
-          <img src="assets/winter/gift-chest.svg" alt="Gift Chest" style="width:30px; height:30px; object-fit:contain; display:block;" />
+      <div id="home-event-status-pill" data-ui-key="home.eventStatusPill" class="winter-live-pill winter-layer-livepill">● LIVE EVENT • ACTIVE</div>
+      <div class="winter-layer-topbtns">
+        <button type="button" id="home-lang-btn" onclick="event.stopPropagation(); cycleAppLang()" class="icon-btn" title="Language" style="width:30px; height:28px; font-size:0.62rem; font-weight:900; border:1.5px solid rgba(247,201,82,0.72); color:#fde68a; background:rgba(11,33,54,0.88);">EN</button>
+        <button type="button" onclick="event.stopPropagation(); toggleSound()" class="icon-btn" title="Sound" style="width:28px; height:28px; border:1.5px solid rgba(247,201,82,0.72); color:#fde68a; background:rgba(11,33,54,0.88);">
+          <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        </button>
+        <button type="button" id="home-notif-btn" onclick="event.stopPropagation(); FalconNotifications.openCenter()" class="icon-btn" title="Alerts" style="width:28px; height:28px; position:relative; border:1.5px solid rgba(247,201,82,0.72); color:#fde68a; background:rgba(11,33,54,0.88);">
+          <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span id="home-notif-badge" class="seat-badge live" style="display:none; position:absolute; top:-4px; right:-4px; font-size:0.55rem; padding:1px 4px;">0</span>
         </button>
       </div>
-      </div>
+      <button type="button" id="home-hero-gift-btn" data-ui-key="home.heroGiftBtn" class="winter-gift-hero winter-layer-gift" onclick="FalconNotifications.claimActiveEventGift()" title="Claim Event Gift" style="flex-direction:row; gap:5px; border-radius:12px;">
+        <div style="display:flex; flex-direction:column; align-items:flex-start; gap:1px;">
+          <span id="home-hero-gift-xp" class="winter-gift-xp">+500 XP</span>
+          <span class="winter-gift-cta" style="font-size:0.56rem; padding:1px 6px;">Claim Gift</span>
+        </div>
+        <img src="assets/winter/gift-chest.svg" alt="Gift Chest" style="width:26px; height:26px; object-fit:contain; display:block;" />
+      </button>
 
       <!-- Glossy 3D Die-Cut Sticker FALCON GAMES Emblem + Golden Eagle Crest -->
-      <div class="bingo-emblem-card" data-ui-key="home.emblemCard" style="padding:7px 10px 6px;">
+      <div class="bingo-emblem-card winter-layer-emblem" data-ui-key="home.emblemCard" style="padding:7px 10px 6px;">
         <div class="winter-lights" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
         <button type="button" onclick="openRulesSheet()" class="emblem-rules-btn" title="How to Play" aria-label="How to Play">?</button>
         <div class="emblem-lasers" aria-hidden="true">
@@ -3783,26 +3891,26 @@
         </button>
       </div>
 
-      <button type="button" id="home-ota-banner" onclick="BingoOtaUpdater.applyPendingUpdate()" class="btn btn-primary" style="position:static !important; display:none; margin:0; width:100%; box-sizing:border-box; padding:8px 12px; font-size:0.76rem; justify-content:space-between; border-radius:999px;">
+      <button type="button" id="home-ota-banner" onclick="BingoOtaUpdater.applyPendingUpdate()" class="btn btn-primary" style="position:absolute; top:29%; left:4%; right:4%; z-index:5; display:none; margin:0; box-sizing:border-box; padding:6px 12px; font-size:0.74rem; justify-content:space-between; border-radius:999px;">
         <span id="home-ota-banner-text">Update ready — Tap to reload</span>
         <span>↻</span>
       </button>
 
       <!-- Compact Winter Festival Live Event Ribbon & Highlight Pills -->
-      <div id="home-live-event-banner" data-ui-key="home.liveEventBanner" style="display:none; flex-direction:column; align-items:stretch; gap:4px;" onclick="FalconNotifications.openActiveEvent()">
+      <div id="home-live-event-banner" data-ui-key="home.liveEventBanner" class="winter-layer-event" style="display:none; flex-direction:column; align-items:stretch; gap:3px;" onclick="FalconNotifications.openActiveEvent()">
         <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
           <div style="min-width:0; text-align:left; flex:1;">
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-              <span id="home-event-badge" class="seat-badge live" style="font-size:0.56rem;">LIVE EVENT</span>
-              <span id="home-event-mult" style="font-size:0.64rem; font-weight:900; color:#fbbf24;">+2x XP BOOST</span>
+              <span id="home-event-badge" class="seat-badge live" style="font-size:0.54rem;">LIVE EVENT</span>
+              <span id="home-event-mult" style="font-size:0.62rem; font-weight:900; color:#fbbf24;">+2x XP BOOST</span>
             </div>
-            <div id="home-event-title" style="font-size:0.82rem; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:1px;">WINTER FESTIVAL LIVE EVENT</div>
-            <div id="home-event-sub" style="font-size:0.62rem; color:var(--text-secondary);">All Games • Live Now</div>
-            <div id="home-event-rules" style="display:none; font-size:0.6rem; color:var(--accent-primary); margin-top:1px;"></div>
+            <div id="home-event-title" style="font-size:0.8rem; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:1px;">WINTER FESTIVAL LIVE EVENT</div>
+            <div id="home-event-sub" style="font-size:0.6rem; color:var(--text-secondary);">All Games • Live Now</div>
+            <div id="home-event-rules" style="display:none; font-size:0.58rem; color:var(--accent-primary); margin-top:1px;"></div>
           </div>
           <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;" onclick="event.stopPropagation();">
-            <button type="button" id="home-event-gift-btn" onclick="FalconNotifications.claimActiveEventGift()" class="btn btn-amber" style="display:none; padding:4px 8px; font-size:0.64rem;">Claim Gift</button>
-            <button type="button" id="home-event-play-btn" onclick="FalconNotifications.openActiveEvent()" class="btn btn-primary" style="padding:5px 10px; font-size:0.68rem; border-radius:999px;">Play Event</button>
+            <button type="button" id="home-event-gift-btn" onclick="FalconNotifications.claimActiveEventGift()" class="btn btn-amber" style="display:none; padding:4px 8px; font-size:0.62rem;">Claim Gift</button>
+            <button type="button" id="home-event-play-btn" onclick="FalconNotifications.openActiveEvent()" class="btn btn-primary" style="padding:5px 11px; font-size:0.7rem; border-radius:999px;">Play Event</button>
           </div>
         </div>
         <div class="winter-event-pills">
@@ -3813,12 +3921,12 @@
       </div>
 
       <!-- Daily Quests & Mystery Chest -->
-      <div class="daily-bingo-card" id="daily-quests-card" data-ui-key="home.questsCard" style="padding:8px 10px;">
+      <div class="daily-bingo-card winter-layer-quests" id="daily-quests-card" data-ui-key="home.questsCard">
         <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
           <div style="display:flex; align-items:center; gap:6px;">
             <svg class="ico-svg" style="color:var(--accent-secondary);" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
-            <span style="font-size:0.7rem; font-weight:900; letter-spacing:0.05em; color:var(--text-primary);">DAILY QUESTS &amp; CHEST</span>
-            <span id="daily-quest-count" style="font-size:0.64rem; font-weight:800; color:var(--accent-primary);">0/3</span>
+            <span style="font-size:0.68rem; font-weight:900; letter-spacing:0.05em; color:var(--text-primary);">DAILY QUESTS &amp; CHEST</span>
+            <span id="daily-quest-count" style="font-size:0.62rem; font-weight:800; color:var(--accent-primary);">0/3</span>
           </div>
           <button type="button" id="daily-claim-btn" onclick="FalconDailyQuests.claimChest()" class="daily-claim-btn">OPEN CHEST</button>
         </div>
@@ -3827,51 +3935,50 @@
       </div>
 
       <!-- 3 Unified Winter Festival Game Launch Cards + Join Room -->
-      <div class="game-select-stack" style="gap:8px;">
-        <button type="button" id="home-card-bingo" data-ui-key="home.cardBingo" onclick="openMatchSetup('local', 'bingo')" class="game-select-card primary-game winter-showcase">
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0;">
-            <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-              <img src="assets/winter/bingo-thumb.svg" alt="Bingo 25" style="width:66px; height:50px; border-radius:10px; flex-shrink:0; object-fit:cover; box-shadow:0 4px 10px rgba(0,0,0,0.4);" />
-              <div style="text-align:left; min-width:0;">
-                <div id="home-card-bingo-title" style="font-family:var(--font-display); font-size:1rem; font-weight:900;">BINGO 25</div>
-                <div id="home-card-bingo-sub" style="font-size:0.65rem; color:var(--text-secondary); font-weight:700;">5×5 Indian Strategy Arcade • 2–5 Players</div>
-              </div>
+      <button type="button" id="home-card-bingo" data-ui-key="home.cardBingo" onclick="openMatchSetup('local', 'bingo')" class="game-select-card primary-game winter-showcase winter-layer-card">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0;">
+          <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+            <img src="assets/winter/bingo-thumb.svg" alt="Bingo 25" style="width:66px; height:50px; border-radius:10px; flex-shrink:0; object-fit:cover;" />
+            <div style="text-align:left; min-width:0;">
+              <div id="home-card-bingo-title" style="font-family:var(--font-display); font-size:0.98rem; font-weight:900;">BINGO 25</div>
+              <div id="home-card-bingo-sub" style="font-size:0.62rem; color:var(--text-secondary); font-weight:700;">5×5 Indian Strategy Arcade • 2–5 Players</div>
             </div>
-            <span class="winter-play-pill">PLAY NOW →</span>
           </div>
-        </button>
-
-        <button type="button" onclick="openMatchSetup('local', 'ludo')" class="game-select-card winter-showcase" id="home-card-ludo" data-ui-key="home.cardLudo">
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0;">
-            <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-              <img src="assets/winter/ludo-thumb.svg" alt="Ludo" style="width:66px; height:50px; border-radius:10px; flex-shrink:0; object-fit:cover; box-shadow:0 4px 10px rgba(0,0,0,0.4);" />
-              <div style="text-align:left; min-width:0;">
-                <div id="home-card-ludo-title" style="font-family:var(--font-display); font-size:1rem; font-weight:900;">LUDO</div>
-                <div id="home-card-ludo-sub" style="font-size:0.65rem; color:var(--text-secondary); font-weight:700;">4-House Classic Board Battle • 2–4 Players</div>
-              </div>
-            </div>
-            <span class="winter-play-pill">PLAY NOW →</span>
-          </div>
-        </button>
-
-        <button type="button" onclick="openMatchSetup('local', 'snakes')" class="game-select-card winter-showcase" id="home-card-snakes" data-ui-key="home.cardSnakes">
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0;">
-            <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-              <img src="assets/winter/snakes-thumb.svg" alt="Snakes & Ladders" style="width:66px; height:50px; border-radius:10px; flex-shrink:0; object-fit:cover; box-shadow:0 4px 10px rgba(0,0,0,0.4);" />
-              <div style="text-align:left; min-width:0;">
-                <div id="home-card-snakes-title" style="font-family:var(--font-display); font-size:1rem; font-weight:900;">SNAKES &amp; LADDERS</div>
-                <div id="home-card-snakes-sub" style="font-size:0.65rem; color:var(--text-secondary); font-weight:700;">1–100 Climb &amp; Slide Race • 2–4 Players</div>
-              </div>
-            </div>
-            <span class="winter-play-pill">PLAY NOW →</span>
-          </div>
-        </button>
-
-        <div class="home-join-bar" data-ui-key="home.joinBar">
-          <svg class="ico-svg" style="color:var(--accent-primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M21 2l-9.6 9.6M15.5 7.5l3 3"/></svg>
-          <input type="text" id="home-join-code-input" class="home-join-input" maxlength="8" placeholder="JOIN ROOM (6-CHAR CODE)" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')" onkeydown="if(event.key==='Enter') joinOnlineFromHome()" />
-          <button type="button" onclick="joinOnlineFromHome()" class="btn btn-primary" style="padding:6px 14px; font-size:0.74rem; border-radius:999px;">Join</button>
+          <span class="winter-play-pill">PLAY NOW →</span>
         </div>
+      </button>
+
+      <button type="button" onclick="openMatchSetup('local', 'ludo')" class="game-select-card winter-showcase winter-layer-card" id="home-card-ludo" data-ui-key="home.cardLudo">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0;">
+          <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+            <img src="assets/winter/ludo-thumb.svg" alt="Ludo" style="width:66px; height:50px; border-radius:10px; flex-shrink:0; object-fit:cover;" />
+            <div style="text-align:left; min-width:0;">
+              <div id="home-card-ludo-title" style="font-family:var(--font-display); font-size:0.98rem; font-weight:900;">LUDO</div>
+              <div id="home-card-ludo-sub" style="font-size:0.62rem; color:var(--text-secondary); font-weight:700;">4-House Classic Board Battle • 2–4 Players</div>
+            </div>
+          </div>
+          <span class="winter-play-pill">PLAY NOW →</span>
+        </div>
+      </button>
+
+      <button type="button" onclick="openMatchSetup('local', 'snakes')" class="game-select-card winter-showcase winter-layer-card" id="home-card-snakes" data-ui-key="home.cardSnakes">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0;">
+          <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+            <img src="assets/winter/snakes-thumb.svg" alt="Snakes & Ladders" style="width:66px; height:50px; border-radius:10px; flex-shrink:0; object-fit:cover;" />
+            <div style="text-align:left; min-width:0;">
+              <div id="home-card-snakes-title" style="font-family:var(--font-display); font-size:0.98rem; font-weight:900;">SNAKES &amp; LADDERS</div>
+              <div id="home-card-snakes-sub" style="font-size:0.62rem; color:var(--text-secondary); font-weight:700;">1–100 Climb &amp; Slide Race • 2–4 Players</div>
+            </div>
+          </div>
+          <span class="winter-play-pill">PLAY NOW →</span>
+        </div>
+      </button>
+
+      <div class="home-join-bar winter-layer-join" data-ui-key="home.joinBar">
+        <svg class="ico-svg" style="color:var(--accent-primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M21 2l-9.6 9.6M15.5 7.5l3 3"/></svg>
+        <input type="text" id="home-join-code-input" class="home-join-input" maxlength="8" placeholder="JOIN ROOM (6-CHAR CODE)" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')" onkeydown="if(event.key==='Enter') joinOnlineFromHome()" />
+        <button type="button" onclick="joinOnlineFromHome()" class="btn btn-primary" style="padding:5px 14px; font-size:0.72rem; border-radius:999px;">Join</button>
+      </div>
       </div>
     </section>
 
