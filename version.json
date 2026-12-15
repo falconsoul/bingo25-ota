@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.37",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.37/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.37/index.html",
-    "notes":  "Image-layered Winter Festival Home (winter_home_art.jpg) with live interactive HTML overlays and 60fps snow/sparkle canvas",
-    "releasedAt":  "2026-12-15T12:58:31Z"
+    "version":  "1.6.38",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.38/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.38/index.html",
+    "notes":  "Wire 5 illustrated PNG assets (falcon-crest, gift-chest, board-bingo25, board-ludo, board-snakes), clean Home layout, global img fallback, and full verification",
+    "releasedAt":  "2026-12-15T14:14:47Z"
 }
