@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.27",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.27/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.27/index.html",
-    "notes":  "Sync Android versionName/versionCode, install Capacitor App + LocalNotifications, wire falcon_live_alerts \u0026 MainActivity back routing",
-    "releasedAt":  "2026-12-15T05:34:16Z"
+    "version":  "1.6.28",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.28/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.28/index.html",
+    "notes":  "Winter Festival Home layout with top-right Claim Gift chest, PLAY NOW showcase cards, twinkling lights, aurora shimmer, and snow",
+    "releasedAt":  "2026-12-15T06:06:11Z"
 }

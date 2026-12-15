@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.27",
+      currentVersion: "1.6.28",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -3347,6 +3347,130 @@
       vertical-align: middle;
       margin-left: 4px;
     }
+    /* Winter Festival Hero Home Layout & GPU-Friendly Live Motion */
+    @keyframes falconAuroraPulse {
+      0%, 100% { opacity: 0.55; transform: translate3d(0, 0, 0) scale(1); }
+      50% { opacity: 0.9; transform: translate3d(0, -6px, 0) scale(1.04); }
+    }
+    @keyframes falconTwinkle {
+      0%, 100% { opacity: 0.45; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+    @keyframes falconChestFloat {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(0, -4px, 0); }
+    }
+    .winter-hero-top {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      width: 100%;
+    }
+    .winter-hero-top .home-profile-bar {
+      flex: 1;
+      min-width: 0;
+    }
+    .winter-gift-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 9px;
+      border-radius: 16px;
+      background: linear-gradient(160deg, rgba(16, 45, 74, 0.95), rgba(9, 26, 44, 0.96));
+      border: 1.5px solid rgba(247, 201, 82, 0.72);
+      box-shadow: 0 6px 18px rgba(4, 11, 20, 0.55), inset 0 1px 0 rgba(254, 243, 199, 0.35);
+      cursor: pointer;
+      flex-shrink: 0;
+      animation: falconChestFloat 3.4s ease-in-out infinite;
+      will-change: transform;
+    }
+    .winter-gift-hero:active { transform: scale(0.95); }
+    .winter-gift-xp {
+      font-size: 0.62rem;
+      font-weight: 900;
+      color: #fde68a;
+      line-height: 1;
+    }
+    .winter-gift-cta {
+      font-size: 0.62rem;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #fde68a, #f59e0b);
+      color: #1e1406;
+      border: 1px solid #fef3c7;
+    }
+    .winter-lights {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 12px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .winter-lights span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      will-change: transform, opacity;
+      animation: falconTwinkle 2.2s ease-in-out infinite;
+    }
+    .winter-lights span:nth-child(4n+1) { background: #fde047; box-shadow: 0 0 8px #fde047; animation-delay: 0s; }
+    .winter-lights span:nth-child(4n+2) { background: #ef4444; box-shadow: 0 0 8px #ef4444; animation-delay: 0.55s; }
+    .winter-lights span:nth-child(4n+3) { background: #4cc9f0; box-shadow: 0 0 8px #4cc9f0; animation-delay: 1.1s; }
+    .winter-lights span:nth-child(4n+4) { background: #22c55e; box-shadow: 0 0 8px #22c55e; animation-delay: 1.65s; }
+    .winter-aurora {
+      position: absolute;
+      inset: -20% -10% auto -10%;
+      height: 140px;
+      background: radial-gradient(ellipse at 35% 40%, rgba(45, 212, 191, 0.25), transparent 55%),
+                  radial-gradient(ellipse at 70% 35%, rgba(76, 201, 240, 0.24), transparent 55%);
+      pointer-events: none;
+      will-change: transform, opacity;
+      animation: falconAuroraPulse 6s ease-in-out infinite;
+    }
+    body.theme-winter .game-select-card.winter-showcase {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 10px 12px 11px;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+    body.theme-winter .game-select-card.winter-showcase::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, rgba(224,242,254,0.65), rgba(247,201,82,0.55), rgba(224,242,254,0.65));
+      pointer-events: none;
+    }
+    .winter-play-pill {
+      align-self: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 5px 20px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 58%, #d97706 100%);
+      color: #1e1406;
+      font-family: var(--font-display);
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      border: 1.5px solid #fef3c7;
+      box-shadow: 0 2px 0 #92400e, 0 4px 10px rgba(217, 119, 6, 0.35), inset 0 1px 0 rgba(255,255,255,0.6);
+    }
+
     /* Full-Screen Bottom-Bar Tab Pages (Leaderboard, Store, Friends, Settings) */
     .modal-backdrop.full-tab-page.visible {
       position: fixed;
@@ -3483,8 +3607,10 @@
          HOME SCREEN / MAIN MENU (#home-screen)
          ======================================================================== -->
     <section id="home-screen" class="app-screen active" aria-label="Home Menu">
+      <div class="winter-aurora" aria-hidden="true"></div>
       <div class="saga-sparkles" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
-      <!-- Top Floating Glass Capsule -->
+      <!-- Top Floating Glass Capsule + Claim Gift Chest -->
+      <div class="winter-hero-top">
       <div id="home-profile-bar" class="home-profile-bar" onclick="openHomeProfileAction()">
         <div style="display:flex; align-items:center; gap:8px; min-width:0;">
           <div class="xp-ring-wrap">
@@ -3498,29 +3624,36 @@
           </div>
           <div style="min-width:0;">
             <div style="display:flex; align-items:center; gap:5px;">
-              <span id="home-user-name" style="font-family:var(--font-display); font-size:0.88rem; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--text-primary);">Player 1</span>
+              <span id="home-user-name" style="font-family:var(--font-display); font-size:0.86rem; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--text-primary);">Player 1</span>
               <span id="home-auth-badge" class="seat-badge" style="background:var(--surface-pill); color:var(--text-secondary); border-color:var(--border-subtle);">Guest</span>
             </div>
-            <div style="display:flex; align-items:center; gap:6px; margin-top:2px;">
-              <span id="home-xp-level" style="font-size:0.65rem; font-weight:900; padding:1px 7px; border-radius:999px; background:var(--surface-pill); color:var(--accent-secondary); border:1px solid var(--border-subtle);">Lv.1</span>
-              <div class="xp-track" style="width:42px; height:4px; background:var(--surface-pill);"><div id="home-xp-fill" class="xp-fill" style="width:0%"></div></div>
+            <div style="display:flex; align-items:center; gap:5px; margin-top:2px;">
+              <span id="home-xp-level" style="font-size:0.64rem; font-weight:900; padding:1px 6px; border-radius:999px; background:var(--surface-pill); color:var(--accent-secondary); border:1px solid var(--border-subtle);">Lv.1</span>
+              <div class="xp-track" style="width:36px; height:4px; background:var(--surface-pill);"><div id="home-xp-fill" class="xp-fill" style="width:0%"></div></div>
             </div>
           </div>
         </div>
-        <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
-          <button type="button" id="home-win-streak" onclick="event.stopPropagation(); openStatsSheet()" title="Trophies & All-Game Stats" style="display:inline-flex; align-items:center; gap:4px; font-size:0.68rem; font-weight:900; color:var(--text-primary); white-space:nowrap; background:var(--surface-pill); padding:5px 8px; border-radius:999px; border:1px solid var(--border-subtle); cursor:pointer;">0 Streak · 0 Wins</button>
-          <button type="button" onclick="event.stopPropagation(); toggleSound()" class="icon-btn" title="Sound" style="width:30px; height:30px;">
+        <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
+          <button type="button" id="home-win-streak" onclick="event.stopPropagation(); openStatsSheet()" title="Trophies & All-Game Stats" style="display:inline-flex; align-items:center; gap:3px; font-size:0.64rem; font-weight:900; color:var(--text-primary); white-space:nowrap; background:var(--surface-pill); padding:4px 7px; border-radius:999px; border:1px solid var(--border-subtle); cursor:pointer;">0 Streak · 0 Wins</button>
+          <button type="button" onclick="event.stopPropagation(); toggleSound()" class="icon-btn" title="Sound" style="width:28px; height:28px;">
             <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
           </button>
-          <button type="button" id="home-notif-btn" onclick="event.stopPropagation(); FalconNotifications.openCenter()" class="icon-btn" title="Alerts" style="width:30px; height:30px; position:relative;">
+          <button type="button" id="home-notif-btn" onclick="event.stopPropagation(); FalconNotifications.openCenter()" class="icon-btn" title="Alerts" style="width:28px; height:28px; position:relative;">
             <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
             <span id="home-notif-badge" class="seat-badge live" style="display:none; position:absolute; top:-4px; right:-4px; font-size:0.55rem; padding:1px 4px;">0</span>
           </button>
         </div>
       </div>
+      <button type="button" id="home-hero-gift-btn" class="winter-gift-hero" onclick="FalconNotifications.claimActiveEventGift()" title="Claim Event Gift">
+        <span style="font-size:1.1rem; line-height:1;">🎁</span>
+        <span id="home-hero-gift-xp" class="winter-gift-xp">+500 XP</span>
+        <span class="winter-gift-cta">Claim Gift</span>
+      </button>
+      </div>
 
       <!-- Glossy 3D Die-Cut Sticker FALCON GAMES Emblem -->
-      <div class="bingo-emblem-card" style="padding:10px 12px 9px;">
+      <div class="bingo-emblem-card" style="padding:12px 12px 9px;">
+        <div class="winter-lights" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
         <button type="button" onclick="openRulesSheet()" class="emblem-rules-btn" title="How to Play" aria-label="How to Play">?</button>
         <div class="emblem-lasers" aria-hidden="true">
           <span></span><span></span><span></span><span></span><span></span>
@@ -3583,43 +3716,49 @@
 
       <!-- 3-Game Selection Stack + Universal Join Online Room Bar -->
       <div class="game-select-stack">
-        <button type="button" id="home-card-bingo" onclick="openMatchSetup('local', 'bingo')" class="game-select-card primary-game">
-          <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-            <div class="game-card-ico">
-              <svg class="ico-svg" style="width:20px; height:20px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+        <button type="button" id="home-card-bingo" onclick="openMatchSetup('local', 'bingo')" class="game-select-card primary-game winter-showcase">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0;">
+            <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+              <div class="game-card-ico">
+                <svg class="ico-svg" style="width:20px; height:20px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+              </div>
+              <div style="text-align:left; min-width:0;">
+                <div id="home-card-bingo-title" style="font-family:var(--font-display); font-size:1rem; font-weight:900;">BINGO 25</div>
+                <div id="home-card-bingo-sub" style="font-size:0.67rem; opacity:0.88; font-weight:700;">5×5 Indian Strategy Arcade • 2–5 Players</div>
+              </div>
             </div>
-            <div style="text-align:left; min-width:0;">
-              <div id="home-card-bingo-title" style="font-family:var(--font-display); font-size:1rem; font-weight:900;">BINGO 25</div>
-              <div id="home-card-bingo-sub" style="font-size:0.67rem; opacity:0.88; font-weight:700;">5×5 Indian Strategy Arcade • 2–5 Players</div>
-            </div>
+            <span class="winter-play-pill" style="background:linear-gradient(180deg,#102d4a,#091a2c); color:#fde68a; border-color:rgba(253,230,138,0.8); box-shadow:0 2px 0 #040b14;">PLAY NOW</span>
           </div>
-          <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
         </button>
 
-        <button type="button" onclick="openMatchSetup('local', 'ludo')" class="game-select-card" id="home-card-ludo">
-          <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-            <div class="game-card-ico">
-              <svg class="ico-svg" style="width:20px; height:20px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
+        <button type="button" onclick="openMatchSetup('local', 'ludo')" class="game-select-card winter-showcase" id="home-card-ludo">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0;">
+            <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+              <div class="game-card-ico">
+                <svg class="ico-svg" style="width:20px; height:20px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
+              </div>
+              <div style="text-align:left; min-width:0;">
+                <div id="home-card-ludo-title" style="font-family:var(--font-display); font-size:0.96rem; font-weight:900;">LUDO</div>
+                <div id="home-card-ludo-sub" style="font-size:0.67rem; color:var(--text-secondary); font-weight:700;">4-House Classic Board Battle • 2–4 Players</div>
+              </div>
             </div>
-            <div style="text-align:left; min-width:0;">
-              <div id="home-card-ludo-title" style="font-family:var(--font-display); font-size:0.96rem; font-weight:900;">LUDO</div>
-              <div id="home-card-ludo-sub" style="font-size:0.67rem; color:var(--text-secondary); font-weight:700;">4-House Classic Board Battle • 2–4 Players</div>
-            </div>
+            <span class="winter-play-pill">PLAY NOW</span>
           </div>
-          <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
         </button>
 
-        <button type="button" onclick="openMatchSetup('local', 'snakes')" class="game-select-card" id="home-card-snakes">
-          <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-            <div class="game-card-ico">
-              <svg class="ico-svg" style="width:20px; height:20px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 3v18M18 3v18M6 7h12M6 12h12M6 17h12"/></svg>
+        <button type="button" onclick="openMatchSetup('local', 'snakes')" class="game-select-card winter-showcase" id="home-card-snakes">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0;">
+            <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+              <div class="game-card-ico">
+                <svg class="ico-svg" style="width:20px; height:20px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 3v18M18 3v18M6 7h12M6 12h12M6 17h12"/></svg>
+              </div>
+              <div style="text-align:left; min-width:0;">
+                <div id="home-card-snakes-title" style="font-family:var(--font-display); font-size:0.96rem; font-weight:900;">SNAKES &amp; LADDERS</div>
+                <div id="home-card-snakes-sub" style="font-size:0.67rem; color:var(--text-secondary); font-weight:700;">1–100 Climb &amp; Slide Race • 2–4 Players</div>
+              </div>
             </div>
-            <div style="text-align:left; min-width:0;">
-              <div id="home-card-snakes-title" style="font-family:var(--font-display); font-size:0.96rem; font-weight:900;">SNAKES &amp; LADDERS</div>
-              <div id="home-card-snakes-sub" style="font-size:0.67rem; color:var(--text-secondary); font-weight:700;">1–100 Climb &amp; Slide Race • 2–4 Players</div>
-            </div>
+            <span class="winter-play-pill">PLAY NOW</span>
           </div>
-          <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
         </button>
 
         <div class="home-join-bar">
@@ -14199,14 +14338,27 @@
             rulesEl.style.display = 'none';
           }
         }
-        if (giftBtn) {
+        const heroGiftBtn = document.getElementById('home-hero-gift-btn');
+        const heroGiftXp = document.getElementById('home-hero-gift-xp');
+        if (giftBtn || heroGiftBtn) {
           const amt = Number(valid.xpGiftAmount) || 0;
           const giftId = valid.giftId || valid.id;
-          if (amt > 0 && !this.hasClaimedGift(giftId)) {
-            giftBtn.textContent = `Claim +${amt} XP`;
-            giftBtn.style.display = 'inline-flex';
-          } else {
-            giftBtn.style.display = 'none';
+          const showGift = amt > 0 && !this.hasClaimedGift(giftId);
+          if (giftBtn) {
+            if (showGift) {
+              giftBtn.textContent = `Claim +${amt} XP`;
+              giftBtn.style.display = 'inline-flex';
+            } else {
+              giftBtn.style.display = 'none';
+            }
+          }
+          if (heroGiftBtn) {
+            if (showGift) {
+              if (heroGiftXp) heroGiftXp.textContent = `+${amt} XP`;
+              heroGiftBtn.style.display = 'flex';
+            } else {
+              heroGiftBtn.style.display = 'none';
+            }
           }
         }
         box.style.display = 'flex';
