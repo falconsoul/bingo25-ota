@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.30",
+      currentVersion: "1.6.31",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -3407,6 +3407,50 @@
       vertical-align: middle;
       margin-left: 4px;
     }
+    #falcon-winter-fx {
+      display: none;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9985;
+    }
+    body.theme-winter #falcon-winter-fx {
+      display: block;
+    }
+    .winter-corner-pine {
+      position: absolute;
+      top: 0;
+      width: 108px;
+      height: auto;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0.92;
+    }
+    .winter-corner-pine.left { left: 0; }
+    .winter-corner-pine.right { right: 0; transform: scaleX(-1); }
+    @keyframes falconBtnShimmer {
+      0% { transform: translateX(-140%) skewX(-18deg); }
+      100% { transform: translateX(240%) skewX(-18deg); }
+    }
+    .winter-play-pill,
+    body.theme-winter .daily-claim-btn {
+      position: relative;
+      overflow: hidden;
+    }
+    .winter-play-pill::after,
+    body.theme-winter .daily-claim-btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent);
+      transform: translateX(-140%) skewX(-18deg);
+      animation: falconBtnShimmer 3.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+
     /* Winter Festival Hero Home Layout & GPU-Friendly Live Motion */
     @keyframes falconAuroraPulse {
       0%, 100% { opacity: 0.55; transform: translate3d(0, 0, 0) scale(1); }
@@ -3646,21 +3690,8 @@
   </style>
 </head>
 <body>
-  <div id="falcon-snow-overlay" aria-hidden="true">
-    <span class="falcon-flake" style="left:6%; font-size:11px; --dur:10s; --delay:-2s; --drift:16px; --op:0.6;">❄</span>
-    <span class="falcon-flake" style="left:14%; font-size:8px; --dur:13s; --delay:-7s; --drift:-14px; --op:0.45;">•</span>
-    <span class="falcon-flake" style="left:23%; font-size:12px; --dur:11.5s; --delay:-4s; --drift:20px; --op:0.55;">❅</span>
-    <span class="falcon-flake" style="left:34%; font-size:9px; --dur:14s; --delay:-9s; --drift:-18px; --op:0.4;">•</span>
-    <span class="falcon-flake" style="left:45%; font-size:13px; --dur:10.5s; --delay:-1s; --drift:14px; --op:0.6;">❄</span>
-    <span class="falcon-flake" style="left:55%; font-size:8px; --dur:12.5s; --delay:-6s; --drift:-12px; --op:0.45;">•</span>
-    <span class="falcon-flake" style="left:64%; font-size:11px; --dur:11s; --delay:-3s; --drift:18px; --op:0.55;">❅</span>
-    <span class="falcon-flake" style="left:74%; font-size:9px; --dur:13.5s; --delay:-8s; --drift:-16px; --op:0.42;">•</span>
-    <span class="falcon-flake" style="left:84%; font-size:12px; --dur:10.8s; --delay:-5s; --drift:15px; --op:0.6;">❄</span>
-    <span class="falcon-flake" style="left:93%; font-size:8px; --dur:12s; --delay:-10s; --drift:-14px; --op:0.45;">•</span>
-    <span class="falcon-flake" style="left:19%; font-size:10px; --dur:15s; --delay:-11s; --drift:22px; --op:0.4;">❄</span>
-    <span class="falcon-flake" style="left:50%; font-size:9px; --dur:14.5s; --delay:-13s; --drift:-20px; --op:0.38;">❅</span>
-    <span class="falcon-flake" style="left:79%; font-size:10px; --dur:15.5s; --delay:-12s; --drift:16px; --op:0.42;">❄</span>
-  </div>
+  <canvas id="falcon-winter-fx" aria-hidden="true"></canvas>
+  <div id="falcon-snow-overlay" aria-hidden="true" style="display:none !important;"></div>
   <div class="mobile-shell" id="mobile-shell">
 
     <!-- ========================================================================
@@ -3668,6 +3699,8 @@
          ======================================================================== -->
     <section id="home-screen" class="app-screen active" aria-label="Home Menu">
       <div class="winter-aurora" aria-hidden="true"></div>
+      <img src="assets/winter/pine-corner.svg" alt="" class="winter-corner-pine left" aria-hidden="true" />
+      <img src="assets/winter/pine-corner.svg" alt="" class="winter-corner-pine right" aria-hidden="true" />
       <div class="saga-sparkles" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
       <!-- Top Floating Glass Capsule + Claim Gift Chest -->
       <div class="winter-hero-top">
@@ -3709,7 +3742,7 @@
       <div id="home-event-status-pill" class="winter-live-pill">● LIVE EVENT · ACTIVE</div>
       </div>
       <button type="button" id="home-hero-gift-btn" class="winter-gift-hero" onclick="FalconNotifications.claimActiveEventGift()" title="Claim Event Gift">
-        <span style="font-size:1.1rem; line-height:1;">🎁</span>
+        <img src="assets/winter/gift-chest.svg" alt="Gift Chest" style="width:36px; height:36px; object-fit:contain; display:block;" />
         <span id="home-hero-gift-xp" class="winter-gift-xp">+500 XP</span>
         <span class="winter-gift-cta">Claim Gift</span>
       </button>
@@ -3722,37 +3755,7 @@
         <div class="emblem-lasers" aria-hidden="true">
           <span></span><span></span><span></span><span></span><span></span>
         </div>
-        <svg class="bingo-saga-logo" style="width:min(245px, 78%);" viewBox="0 0 340 124" role="img" aria-label="Falcon Games">
-          <defs>
-            <linearGradient id="sagaGoldGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#FFFBEB"/>
-              <stop offset="28%" stop-color="#FDE047"/>
-              <stop offset="72%" stop-color="#F59E0B"/>
-              <stop offset="100%" stop-color="#B45309"/>
-            </linearGradient>
-            <linearGradient id="sagaBallGrad" x1="0.2" y1="0" x2="0.8" y2="1">
-              <stop offset="0%" stop-color="#C084FC"/>
-              <stop offset="55%" stop-color="#7C3AED"/>
-              <stop offset="100%" stop-color="#3B1D8F"/>
-            </linearGradient>
-            <linearGradient id="sagaRibbonGrad" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#3B1D8F"/>
-              <stop offset="50%" stop-color="#6D28D9"/>
-              <stop offset="100%" stop-color="#3B1D8F"/>
-            </linearGradient>
-          </defs>
-          <!-- Golden Eagle Crest -->
-          <path d="M170 4 L158 18 L122 8 L138 26 L154 28 L170 22 L186 28 L202 26 L218 8 L182 18 Z" fill="url(#sagaGoldGrad)" stroke="#78350F" stroke-width="1.2"/>
-          <circle cx="170" cy="18" r="7" fill="url(#sagaGoldGrad)" stroke="#78350F" stroke-width="1"/>
-          <text x="170" y="76" text-anchor="middle" font-family="ui-rounded, Trebuchet MS, sans-serif" font-size="48" font-weight="900" letter-spacing="3" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="13" stroke-linejoin="round">FALCON</text>
-          <text x="170" y="81" text-anchor="middle" font-family="ui-rounded, Trebuchet MS, sans-serif" font-size="48" font-weight="900" letter-spacing="3" fill="#2E1065" stroke="#2E1065" stroke-width="5" stroke-linejoin="round">FALCON</text>
-          <text x="170" y="76" text-anchor="middle" font-family="ui-rounded, Trebuchet MS, sans-serif" font-size="48" font-weight="900" letter-spacing="3" fill="url(#sagaGoldGrad)" stroke="#78350F" stroke-width="1.4">FALCON</text>
-          <path d="M92 88 L76 101 L92 107 L98 96 Z" fill="#2E1065" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
-          <path d="M248 88 L264 101 L248 107 L242 96 Z" fill="#2E1065" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
-          <rect x="90" y="82" width="160" height="27" rx="13.5" fill="url(#sagaRibbonGrad)" stroke="#FFFFFF" stroke-width="3"/>
-          <rect x="92" y="84" width="156" height="23" rx="11.5" fill="none" stroke="#FBBF24" stroke-width="1.5"/>
-          <text x="170" y="100" text-anchor="middle" font-family="ui-rounded, sans-serif" font-size="14" font-weight="900" letter-spacing="3" fill="#FDE047">GAMES</text>
-        </svg>
+        <img src="assets/winter/eagle-crest.svg" alt="Falcon Games" class="bingo-saga-logo" style="width:min(265px, 84%); height:auto; position:relative; z-index:2; filter:drop-shadow(0 6px 14px rgba(0,0,0,0.45));" />
 
         <button type="button" id="home-resume-btn" onclick="resumeSavedMatchFromHome()" class="btn btn-amber" style="position:relative; z-index:2; display:none; width:100%; margin-top:6px; padding:7px 12px; font-size:0.76rem;">
           Resume Saved Match
@@ -3807,9 +3810,7 @@
         <button type="button" id="home-card-bingo" onclick="openMatchSetup('local', 'bingo')" class="game-select-card primary-game winter-showcase">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0;">
             <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-              <div class="game-card-ico" style="width:42px; height:42px; border-radius:12px;">
-                <svg class="ico-svg" style="width:22px; height:22px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
-              </div>
+              <img src="assets/winter/bingo-thumb.svg" alt="Bingo 25" style="width:66px; height:50px; border-radius:10px; flex-shrink:0; object-fit:cover; box-shadow:0 4px 10px rgba(0,0,0,0.4);" />
               <div style="text-align:left; min-width:0;">
                 <div id="home-card-bingo-title" style="font-family:var(--font-display); font-size:1rem; font-weight:900;">BINGO 25</div>
                 <div id="home-card-bingo-sub" style="font-size:0.65rem; color:var(--text-secondary); font-weight:700;">5×5 Indian Strategy Arcade • 2–5 Players</div>
@@ -3822,9 +3823,7 @@
         <button type="button" onclick="openMatchSetup('local', 'ludo')" class="game-select-card winter-showcase" id="home-card-ludo">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0;">
             <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-              <div class="game-card-ico" style="width:42px; height:42px; border-radius:12px;">
-                <svg class="ico-svg" style="width:22px; height:22px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
-              </div>
+              <img src="assets/winter/ludo-thumb.svg" alt="Ludo" style="width:66px; height:50px; border-radius:10px; flex-shrink:0; object-fit:cover; box-shadow:0 4px 10px rgba(0,0,0,0.4);" />
               <div style="text-align:left; min-width:0;">
                 <div id="home-card-ludo-title" style="font-family:var(--font-display); font-size:1rem; font-weight:900;">LUDO</div>
                 <div id="home-card-ludo-sub" style="font-size:0.65rem; color:var(--text-secondary); font-weight:700;">4-House Classic Board Battle • 2–4 Players</div>
@@ -3837,9 +3836,7 @@
         <button type="button" onclick="openMatchSetup('local', 'snakes')" class="game-select-card winter-showcase" id="home-card-snakes">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0;">
             <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-              <div class="game-card-ico" style="width:42px; height:42px; border-radius:12px;">
-                <svg class="ico-svg" style="width:22px; height:22px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 3v18M18 3v18M6 7h12M6 12h12M6 17h12"/></svg>
-              </div>
+              <img src="assets/winter/snakes-thumb.svg" alt="Snakes & Ladders" style="width:66px; height:50px; border-radius:10px; flex-shrink:0; object-fit:cover; box-shadow:0 4px 10px rgba(0,0,0,0.4);" />
               <div style="text-align:left; min-width:0;">
                 <div id="home-card-snakes-title" style="font-family:var(--font-display); font-size:1rem; font-weight:900;">SNAKES &amp; LADDERS</div>
                 <div id="home-card-snakes-sub" style="font-size:0.65rem; color:var(--text-secondary); font-weight:700;">1–100 Climb &amp; Slide Race • 2–4 Players</div>
@@ -14650,6 +14647,99 @@
 
       showScreen('home');
       FalconBackHandler.init();
+
+      const FalconWinterFX = {
+        _raf: null,
+        _flakes: [],
+        _sparkles: [],
+        _running: false,
+        init() {
+          const canvas = document.getElementById('falcon-winter-fx');
+          if (!canvas) return;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return;
+          const resize = () => {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.floor(window.innerWidth * dpr);
+            canvas.height = Math.floor(window.innerHeight * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          };
+          resize();
+          window.addEventListener('resize', resize);
+          this._flakes = Array.from({ length: 34 }, (_, i) => ({
+            x: Math.random() * window.innerWidth,
+            y: Math.random() * window.innerHeight,
+            r: (i % 3 === 0) ? 2.4 : (i % 2 === 0 ? 1.6 : 1.1),
+            vy: 0.35 + (i % 4) * 0.22,
+            vx: -0.25 + Math.random() * 0.5,
+            op: 0.32 + (i % 5) * 0.11,
+            phase: Math.random() * Math.PI * 2
+          }));
+          this._sparkles = Array.from({ length: 10 }, () => ({
+            x: window.innerWidth * (0.2 + Math.random() * 0.6),
+            y: 70 + Math.random() * 120,
+            life: Math.random() * 120,
+            maxLife: 90 + Math.random() * 60
+          }));
+          const tick = (t) => {
+            if (!this._running) return;
+            if (!document.body.classList.contains('theme-winter') || document.visibilityState === 'hidden') {
+              this._running = false;
+              this._raf = null;
+              ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+              return;
+            }
+            const w = window.innerWidth, h = window.innerHeight;
+            ctx.clearRect(0, 0, w, h);
+            // Soft aurora borealis top wave
+            const wave = Math.sin(t * 0.0006) * 18;
+            const g = ctx.createRadialGradient(w * 0.5 + wave, 90, 10, w * 0.5, 90, w * 0.6);
+            g.addColorStop(0, 'rgba(76, 201, 240, 0.09)');
+            g.addColorStop(0.5, 'rgba(34, 197, 94, 0.04)');
+            g.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, w, 240);
+            // Depth-parallax snowflakes
+            for (const f of this._flakes) {
+              f.y += f.vy;
+              f.x += f.vx + Math.sin(t * 0.001 + f.phase) * 0.22;
+              if (f.y > h + 8) { f.y = -8; f.x = Math.random() * w; }
+              if (f.x < -8) f.x = w + 8;
+              if (f.x > w + 8) f.x = -8;
+              ctx.beginPath();
+              ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+              ctx.fillStyle = `rgba(224, 242, 254, ${f.op})`;
+              ctx.fill();
+            }
+            // Subtle emblem sparkles
+            for (const s of this._sparkles) {
+              s.life += 1;
+              if (s.life >= s.maxLife) {
+                s.life = 0;
+                s.x = w * (0.2 + Math.random() * 0.6);
+                s.y = 70 + Math.random() * 120;
+              }
+              const p = Math.sin((s.life / s.maxLife) * Math.PI);
+              ctx.fillStyle = `rgba(253, 230, 138, ${0.45 * p})`;
+              ctx.fillRect(s.x - 1, s.y - 3 * p, 2, 6 * p);
+              ctx.fillRect(s.x - 3 * p, s.y - 1, 6 * p, 2);
+            }
+            this._raf = requestAnimationFrame(tick);
+          };
+          const start = () => {
+            if (this._running || document.visibilityState === 'hidden') return;
+            this._running = true;
+            this._raf = requestAnimationFrame(tick);
+          };
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') start();
+            else { this._running = false; if (this._raf) cancelAnimationFrame(this._raf); }
+          });
+          start();
+        }
+      };
+      window.FalconWinterFX = FalconWinterFX;
+      FalconWinterFX.init();
       const otaPill = document.getElementById('home-ota-version-pill');
       if (otaPill && typeof OTA_CONFIG !== 'undefined') otaPill.textContent = `OTA v${OTA_CONFIG.currentVersion}`;
       if (typeof BingoAuth !== 'undefined' && BingoAuth.isSignedInNonAnonymous()) {
