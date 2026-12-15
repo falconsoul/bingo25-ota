@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.39",
+      currentVersion: "1.6.40",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -3527,9 +3527,10 @@
     body.theme-winter .winter-layer-card {
       position: relative !important;
       z-index: 3;
+      min-height: 68px;
       background: linear-gradient(135deg, rgba(13, 35, 62, 0.92), rgba(8, 22, 40, 0.95)) !important;
       border: 1.5px solid rgba(247, 201, 82, 0.6) !important;
-      padding: 7px 10px !important;
+      padding: 10px 12px !important;
       justify-content: center !important;
     }
     body.theme-winter .winter-layer-card img {
@@ -15234,12 +15235,19 @@
       window.FalconFXEngine = FalconFXEngine;
       window.FalconWinterFX = FalconFXEngine;
       FalconFXEngine.init();
-      // Global <img> error fallback so no broken-image icon can ever render
+      // Global <img> error fallback: try CDN OTA asset first, then clean inline SVG
       (function installImgFallback() {
         const FALLBACK_SVG = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#0f2942"/><path d="M32 12l16 10v16c0 10-7 16-16 18-9-2-16-8-16-18V22l16-10z" fill="none" stroke="#f7c952" stroke-width="3"/><circle cx="32" cy="32" r="6" fill="#f7c952"/></svg>');
         window.addEventListener('error', (ev) => {
           const el = ev && ev.target;
-          if (el && el.tagName === 'IMG' && !el.dataset.falconFallbackApplied) {
+          if (!el || el.tagName !== 'IMG') return;
+          const rawSrc = el.getAttribute('src') || '';
+          if (!el.dataset.falconCdnTried && /^assets\/[a-z0-9._-]+$/i.test(rawSrc)) {
+            el.dataset.falconCdnTried = '1';
+            el.src = 'https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/' + rawSrc;
+            return;
+          }
+          if (!el.dataset.falconFallbackApplied) {
             el.dataset.falconFallbackApplied = '1';
             el.src = FALLBACK_SVG;
           }
