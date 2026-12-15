@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.33",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.33/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.33/index.html",
-    "notes":  "Optimize WebView GPU cards (remove heavy blurs) and add 60fps delta-time FalconFXEngine for snowfall, dice shockwaves, and Bingo bursts",
-    "releasedAt":  "2026-12-15T10:41:41Z"
+    "version":  "1.6.34",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.34/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.34/index.html",
+    "notes":  "Fix top-left pine corner stacking \u0026 140px empty top gap, single-line PLAY NOW buttons, opaque bottom bar, and compact 360x800 Home layout",
+    "releasedAt":  "2026-12-15T10:52:32Z"
 }
