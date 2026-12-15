@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.28",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.28/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.28/index.html",
-    "notes":  "Winter Festival Home layout with top-right Claim Gift chest, PLAY NOW showcase cards, twinkling lights, aurora shimmer, and snow",
-    "releasedAt":  "2026-12-15T06:06:11Z"
+    "version":  "1.6.29",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.29/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.29/index.html",
+    "notes":  "Clean Winter Festival Home redesign: remove quest/join clutter, unify 3 midnight-gold PLAY NOW cards, move quests \u0026 join to Store",
+    "releasedAt":  "2026-12-15T06:31:54Z"
 }
