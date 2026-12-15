@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.35",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.35/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.35/index.html",
-    "notes":  "Persist notification seen-IDs \u0026 click routing, sync markAllRead to Firestore, and redesign Friends page into Friends/Requests/Add Friend tabs",
-    "releasedAt":  "2026-12-15T11:27:02Z"
+    "version":  "1.6.36",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.36/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.36/index.html",
+    "notes":  "Add granular FALCON_UI_OVERRIDES engine (data-ui-key + applyFalconUiOverrides) and Visual \u0026 Detail Editor tab in studio.html",
+    "releasedAt":  "2026-12-15T12:05:30Z"
 }
