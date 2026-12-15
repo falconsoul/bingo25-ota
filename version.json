@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.29",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.29/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.29/index.html",
-    "notes":  "Clean Winter Festival Home redesign: remove quest/join clutter, unify 3 midnight-gold PLAY NOW cards, move quests \u0026 join to Store",
-    "releasedAt":  "2026-12-15T06:31:54Z"
+    "version":  "1.6.30",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.30/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.30/index.html",
+    "notes":  "Winter Festival Home layout with eagle crest, EN language pill, event highlight chips, compact quests, 3 PLAY NOW cards, and join bar",
+    "releasedAt":  "2026-12-15T07:32:55Z"
 }

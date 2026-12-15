@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.29",
+      currentVersion: "1.6.30",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -280,6 +280,52 @@
       border: 1.5px solid rgba(247, 201, 82, 0.58);
       box-shadow: 0 8px 20px rgba(4, 11, 20, 0.54), inset 0 2px 0 rgba(224, 242, 254, 0.28), inset 0 -2px 0 rgba(229, 154, 36, 0.34);
     }
+    .winter-live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 4px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(185, 28, 28, 0.9), rgba(153, 27, 27, 0.92));
+      border: 1px solid rgba(254, 202, 202, 0.45);
+      color: #fef2f2;
+      font-size: 0.58rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+    }
+    .winter-event-pills {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-top: 5px;
+    }
+    .winter-ev-chip {
+      font-size: 0.58rem;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(247, 201, 82, 0.45);
+      color: #fde68a;
+      white-space: nowrap;
+    }
+    body.theme-winter .quest-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      margin-top: 6px;
+    }
+    body.theme-winter .quest-row {
+      font-size: 0.58rem !important;
+      padding: 4px 6px !important;
+      flex-direction: column;
+      align-items: flex-start !important;
+      gap: 2px;
+    }
+
     body.theme-winter .game-select-card.primary-game {
       background: linear-gradient(135deg, rgba(16, 45, 74, 0.96), rgba(9, 26, 44, 0.98));
       border-color: rgba(247, 201, 82, 0.75);
@@ -3625,8 +3671,9 @@
       <div class="saga-sparkles" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
       <!-- Top Floating Glass Capsule + Claim Gift Chest -->
       <div class="winter-hero-top">
-      <div id="home-profile-bar" class="home-profile-bar" onclick="openHomeProfileAction()">
-        <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+      <div style="flex:1; min-width:0; display:flex; flex-direction:column; align-items:flex-start;">
+      <div id="home-profile-bar" class="home-profile-bar" onclick="openHomeProfileAction()" style="width:100%;">
+        <div style="display:flex; align-items:center; gap:7px; min-width:0;">
           <div class="xp-ring-wrap">
             <svg class="xp-ring-svg" viewBox="0 0 44 44" aria-hidden="true">
               <circle class="xp-ring-bg" cx="22" cy="22" r="19"></circle>
@@ -3637,18 +3684,19 @@
             </div>
           </div>
           <div style="min-width:0;">
-            <div style="display:flex; align-items:center; gap:5px;">
-              <span id="home-user-name" style="font-family:var(--font-display); font-size:0.86rem; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--text-primary);">Player 1</span>
+            <div style="display:flex; align-items:center; gap:4px;">
+              <span id="home-user-name" style="font-family:var(--font-display); font-size:0.84rem; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--text-primary);">Player 1</span>
               <span id="home-auth-badge" class="seat-badge" style="background:var(--surface-pill); color:var(--text-secondary); border-color:var(--border-subtle);">Guest</span>
             </div>
             <div style="display:flex; align-items:center; gap:5px; margin-top:2px;">
-              <span id="home-xp-level" style="font-size:0.64rem; font-weight:900; padding:1px 6px; border-radius:999px; background:var(--surface-pill); color:var(--accent-secondary); border:1px solid var(--border-subtle);">Lv.1</span>
-              <div class="xp-track" style="width:36px; height:4px; background:var(--surface-pill);"><div id="home-xp-fill" class="xp-fill" style="width:0%"></div></div>
+              <span id="home-xp-level" style="font-size:0.62rem; font-weight:900; padding:1px 6px; border-radius:999px; background:var(--surface-pill); color:var(--accent-secondary); border:1px solid var(--border-subtle);">Lv.1</span>
+              <div class="xp-track" style="width:34px; height:4px; background:var(--surface-pill);"><div id="home-xp-fill" class="xp-fill" style="width:0%"></div></div>
             </div>
           </div>
         </div>
         <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
-          <button type="button" id="home-win-streak" onclick="event.stopPropagation(); openStatsSheet()" title="Trophies & All-Game Stats" style="display:inline-flex; align-items:center; gap:3px; font-size:0.64rem; font-weight:900; color:var(--text-primary); white-space:nowrap; background:var(--surface-pill); padding:4px 7px; border-radius:999px; border:1px solid var(--border-subtle); cursor:pointer;">0 Streak · 0 Wins</button>
+          <button type="button" id="home-win-streak" onclick="event.stopPropagation(); openStatsSheet()" title="Trophies & All-Game Stats" style="display:none;"></button>
+          <button type="button" id="home-lang-btn" onclick="event.stopPropagation(); cycleAppLang()" class="icon-btn" title="Language" style="width:28px; height:28px; font-size:0.6rem; font-weight:900;">EN</button>
           <button type="button" onclick="event.stopPropagation(); toggleSound()" class="icon-btn" title="Sound" style="width:28px; height:28px;">
             <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
           </button>
@@ -3658,6 +3706,8 @@
           </button>
         </div>
       </div>
+      <div id="home-event-status-pill" class="winter-live-pill">● LIVE EVENT · ACTIVE</div>
+      </div>
       <button type="button" id="home-hero-gift-btn" class="winter-gift-hero" onclick="FalconNotifications.claimActiveEventGift()" title="Claim Event Gift">
         <span style="font-size:1.1rem; line-height:1;">🎁</span>
         <span id="home-hero-gift-xp" class="winter-gift-xp">+500 XP</span>
@@ -3665,14 +3715,14 @@
       </button>
       </div>
 
-      <!-- Glossy 3D Die-Cut Sticker FALCON GAMES Emblem -->
-      <div class="bingo-emblem-card" style="padding:12px 12px 9px;">
+      <!-- Glossy 3D Die-Cut Sticker FALCON GAMES Emblem + Golden Eagle Crest -->
+      <div class="bingo-emblem-card" style="padding:10px 12px 8px;">
         <div class="winter-lights" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
         <button type="button" onclick="openRulesSheet()" class="emblem-rules-btn" title="How to Play" aria-label="How to Play">?</button>
         <div class="emblem-lasers" aria-hidden="true">
           <span></span><span></span><span></span><span></span><span></span>
         </div>
-        <svg class="bingo-saga-logo" style="width:min(255px, 80%);" viewBox="0 0 340 104" role="img" aria-label="Falcon Games">
+        <svg class="bingo-saga-logo" style="width:min(245px, 78%);" viewBox="0 0 340 124" role="img" aria-label="Falcon Games">
           <defs>
             <linearGradient id="sagaGoldGrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#FFFBEB"/>
@@ -3691,17 +3741,17 @@
               <stop offset="100%" stop-color="#3B1D8F"/>
             </linearGradient>
           </defs>
-          <text x="170" y="60" text-anchor="middle" font-family="ui-rounded, Trebuchet MS, sans-serif" font-size="48" font-weight="900" letter-spacing="3" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="13" stroke-linejoin="round">FALCON</text>
-          <text x="170" y="65" text-anchor="middle" font-family="ui-rounded, Trebuchet MS, sans-serif" font-size="48" font-weight="900" letter-spacing="3" fill="#2E1065" stroke="#2E1065" stroke-width="5" stroke-linejoin="round">FALCON</text>
-          <text x="170" y="60" text-anchor="middle" font-family="ui-rounded, Trebuchet MS, sans-serif" font-size="48" font-weight="900" letter-spacing="3" fill="url(#sagaGoldGrad)" stroke="#78350F" stroke-width="1.4">FALCON</text>
-          <circle cx="170" cy="18" r="13" fill="#FFFFFF"/>
-          <circle cx="170" cy="18" r="10.5" fill="url(#sagaBallGrad)" stroke="#FDE047" stroke-width="1.6"/>
-          <path d="M170 11l2.1 4.4 4.8.7-3.5 3.4.8 4.8-4.2-2.2-4.2 2.2.8-4.8-3.5-3.4 4.8-.7z" fill="#FDE047"/>
-          <path d="M92 72 L76 85 L92 91 L98 80 Z" fill="#2E1065" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
-          <path d="M248 72 L264 85 L248 91 L242 80 Z" fill="#2E1065" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
-          <rect x="90" y="66" width="160" height="27" rx="13.5" fill="url(#sagaRibbonGrad)" stroke="#FFFFFF" stroke-width="3"/>
-          <rect x="92" y="68" width="156" height="23" rx="11.5" fill="none" stroke="#FBBF24" stroke-width="1.5"/>
-          <text x="170" y="84" text-anchor="middle" font-family="ui-rounded, sans-serif" font-size="14" font-weight="900" letter-spacing="3" fill="#FDE047">GAMES</text>
+          <!-- Golden Eagle Crest -->
+          <path d="M170 4 L158 18 L122 8 L138 26 L154 28 L170 22 L186 28 L202 26 L218 8 L182 18 Z" fill="url(#sagaGoldGrad)" stroke="#78350F" stroke-width="1.2"/>
+          <circle cx="170" cy="18" r="7" fill="url(#sagaGoldGrad)" stroke="#78350F" stroke-width="1"/>
+          <text x="170" y="76" text-anchor="middle" font-family="ui-rounded, Trebuchet MS, sans-serif" font-size="48" font-weight="900" letter-spacing="3" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="13" stroke-linejoin="round">FALCON</text>
+          <text x="170" y="81" text-anchor="middle" font-family="ui-rounded, Trebuchet MS, sans-serif" font-size="48" font-weight="900" letter-spacing="3" fill="#2E1065" stroke="#2E1065" stroke-width="5" stroke-linejoin="round">FALCON</text>
+          <text x="170" y="76" text-anchor="middle" font-family="ui-rounded, Trebuchet MS, sans-serif" font-size="48" font-weight="900" letter-spacing="3" fill="url(#sagaGoldGrad)" stroke="#78350F" stroke-width="1.4">FALCON</text>
+          <path d="M92 88 L76 101 L92 107 L98 96 Z" fill="#2E1065" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M248 88 L264 101 L248 107 L242 96 Z" fill="#2E1065" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+          <rect x="90" y="82" width="160" height="27" rx="13.5" fill="url(#sagaRibbonGrad)" stroke="#FFFFFF" stroke-width="3"/>
+          <rect x="92" y="84" width="156" height="23" rx="11.5" fill="none" stroke="#FBBF24" stroke-width="1.5"/>
+          <text x="170" y="100" text-anchor="middle" font-family="ui-rounded, sans-serif" font-size="14" font-weight="900" letter-spacing="3" fill="#FDE047">GAMES</text>
         </svg>
 
         <button type="button" id="home-resume-btn" onclick="resumeSavedMatchFromHome()" class="btn btn-amber" style="position:relative; z-index:2; display:none; width:100%; margin-top:6px; padding:7px 12px; font-size:0.76rem;">
@@ -3714,25 +3764,46 @@
         <span>↻</span>
       </button>
 
-      <!-- Compact Winter Festival Live Event Badge Strip -->
-      <div id="home-live-event-banner" style="display:none; align-items:center; justify-content:space-between; gap:8px;">
-        <div style="min-width:0; text-align:left; flex:1;">
-          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            <span id="home-event-badge" class="seat-badge live" style="font-size:0.58rem;">LIVE EVENT</span>
-            <span id="home-event-mult" style="font-size:0.66rem; font-weight:900; color:#fbbf24;">+2x XP BOOST</span>
+      <!-- Compact Winter Festival Live Event Ribbon & Highlight Pills -->
+      <div id="home-live-event-banner" style="display:none; flex-direction:column; align-items:stretch; gap:4px;" onclick="FalconNotifications.openActiveEvent()">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <div style="min-width:0; text-align:left; flex:1;">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span id="home-event-badge" class="seat-badge live" style="font-size:0.56rem;">LIVE EVENT</span>
+              <span id="home-event-mult" style="font-size:0.64rem; font-weight:900; color:#fbbf24;">+2x XP BOOST</span>
+            </div>
+            <div id="home-event-title" style="font-size:0.82rem; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:1px;">WINTER FESTIVAL LIVE EVENT</div>
+            <div id="home-event-sub" style="font-size:0.62rem; color:var(--text-secondary);">All Games • Live Now</div>
+            <div id="home-event-rules" style="display:none; font-size:0.6rem; color:var(--accent-primary); margin-top:1px;"></div>
           </div>
-          <div id="home-event-title" style="font-size:0.82rem; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px;">Winter Festival Live Event</div>
-          <div id="home-event-sub" style="font-size:0.65rem; color:var(--text-secondary);">All Games • Live Now</div>
-          <div id="home-event-rules" style="display:none; font-size:0.62rem; color:var(--accent-primary); margin-top:2px;"></div>
+          <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;" onclick="event.stopPropagation();">
+            <button type="button" id="home-event-gift-btn" onclick="FalconNotifications.claimActiveEventGift()" class="btn btn-amber" style="display:none; padding:4px 8px; font-size:0.64rem;">Claim Gift</button>
+            <button type="button" id="home-event-play-btn" onclick="FalconNotifications.openActiveEvent()" class="btn btn-primary" style="padding:5px 10px; font-size:0.68rem; border-radius:999px;">Play Event</button>
+          </div>
         </div>
-        <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
-          <button type="button" id="home-event-gift-btn" onclick="FalconNotifications.claimActiveEventGift()" class="btn btn-amber" style="display:none; padding:5px 9px; font-size:0.66rem;">Claim Gift</button>
-          <button type="button" id="home-event-play-btn" onclick="FalconNotifications.openActiveEvent()" class="btn btn-primary" style="padding:6px 12px; font-size:0.72rem; border-radius:999px;">Play Event</button>
+        <div class="winter-event-pills">
+          <span class="winter-ev-chip">★ +2x XP BOOST</span>
+          <span class="winter-ev-chip">🎁 SPECIAL GIFTS</span>
+          <span class="winter-ev-chip">🏆 LIVE LEADERBOARD</span>
         </div>
       </div>
 
-      <!-- 3 Unified Winter Festival Game Launch Cards -->
-      <div class="game-select-stack" style="gap:10px;">
+      <!-- Daily Quests & Mystery Chest -->
+      <div class="daily-bingo-card" id="daily-quests-card" style="padding:8px 10px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <svg class="ico-svg" style="color:var(--accent-secondary);" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+            <span style="font-size:0.7rem; font-weight:900; letter-spacing:0.05em; color:var(--text-primary);">DAILY QUESTS &amp; CHEST</span>
+            <span id="daily-quest-count" style="font-size:0.64rem; font-weight:800; color:var(--accent-primary);">0/3</span>
+          </div>
+          <button type="button" id="daily-claim-btn" onclick="FalconDailyQuests.claimChest()" class="daily-claim-btn">OPEN CHEST</button>
+        </div>
+        <div class="chest-bar-track"><div id="daily-chest-fill" class="chest-bar-fill" style="width:0%"></div></div>
+        <div id="daily-quests-list" class="quest-list"></div>
+      </div>
+
+      <!-- 3 Unified Winter Festival Game Launch Cards + Join Room -->
+      <div class="game-select-stack" style="gap:8px;">
         <button type="button" id="home-card-bingo" onclick="openMatchSetup('local', 'bingo')" class="game-select-card primary-game winter-showcase">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0;">
             <div style="display:flex; align-items:center; gap:10px; min-width:0;">
@@ -3740,8 +3811,8 @@
                 <svg class="ico-svg" style="width:22px; height:22px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
               </div>
               <div style="text-align:left; min-width:0;">
-                <div id="home-card-bingo-title" style="font-family:var(--font-display); font-size:1.02rem; font-weight:900;">BINGO 25</div>
-                <div id="home-card-bingo-sub" style="font-size:0.67rem; color:var(--text-secondary); font-weight:700;">5×5 Indian Strategy Arcade • 2–5 Players</div>
+                <div id="home-card-bingo-title" style="font-family:var(--font-display); font-size:1rem; font-weight:900;">BINGO 25</div>
+                <div id="home-card-bingo-sub" style="font-size:0.65rem; color:var(--text-secondary); font-weight:700;">5×5 Indian Strategy Arcade • 2–5 Players</div>
               </div>
             </div>
             <span class="winter-play-pill">PLAY NOW →</span>
@@ -3755,8 +3826,8 @@
                 <svg class="ico-svg" style="width:22px; height:22px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
               </div>
               <div style="text-align:left; min-width:0;">
-                <div id="home-card-ludo-title" style="font-family:var(--font-display); font-size:1.02rem; font-weight:900;">LUDO</div>
-                <div id="home-card-ludo-sub" style="font-size:0.67rem; color:var(--text-secondary); font-weight:700;">4-House Classic Board Battle • 2–4 Players</div>
+                <div id="home-card-ludo-title" style="font-family:var(--font-display); font-size:1rem; font-weight:900;">LUDO</div>
+                <div id="home-card-ludo-sub" style="font-size:0.65rem; color:var(--text-secondary); font-weight:700;">4-House Classic Board Battle • 2–4 Players</div>
               </div>
             </div>
             <span class="winter-play-pill">PLAY NOW →</span>
@@ -3770,13 +3841,19 @@
                 <svg class="ico-svg" style="width:22px; height:22px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 3v18M18 3v18M6 7h12M6 12h12M6 17h12"/></svg>
               </div>
               <div style="text-align:left; min-width:0;">
-                <div id="home-card-snakes-title" style="font-family:var(--font-display); font-size:1.02rem; font-weight:900;">SNAKES &amp; LADDERS</div>
-                <div id="home-card-snakes-sub" style="font-size:0.67rem; color:var(--text-secondary); font-weight:700;">1–100 Climb &amp; Slide Race • 2–4 Players</div>
+                <div id="home-card-snakes-title" style="font-family:var(--font-display); font-size:1rem; font-weight:900;">SNAKES &amp; LADDERS</div>
+                <div id="home-card-snakes-sub" style="font-size:0.65rem; color:var(--text-secondary); font-weight:700;">1–100 Climb &amp; Slide Race • 2–4 Players</div>
               </div>
             </div>
             <span class="winter-play-pill">PLAY NOW →</span>
           </div>
         </button>
+
+        <div class="home-join-bar">
+          <svg class="ico-svg" style="color:var(--accent-primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M21 2l-9.6 9.6M15.5 7.5l3 3"/></svg>
+          <input type="text" id="home-join-code-input" class="home-join-input" maxlength="8" placeholder="JOIN ROOM (6-CHAR CODE)" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')" onkeydown="if(event.key==='Enter') joinOnlineFromHome()" />
+          <button type="button" onclick="joinOnlineFromHome()" class="btn btn-primary" style="padding:6px 14px; font-size:0.74rem; border-radius:999px;">Join</button>
+        </div>
       </div>
     </section>
 
@@ -4626,23 +4703,6 @@
               <div style="font-size:0.7rem; color:var(--text-muted);">Complete 3 daily quests to unlock</div>
             </div>
             <button type="button" onclick="FalconDailyQuests.claimChest()" class="btn btn-primary" style="padding:7px 12px; font-size:0.74rem; flex-shrink:0;">Open Chest</button>
-          </div>
-          <div class="daily-bingo-card" id="daily-quests-card">
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-              <div style="display:flex; align-items:center; gap:6px;">
-                <svg class="ico-svg" style="color:var(--accent-secondary);" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
-                <span style="font-size:0.72rem; font-weight:900; letter-spacing:0.06em; color:var(--text-primary);">DAILY QUESTS &amp; CHEST</span>
-                <span id="daily-quest-count" style="font-size:0.66rem; font-weight:800; color:var(--accent-primary);">0/3</span>
-              </div>
-              <button type="button" id="daily-claim-btn" onclick="FalconDailyQuests.claimChest()" class="daily-claim-btn">OPEN CHEST</button>
-            </div>
-            <div class="chest-bar-track"><div id="daily-chest-fill" class="chest-bar-fill" style="width:0%"></div></div>
-            <div id="daily-quests-list" class="quest-list"></div>
-          </div>
-          <div class="home-join-bar">
-            <svg class="ico-svg" style="color:var(--accent-primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M21 2l-9.6 9.6M15.5 7.5l3 3"/></svg>
-            <input type="text" id="home-join-code-input" class="home-join-input" maxlength="8" placeholder="JOIN ROOM (6-CHAR CODE)" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')" onkeydown="if(event.key==='Enter') joinOnlineFromHome()" />
-            <button type="button" onclick="joinOnlineFromHome()" class="btn btn-primary" style="padding:6px 12px; font-size:0.74rem; border-radius:11px;">Join</button>
           </div>
           <div style="padding:12px; border-radius:14px; background:var(--surface-card); border:1px solid var(--border-subtle);">
             <div style="font-size:0.8rem; font-weight:900; margin-bottom:8px;">App Themes</div>
@@ -14573,6 +14633,20 @@
       };
       window.FalconNavStack = FalconNavStack;
       window.FalconBackHandler = FalconNavStack;
+      window.cycleAppLang = function () {
+        const langs = ['EN', 'HI', 'ES'];
+        const btn = document.getElementById('home-lang-btn');
+        const cur = (btn && btn.textContent.trim()) || 'EN';
+        const next = langs[(langs.indexOf(cur) + 1) % langs.length];
+        if (btn) btn.textContent = next;
+        try { localStorage.setItem('falcon_lang_v1', next); } catch (e) {}
+        if (typeof showToast === 'function') showToast(`Language: ${next}`);
+      };
+      try {
+        const savedLang = localStorage.getItem('falcon_lang_v1');
+        const langBtn = document.getElementById('home-lang-btn');
+        if (savedLang && langBtn) langBtn.textContent = savedLang;
+      } catch (e) {}
 
       showScreen('home');
       FalconBackHandler.init();
