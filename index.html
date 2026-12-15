@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.34",
+      currentVersion: "1.6.35",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -4793,16 +4793,21 @@
           <h2 id="social-modal-title" class="modal-title">Friends &amp; Social</h2>
           <button type="button" onclick="FalconSocial.close()" class="close-btn">✕</button>
         </div>
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--surface-muted); padding:8px 10px; border-radius:12px; border:1px solid var(--border-subtle); margin-bottom:10px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--surface-muted); padding:8px 10px; border-radius:12px; border:1px solid var(--border-subtle); margin-bottom:8px;">
           <div style="min-width:0;">
             <div style="font-size:0.65rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Your @username</div>
             <div id="social-my-username" style="font-size:0.88rem; font-weight:900; color:var(--accent-secondary); letter-spacing:0.02em;">@player</div>
           </div>
           <button type="button" onclick="FalconSocial.copyUsername()" class="btn btn-ghost" style="padding:6px 10px; font-size:0.74rem;">Copy @username</button>
         </div>
-        <div style="display:flex; gap:6px; margin-bottom:6px;">
-          <input type="text" id="social-search-input" class="online-input" placeholder="@username..." style="text-transform:none; letter-spacing:normal; text-align:left; font-weight:700; font-family:var(--font-sans);" oninput="this.value=this.value.toLowerCase(); FalconSocial.renderSearch(this.value)" onkeydown="if(event.key==='Enter'){ this.value=this.value.toLowerCase(); FalconSocial.addFriendBySearchInput(); }" />
-          <button type="button" id="social-add-btn" onclick="FalconSocial.addFriendBySearchInput()" class="btn btn-primary" style="flex-shrink:0; padding:0 13px; font-size:0.78rem;">Add Friend</button>
+        <div id="social-tabs-bar" style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:8px;">
+          <button type="button" id="social-tab-friends" onclick="FalconSocial.setTab('friends')" class="btn btn-primary" style="padding:7px 6px; font-size:0.74rem;">Friends</button>
+          <button type="button" id="social-tab-requests" onclick="FalconSocial.setTab('requests')" class="btn btn-ghost" style="padding:7px 6px; font-size:0.74rem;">Requests <span id="social-req-tab-badge" class="seat-badge live" style="display:none; font-size:0.58rem; padding:1px 5px; margin-left:3px;">0</span></button>
+          <button type="button" id="social-tab-add" onclick="FalconSocial.setTab('add')" class="btn btn-ghost" style="padding:7px 6px; font-size:0.74rem;">Add Friend</button>
+        </div>
+        <div id="social-add-controls" style="display:none; gap:6px; margin-bottom:6px;">
+          <input type="text" id="social-search-input" class="online-input" placeholder="@username, email, or UID..." style="text-transform:none; letter-spacing:normal; text-align:left; font-weight:700; font-family:var(--font-sans);" oninput="FalconSocial.renderSearch(this.value)" onkeydown="if(event.key==='Enter'){ FalconSocial.addFriendBySearchInput(); }" />
+          <button type="button" id="social-add-btn" onclick="FalconSocial.addFriendBySearchInput()" class="btn btn-primary" style="flex-shrink:0; padding:0 13px; font-size:0.78rem;">Add</button>
         </div>
         <div id="social-status-msg" style="display:none; font-size:0.72rem; font-weight:800; padding:5px 8px; border-radius:8px; margin-bottom:8px; background:var(--surface-muted);"></div>
         <div id="social-body" style="overflow-y:auto; display:flex; flex-direction:column; gap:8px; padding-bottom:8px;"></div>
@@ -12853,45 +12858,79 @@
         el.style.color = ok ? '#10b981' : '#f43f5e';
       },
 
+      setTab(tab) {
+        this.activeTab = ['friends', 'requests', 'add'].includes(tab) ? tab : 'friends';
+        ['friends', 'requests', 'add'].forEach(t => {
+          const btn = document.getElementById(`social-tab-${t}`);
+          if (btn) btn.className = `btn ${this.activeTab === t ? 'btn-primary' : 'btn-ghost'}`;
+        });
+        const addWrap = document.getElementById('social-add-controls');
+        if (addWrap) addWrap.style.display = this.activeTab === 'add' ? 'flex' : 'none';
+        this.renderBody(document.getElementById('social-search-input')?.value || '');
+      },
+
       async addFriendBySearchInput() {
         const input = document.getElementById('social-search-input');
-        const clean = String(input ? input.value : '').trim().toLowerCase().replace(/^@+/, '');
+        const raw = String(input ? input.value : '').trim();
+        const clean = raw.toLowerCase().replace(/^@+/, '');
         if (!clean || clean.length < 3) {
-          this.setStatusMsg('Enter a valid @username (at least 3 chars).', false);
+          this.setStatusMsg('Enter a valid @username, email, or UID (at least 3 chars).', false);
           return;
         }
         const myUname = (BingoAuth.currentUser && BingoAuth.currentUser.username || '').trim().toLowerCase();
-        if (myUname && clean === myUname) {
+        const myUids = this.getMyUids();
+        if ((myUname && clean === myUname) || myUids.includes(raw)) {
           this.setStatusMsg('You cannot add yourself as a friend.', false);
           return;
         }
         const friends = this.getFriends();
-        if (friends.some(f => (f.username || '').toLowerCase() === clean)) {
+        if (friends.some(f => (f.username || '').toLowerCase() === clean || f.uid === raw)) {
           this.setStatusMsg(`Already friends with @${clean}.`, false);
           return;
         }
-        this.setStatusMsg(`Searching @${clean}...`, true);
-        let match = BingoAuth.getAccounts().find(a => (a.username || '').trim().toLowerCase() === clean);
+        this.setStatusMsg(`Searching ${raw}...`, true);
+        let match = BingoAuth.getAccounts().find(a =>
+          (a.username || '').trim().toLowerCase() === clean ||
+          (a.email || '').trim().toLowerCase() === clean ||
+          a.uid === raw
+        );
         if (!match) {
           try {
             const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
             if (db) {
               await BingoAuth.ensureFirebaseAuth();
-              const unameDoc = await db.collection('usernames').doc(clean).get();
-              if (unameDoc.exists && unameDoc.data().uid) {
-                const uSnap = await db.collection('users').doc(unameDoc.data().uid).get();
-                if (uSnap.exists) {
-                  const u = uSnap.data() || {};
+              const isEmail = clean.includes('@') && clean.includes('.');
+              if (!isEmail) {
+                const unameDoc = await db.collection('usernames').doc(clean).get();
+                if (unameDoc.exists && unameDoc.data().uid) {
+                  const uSnap = await db.collection('users').doc(unameDoc.data().uid).get();
+                  if (uSnap.exists) {
+                    const u = uSnap.data() || {};
+                    match = {
+                      uid: uSnap.id,
+                      name: u.displayName || 'Player',
+                      username: String(u.username || clean).trim().toLowerCase(),
+                      avatar: u.avatar || '🦁',
+                      level: u.level || Math.floor((u.xp || 0) / 250) + 1
+                    };
+                  }
+                }
+              }
+              if (!match && isEmail) {
+                const emailQ = await db.collection('users').where('email', '==', clean).limit(3).get();
+                if (emailQ && !emailQ.empty) {
+                  const doc = emailQ.docs[0];
+                  const u = doc.data() || {};
                   match = {
-                    uid: uSnap.id,
+                    uid: doc.id,
                     name: u.displayName || 'Player',
-                    username: String(u.username || clean).trim().toLowerCase(),
+                    username: String(u.username || '').trim().toLowerCase(),
                     avatar: u.avatar || '🦁',
                     level: u.level || Math.floor((u.xp || 0) / 250) + 1
                   };
                 }
               }
-              if (!match) {
+              if (!match && !isEmail) {
                 const userQ = await db.collection('users').where('username', '==', clean).limit(3).get();
                 if (userQ && !userQ.empty) {
                   const doc = userQ.docs[0];
@@ -12905,6 +12944,19 @@
                   };
                 }
               }
+              if (!match && raw.length >= 18 && !isEmail) {
+                const uidSnap = await db.collection('users').doc(raw).get();
+                if (uidSnap.exists) {
+                  const u = uidSnap.data() || {};
+                  match = {
+                    uid: uidSnap.id,
+                    name: u.displayName || 'Player',
+                    username: String(u.username || '').trim().toLowerCase(),
+                    avatar: u.avatar || '🦁',
+                    level: u.level || Math.floor((u.xp || 0) / 250) + 1
+                  };
+                }
+              }
             }
           } catch (err) {
             this.setStatusMsg(`Lookup failed: ${err && err.code ? err.code : 'offline'}`, false);
@@ -12912,7 +12964,7 @@
           }
         }
         if (!match) {
-          this.setStatusMsg(`User @${clean} not found.`, false);
+          this.setStatusMsg(`User "${raw}" not found.`, false);
           return;
         }
         await this.sendFriendRequest(match.uid, match.name || 'Player', match.username || clean, match.avatar || '🦁');
@@ -13032,9 +13084,15 @@
           if (!reqMap.has(k)) reqMap.set(k, r);
         });
         const requests = Array.from(reqMap.values());
+        const reqBadge = document.getElementById('social-req-tab-badge');
+        if (reqBadge) {
+          reqBadge.style.display = requests.length > 0 ? 'inline-flex' : 'none';
+          reqBadge.textContent = String(requests.length);
+        }
+        const curTab = this.mode === 'invite' ? 'friends' : (this.activeTab || 'friends');
 
         let html = '';
-        if (q.length >= 2) {
+        if (curTab === 'add' && q.length >= 2) {
           const candidates = BingoAuth.getAccounts().filter(a =>
             !myUids.includes(a.uid) &&
             !friends.some(f => f.uid === a.uid) &&
@@ -13064,7 +13122,7 @@
           }
         }
 
-        if (this.mode === 'friends') {
+        if (this.mode === 'friends' && curTab === 'requests') {
           html += `<div style="font-size:0.7rem; font-weight:900; color:var(--text-muted); text-transform:uppercase; margin-top:4px;">Incoming Requests (${requests.length})</div>`;
           if (requests.length === 0) {
             html += `<div style="font-size:0.74rem; color:var(--text-muted); padding:6px;">No pending friend requests.</div>`;
@@ -13109,10 +13167,11 @@
           }
         }
 
+        if (curTab === 'friends') {
         const inRoom = Boolean(online.roomCode && state.playMode === 'online');
         html += `<div style="font-size:0.7rem; font-weight:900; color:var(--text-muted); text-transform:uppercase; margin-top:4px;">Friends List (${friends.length})</div>`;
         if (friends.length === 0) {
-          html += `<div style="font-size:0.76rem; color:var(--text-muted); padding:10px; text-align:center;">No friends added yet. Enter a friend's @username above and tap Add Friend!</div>`;
+          html += `<div style="font-size:0.76rem; color:var(--text-muted); padding:10px; text-align:center;">No friends added yet. Switch to Add Friend to search by @username, email, or UID!</div>`;
         } else {
           if (!inRoom) {
             html += `<div style="font-size:0.68rem; color:var(--text-muted); padding:2px 4px;">Create or join an Online Room to invite friends directly.</div>`;
@@ -13138,6 +13197,9 @@
               </div>
             `;
           }).join('');
+        }
+        } else if (curTab === 'add' && q.length < 2) {
+          html += `<div style="font-size:0.76rem; color:var(--text-muted); padding:12px; text-align:center;">Enter a player's <strong>@username</strong>, <strong>email</strong>, or <strong>UID</strong> above to send a friend request.</div>`;
         }
         body.innerHTML = html;
       },
@@ -13823,6 +13885,11 @@
       init() {
         this.loadPrefs();
         this.loadInbox();
+        try {
+          const seenRaw = localStorage.getItem('falcon_seen_notif_ids_v1');
+          const seenArr = seenRaw ? JSON.parse(seenRaw) : [];
+          if (Array.isArray(seenArr)) seenArr.forEach(id => this._seenNotifIds.add(id));
+        } catch (e) {}
         this.ensureAndroidChannel().then(() => {
           try {
             const localPlugin = window.Capacitor?.Plugins?.LocalNotifications;
@@ -13832,6 +13899,14 @@
                   localPlugin.requestPermissions?.().catch(() => {});
                 }
               }).catch(() => {});
+            }
+            if (localPlugin && typeof localPlugin.addListener === 'function' && !this._localClickBound) {
+              this._localClickBound = true;
+              localPlugin.addListener('localNotificationActionPerformed', (ev) => {
+                const ex = ev && ev.notification && ev.notification.extra;
+                if (ex && ex.actionType) this.runInboxAction(ex.actionType, ex.id || '');
+                else this.openCenter();
+              });
             }
           } catch (e) {}
         });
@@ -13883,10 +13958,30 @@
         }
       },
 
+      markSeenId(id) {
+        if (!id) return;
+        this._seenNotifIds.add(id);
+        try {
+          const arr = Array.from(this._seenNotifIds).slice(-100);
+          localStorage.setItem('falcon_seen_notif_ids_v1', JSON.stringify(arr));
+        } catch (e) {}
+      },
+
       markAllRead() {
         this.inbox.forEach(x => { x.read = true; });
         this.saveInbox();
         this.renderCenter();
+        try {
+          const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
+          const uid = (typeof FalconChat !== 'undefined' && FalconChat.getMyPrimaryUid && FalconChat.getMyPrimaryUid()) || '';
+          if (db && uid) {
+            db.collection('userNotifications').where('toUid', '==', uid).limit(20).get().then(snap => {
+              snap.docs.forEach(d => {
+                if (d.data() && !d.data().read) d.ref.set({ read: true }, { merge: true }).catch(() => {});
+              });
+            }).catch(() => {});
+          }
+        } catch (e) {}
       },
 
       getUnreadCount() {
@@ -14154,6 +14249,7 @@
                 title,
                 body,
                 channelId: 'falcon_live_alerts',
+                extra: { actionType: actionType || 'alerts', id: id || '' },
                 schedule: { at: new Date(Date.now() + 150) }
               }]
             }).catch(() => {});
@@ -14215,7 +14311,7 @@
             .onSnapshot((snap) => {
               snap.docChanges().forEach(chg => {
                 if (chg.type === 'added' && !this._seenNotifIds.has(chg.doc.id)) {
-                  this._seenNotifIds.add(chg.doc.id);
+                  this.markSeenId(chg.doc.id);
                   const d = chg.doc.data() || {};
                   const actionType = d.deepLink === 'leaderboard' ? 'leaderboard' : d.deepLink === 'event' ? 'event' : '';
                   if (d.createdAt && (Date.now() - d.createdAt) < 86400000) {
@@ -14239,7 +14335,7 @@
             .onSnapshot((snap) => {
               snap.docChanges().forEach(chg => {
                 if (chg.type === 'added' && !this._seenNotifIds.has(chg.doc.id)) {
-                  this._seenNotifIds.add(chg.doc.id);
+                  this.markSeenId(chg.doc.id);
                   const d = chg.doc.data() || {};
                   if (!d.read) {
                     this.notify({

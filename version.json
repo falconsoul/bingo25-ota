@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.34",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.34/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.34/index.html",
-    "notes":  "Fix top-left pine corner stacking \u0026 140px empty top gap, single-line PLAY NOW buttons, opaque bottom bar, and compact 360x800 Home layout",
-    "releasedAt":  "2026-12-15T10:52:32Z"
+    "version":  "1.6.35",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.35/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.35/index.html",
+    "notes":  "Persist notification seen-IDs \u0026 click routing, sync markAllRead to Firestore, and redesign Friends page into Friends/Requests/Add Friend tabs",
+    "releasedAt":  "2026-12-15T11:27:02Z"
 }
