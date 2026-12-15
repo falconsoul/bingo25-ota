@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.38",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.38/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.38/index.html",
-    "notes":  "Wire 5 illustrated PNG assets (falcon-crest, gift-chest, board-bingo25, board-ludo, board-snakes), clean Home layout, global img fallback, and full verification",
-    "releasedAt":  "2026-12-15T14:14:47Z"
+    "version":  "1.6.39",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.39/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.39/index.html",
+    "notes":  "Home screen polish: 5 bundled PNG assets, WEEKEND BLITZ banner visible by default, EN default badge, global img fallback, zero broken images",
+    "releasedAt":  "2026-12-15T15:05:41Z"
 }

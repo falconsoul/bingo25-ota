@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.38",
+      currentVersion: "1.6.39",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -3921,15 +3921,15 @@
       </button>
 
       <!-- Compact Winter Festival Live Event Ribbon & Highlight Pills -->
-      <div id="home-live-event-banner" data-ui-key="home.liveEventBanner" class="winter-layer-event" style="display:none; flex-direction:column; align-items:stretch; gap:3px;" onclick="FalconNotifications.openActiveEvent()">
+      <div id="home-live-event-banner" data-ui-key="home.liveEventBanner" class="winter-layer-event" style="display:flex; flex-direction:column; align-items:stretch; gap:4px;" onclick="FalconNotifications.openActiveEvent()">
         <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
           <div style="min-width:0; text-align:left; flex:1;">
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
               <span id="home-event-badge" class="seat-badge live" style="font-size:0.54rem;">LIVE EVENT</span>
               <span id="home-event-mult" style="font-size:0.62rem; font-weight:900; color:#fbbf24;">+2x XP BOOST</span>
             </div>
-            <div id="home-event-title" style="font-size:0.8rem; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:1px;">WINTER FESTIVAL LIVE EVENT</div>
-            <div id="home-event-sub" style="font-size:0.6rem; color:var(--text-secondary);">All Games • Live Now</div>
+            <div id="home-event-title" style="font-size:0.8rem; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:1px;">WEEKEND BLITZ • LIVE EVENT</div>
+            <div id="home-event-sub" style="font-size:0.6rem; color:var(--text-secondary);">Ludo • Live Now</div>
             <div id="home-event-rules" style="display:none; font-size:0.58rem; color:var(--accent-primary); margin-top:1px;"></div>
           </div>
           <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;" onclick="event.stopPropagation();">
