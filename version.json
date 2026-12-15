@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.32",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.32/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.32/index.html",
-    "notes":  "Match exact Winter Festival Home UI: pine bell/ribbon corners, top-right controls + chest, ice-blue event banner, colored chips, purple/blue/green game cards",
-    "releasedAt":  "2026-12-15T09:18:05Z"
+    "version":  "1.6.33",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.33/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.33/index.html",
+    "notes":  "Optimize WebView GPU cards (remove heavy blurs) and add 60fps delta-time FalconFXEngine for snowfall, dice shockwaves, and Bingo bursts",
+    "releasedAt":  "2026-12-15T10:41:41Z"
 }

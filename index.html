@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.32",
+      currentVersion: "1.6.33",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -1749,9 +1749,7 @@
     body > #home-screen ~ #home-screen { display: none !important; }
 
     .home-profile-bar {
-      background: var(--surface-card);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: rgba(11, 33, 54, 0.94);
       border-radius: 999px;
       border: 1px solid var(--border-subtle);
       padding: 6px 8px 6px 7px;
@@ -1761,8 +1759,8 @@
       gap: 8px;
       cursor: pointer;
       flex-shrink: 0;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
-      transition: transform 0.12s ease;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.24);
+      transition: transform 0.1s ease, opacity 0.1s ease;
     }
     .home-profile-bar:active { transform: scale(0.985); }
 
@@ -1823,15 +1821,14 @@
 
     .bingo-emblem-card {
       position: relative;
-      background: var(--surface-card);
-      backdrop-filter: blur(12px);
+      background: rgba(11, 33, 54, 0.94);
       border-radius: 20px;
       border: 1px solid var(--border-subtle);
       padding: 13px 12px 11px;
       text-align: center;
       flex-shrink: 0;
       overflow: hidden;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
     }
     .emblem-rules-btn {
       position: absolute;
@@ -1959,13 +1956,12 @@
       box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
     }
     .daily-bingo-card {
-      background: var(--surface-card);
-      backdrop-filter: blur(12px);
+      background: rgba(11, 33, 54, 0.94);
       border-radius: 20px;
       border: 1px solid var(--border-subtle);
       padding: 9px 11px;
       flex-shrink: 0;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
     }
     .daily-nodes-row {
       display: grid;
@@ -3638,7 +3634,6 @@
       grid-template-columns: repeat(5, 1fr);
       align-items: center;
       gap: 2px;
-      backdrop-filter: blur(12px);
     }
     body.on-home-screen #falcon-bottom-nav {
       display: grid;
@@ -6662,6 +6657,10 @@
       state.calledNumbers.unshift(num);
       state.calledSet.add(num);
       state.turnEffects = {};
+      if (typeof FalconFXEngine !== 'undefined') {
+        const cellEl = document.querySelector(`.bingo-cell[data-num="${num}"]`);
+        if (cellEl) FalconFXEngine.emitFromElement(cellEl, 'burst', '#fde047', 10);
+      }
 
       let highestNewLineCount = 0;
       let someoneHitMatchPoint = false;
@@ -11267,6 +11266,10 @@
         this.lastDiceVal = roll;
         cur.lastRoll = roll;
         BingoAudioFX.playDiceRattle();
+        if (typeof FalconFXEngine !== 'undefined') {
+          const dEl = document.getElementById(`ludo-dice-${cur.houseId}`);
+          if (dEl) FalconFXEngine.emitFromElement(dEl, 'ring', roll === 6 ? '#fde047' : '#38bdf8', roll === 6 ? 14 : 8);
+        }
 
         if (roll === 6) {
           this.sixCount += 1;
@@ -12029,6 +12032,9 @@
           diceBtn.classList.add('rolling');
         }
         BingoAudioFX.playDiceRattle();
+        if (typeof FalconFXEngine !== 'undefined' && diceBtn) {
+          FalconFXEngine.emitFromElement(diceBtn, 'ring', roll === 6 ? '#fde047' : '#38bdf8', roll === 6 ? 12 : 7);
+        }
 
         const subEl = document.getElementById('snakes-status-sub');
         if (cur.pos + roll > 100) {
@@ -14668,12 +14674,71 @@
       showScreen('home');
       FalconBackHandler.init();
 
-      const FalconWinterFX = {
+      const FalconFXEngine = {
         _raf: null,
+        _lastNow: 0,
         _flakes: [],
         _sparkles: [],
+        _particles: [],
+        _rings: [],
+        _beams: [],
         _running: false,
+        _assetsPreloaded: false,
+
+        preloadAssets() {
+          if (this._assetsPreloaded) return;
+          this._assetsPreloaded = true;
+          const srcs = [
+            'assets/winter/eagle-crest.svg',
+            'assets/winter/gift-chest.svg',
+            'assets/winter/bingo-thumb.svg',
+            'assets/winter/ludo-thumb.svg',
+            'assets/winter/snakes-thumb.svg',
+            'assets/winter/pine-corner.svg'
+          ];
+          srcs.forEach((s) => {
+            try { const im = new Image(); im.src = s; } catch (e) {}
+          });
+        },
+
+        emitBurst(x, y, color = '#fde047', count = 10) {
+          for (let i = 0; i < count; i++) {
+            const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+            const spd = 48 + Math.random() * 88;
+            this._particles.push({
+              x, y,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd - 16,
+              r: 1.8 + Math.random() * 2.2,
+              life: 0,
+              maxLife: 0.45 + Math.random() * 0.25,
+              color
+            });
+          }
+          if (this._particles.length > 90) this._particles.splice(0, this._particles.length - 90);
+        },
+
+        emitRing(x, y, color = '#38bdf8', burstCount = 0) {
+          this._rings.push({ x, y, r: 6, maxR: 46, life: 0, maxLife: 0.42, color });
+          if (burstCount > 0) this.emitBurst(x, y, color, burstCount);
+        },
+
+        emitLineSweep(x1, y1, x2, y2, color = '#fde047') {
+          this._beams.push({ x1, y1, x2, y2, life: 0, maxLife: 0.55, color });
+        },
+
+        emitFromElement(el, type = 'burst', color = '#fde047', count = 10) {
+          if (!el || typeof el.getBoundingClientRect !== 'function') return;
+          const rect = el.getBoundingClientRect();
+          if (!rect.width && !rect.height) return;
+          const cx = rect.left + rect.width * 0.5;
+          const cy = rect.top + rect.height * 0.5;
+          if (type === 'ring') this.emitRing(cx, cy, color, count);
+          else this.emitBurst(cx, cy, color, count);
+        },
+
         init() {
+          this.preloadAssets();
           const canvas = document.getElementById('falcon-winter-fx');
           if (!canvas) return;
           const ctx = canvas.getContext('2d');
@@ -14686,22 +14751,23 @@
           };
           resize();
           window.addEventListener('resize', resize);
-          this._flakes = Array.from({ length: 34 }, (_, i) => ({
+          this._flakes = Array.from({ length: 30 }, (_, i) => ({
             x: Math.random() * window.innerWidth,
             y: Math.random() * window.innerHeight,
-            r: (i % 3 === 0) ? 2.4 : (i % 2 === 0 ? 1.6 : 1.1),
-            vy: 0.35 + (i % 4) * 0.22,
-            vx: -0.25 + Math.random() * 0.5,
-            op: 0.32 + (i % 5) * 0.11,
+            r: (i % 3 === 0) ? 2.3 : (i % 2 === 0 ? 1.5 : 1.0),
+            vy: 22 + (i % 4) * 14,
+            vx: -12 + Math.random() * 24,
+            op: 0.3 + (i % 5) * 0.1,
             phase: Math.random() * Math.PI * 2
           }));
-          this._sparkles = Array.from({ length: 10 }, () => ({
+          this._sparkles = Array.from({ length: 8 }, () => ({
             x: window.innerWidth * (0.2 + Math.random() * 0.6),
-            y: 70 + Math.random() * 120,
-            life: Math.random() * 120,
-            maxLife: 90 + Math.random() * 60
+            y: 65 + Math.random() * 115,
+            life: Math.random() * 1.6,
+            maxLife: 1.4 + Math.random() * 0.9
           }));
-          const tick = (t) => {
+
+          const tick = (now) => {
             if (!this._running) return;
             if (!document.body.classList.contains('theme-winter') || document.visibilityState === 'hidden') {
               this._running = false;
@@ -14709,20 +14775,24 @@
               ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
               return;
             }
+            const dt = this._lastNow ? Math.min(0.05, Math.max(0.001, (now - this._lastNow) / 1000)) : 0.016;
+            this._lastNow = now;
             const w = window.innerWidth, h = window.innerHeight;
             ctx.clearRect(0, 0, w, h);
-            // Soft aurora borealis top wave
-            const wave = Math.sin(t * 0.0006) * 18;
+
+            // 1. Soft aurora borealis top wave
+            const wave = Math.sin(now * 0.0006) * 18;
             const g = ctx.createRadialGradient(w * 0.5 + wave, 90, 10, w * 0.5, 90, w * 0.6);
             g.addColorStop(0, 'rgba(76, 201, 240, 0.09)');
             g.addColorStop(0.5, 'rgba(34, 197, 94, 0.04)');
             g.addColorStop(1, 'rgba(0,0,0,0)');
             ctx.fillStyle = g;
-            ctx.fillRect(0, 0, w, 240);
-            // Depth-parallax snowflakes
+            ctx.fillRect(0, 0, w, 230);
+
+            // 2. Delta-time parallax snowfall
             for (const f of this._flakes) {
-              f.y += f.vy;
-              f.x += f.vx + Math.sin(t * 0.001 + f.phase) * 0.22;
+              f.y += f.vy * dt;
+              f.x += (f.vx + Math.sin(now * 0.0012 + f.phase) * 10) * dt;
               if (f.y > h + 8) { f.y = -8; f.x = Math.random() * w; }
               if (f.x < -8) f.x = w + 8;
               if (f.x > w + 8) f.x = -8;
@@ -14731,23 +14801,77 @@
               ctx.fillStyle = `rgba(224, 242, 254, ${f.op})`;
               ctx.fill();
             }
-            // Subtle emblem sparkles
-            for (const s of this._sparkles) {
-              s.life += 1;
-              if (s.life >= s.maxLife) {
-                s.life = 0;
-                s.x = w * (0.2 + Math.random() * 0.6);
-                s.y = 70 + Math.random() * 120;
+
+            // 3. Home emblem & button gold sparkles
+            if (document.body.classList.contains('on-home-screen')) {
+              for (const s of this._sparkles) {
+                s.life += dt;
+                if (s.life >= s.maxLife) {
+                  s.life = 0;
+                  s.x = w * (0.18 + Math.random() * 0.64);
+                  s.y = 65 + Math.random() * 140;
+                }
+                const p = Math.sin((s.life / s.maxLife) * Math.PI);
+                ctx.fillStyle = `rgba(253, 230, 138, ${0.48 * p})`;
+                ctx.fillRect(s.x - 1, s.y - 3 * p, 2, 6 * p);
+                ctx.fillRect(s.x - 3 * p, s.y - 1, 6 * p, 2);
               }
-              const p = Math.sin((s.life / s.maxLife) * Math.PI);
-              ctx.fillStyle = `rgba(253, 230, 138, ${0.45 * p})`;
-              ctx.fillRect(s.x - 1, s.y - 3 * p, 2, 6 * p);
-              ctx.fillRect(s.x - 3 * p, s.y - 1, 6 * p, 2);
             }
+
+            // 4. Active burst particles (Bingo gems, dice 6, pawn landings)
+            for (let i = this._particles.length - 1; i >= 0; i--) {
+              const pt = this._particles[i];
+              pt.life += dt;
+              if (pt.life >= pt.maxLife) { this._particles.splice(i, 1); continue; }
+              pt.x += pt.vx * dt;
+              pt.y += pt.vy * dt;
+              pt.vy += 120 * dt;
+              const alpha = 1 - pt.life / pt.maxLife;
+              ctx.globalAlpha = alpha;
+              ctx.fillStyle = pt.color;
+              ctx.beginPath();
+              ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+
+            // 5. Expanding shockwave rings
+            for (let i = this._rings.length - 1; i >= 0; i--) {
+              const rg = this._rings[i];
+              rg.life += dt;
+              if (rg.life >= rg.maxLife) { this._rings.splice(i, 1); continue; }
+              const k = rg.life / rg.maxLife;
+              ctx.strokeStyle = rg.color;
+              ctx.globalAlpha = (1 - k) * 0.75;
+              ctx.lineWidth = 2.5 * (1 - k * 0.6);
+              ctx.beginPath();
+              ctx.arc(rg.x, rg.y, rg.r + (rg.maxR - rg.r) * k, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+            ctx.globalAlpha = 1;
+
+            // 6. Line-sweep beams (Bingo line completion)
+            for (let i = this._beams.length - 1; i >= 0; i--) {
+              const bm = this._beams[i];
+              bm.life += dt;
+              if (bm.life >= bm.maxLife) { this._beams.splice(i, 1); continue; }
+              const k = bm.life / bm.maxLife;
+              ctx.strokeStyle = bm.color;
+              ctx.globalAlpha = Math.sin(k * Math.PI) * 0.85;
+              ctx.lineWidth = 4;
+              ctx.beginPath();
+              ctx.moveTo(bm.x1, bm.y1);
+              ctx.lineTo(bm.x1 + (bm.x2 - bm.x1) * Math.min(1, k * 1.4), bm.y1 + (bm.y2 - bm.y1) * Math.min(1, k * 1.4));
+              ctx.stroke();
+            }
+            ctx.globalAlpha = 1;
+
             this._raf = requestAnimationFrame(tick);
           };
+
           const start = () => {
             if (this._running || document.visibilityState === 'hidden') return;
+            this._lastNow = performance.now();
             this._running = true;
             this._raf = requestAnimationFrame(tick);
           };
@@ -14758,8 +14882,9 @@
           start();
         }
       };
-      window.FalconWinterFX = FalconWinterFX;
-      FalconWinterFX.init();
+      window.FalconFXEngine = FalconFXEngine;
+      window.FalconWinterFX = FalconFXEngine;
+      FalconFXEngine.init();
       const otaPill = document.getElementById('home-ota-version-pill');
       if (otaPill && typeof OTA_CONFIG !== 'undefined') otaPill.textContent = `OTA v${OTA_CONFIG.currentVersion}`;
       if (typeof BingoAuth !== 'undefined' && BingoAuth.isSignedInNonAnonymous()) {
