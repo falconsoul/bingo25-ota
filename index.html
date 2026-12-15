@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.26",
+      currentVersion: "1.6.27",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -13582,7 +13582,18 @@
       init() {
         this.loadPrefs();
         this.loadInbox();
-        this.ensureAndroidChannel();
+        this.ensureAndroidChannel().then(() => {
+          try {
+            const localPlugin = window.Capacitor?.Plugins?.LocalNotifications;
+            if (localPlugin && typeof localPlugin.checkPermissions === 'function') {
+              localPlugin.checkPermissions().then((p) => {
+                if (!p || p.display !== 'granted') {
+                  localPlugin.requestPermissions?.().catch(() => {});
+                }
+              }).catch(() => {});
+            }
+          } catch (e) {}
+        });
         this.renderSettingsPrefs();
         this.refreshHomeAlertsStrip();
         this.subscribeActiveEvents();
@@ -13744,7 +13755,7 @@
 
       async ensureAndroidChannel() {
         try {
-          const channel = { id: 'falcon_alerts', name: 'Falcon Games Alerts', description: 'Invites, DMs, Chest & Events', importance: 4, vibration: true };
+          const channel = { id: 'falcon_live_alerts', name: 'Falcon Games Live Alerts', description: 'Invites, DMs, Chest & Events', importance: 4, vibration: true, sound: 'default' };
           const localPlugin = window.Capacitor?.Plugins?.LocalNotifications;
           if (localPlugin && typeof localPlugin.createChannel === 'function') {
             await localPlugin.createChannel(channel).catch(() => {});
@@ -13893,14 +13904,22 @@
           if (this._toastTimer) clearTimeout(this._toastTimer);
           this._toastTimer = setTimeout(() => this.dismissToast(), 6000);
         }
-        if (forceNative || document.visibilityState === 'hidden') {
+        const localNotif = window.Capacitor?.Plugins?.LocalNotifications;
+        if (localNotif && typeof localNotif.schedule === 'function') {
           try {
-            const localNotif = window.Capacitor?.Plugins?.LocalNotifications;
-            if (localNotif && typeof localNotif.schedule === 'function') {
-              localNotif.schedule({
-                notifications: [{ id: Date.now() % 100000, title, body, channelId: 'falcon_alerts' }]
-              }).catch(() => {});
-            } else if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+            localNotif.schedule({
+              notifications: [{
+                id: Math.floor((Date.now() % 2000000000) + Math.floor(Math.random() * 1000)),
+                title,
+                body,
+                channelId: 'falcon_live_alerts',
+                schedule: { at: new Date(Date.now() + 150) }
+              }]
+            }).catch(() => {});
+          } catch (e) {}
+        } else if (forceNative || document.visibilityState === 'hidden') {
+          try {
+            if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
               new Notification(title, { body });
             }
           } catch (e) {}
