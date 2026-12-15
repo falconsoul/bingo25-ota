@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.31",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.31/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.31/index.html",
-    "notes":  "Add illustrated Winter Festival SVG assets (eagle crest, gift chest, pine corners, game thumbnails) and 60fps FalconWinterFX Canvas",
-    "releasedAt":  "2026-12-15T08:50:15Z"
+    "version":  "1.6.32",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.32/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.32/index.html",
+    "notes":  "Match exact Winter Festival Home UI: pine bell/ribbon corners, top-right controls + chest, ice-blue event banner, colored chips, purple/blue/green game cards",
+    "releasedAt":  "2026-12-15T09:18:05Z"
 }
