@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.40",
+      currentVersion: "1.6.41",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -3721,7 +3721,13 @@
       box-shadow: 0 2px 0 #92400e, 0 4px 10px rgba(217, 119, 6, 0.35), inset 0 1px 0 rgba(255,255,255,0.6);
     }
     #home-event-play-btn,
-    .daily-claim-btn {
+    #home-event-gift-btn,
+    .daily-claim-btn,
+    .home-join-bar .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       white-space: nowrap;
       flex-shrink: 0;
     }

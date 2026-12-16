@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.40",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.40/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.40/index.html",
-    "notes":  "Bundle 5 raster PNGs in ota-dist/assets with CDN fallback, min-height 68px game cards, and strict 512px image verification",
-    "releasedAt":  "2026-12-15T17:44:41Z"
+    "version":  "1.6.41",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.41/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.41/index.html",
+    "notes":  "Home screen action button inline-flex/nowrap polish, verified 512px assets and 360x800 layout",
+    "releasedAt":  "2026-12-16T08:28:35Z"
 }
