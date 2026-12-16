@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.42",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.42/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.42/index.html",
-    "notes":  "Full Friends \u0026 Chat rebuild: deterministic request IDs, atomic batch accept, Find Players @falcon OWNER badge, delegated Chat button \u0026 back routing, and firestore.rules update",
-    "releasedAt":  "2026-12-16T09:38:59Z"
+    "version":  "1.6.43",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.43/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.43/index.html",
+    "notes":  "Fix Home profile tap TDZ crash (isSelfProfile), expose savePlayerProfile globally, make Friends @username banner clickable, and update @unset claim sync",
+    "releasedAt":  "2026-12-16T12:12:00Z"
 }

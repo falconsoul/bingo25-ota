@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.42",
+      currentVersion: "1.6.43",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -3862,7 +3862,7 @@
       <!-- Top Floating Glass Capsule + Top-Right Controls & Claim Gift Chest -->
       <div class="winter-top-hud-row">
         <div class="winter-top-left-col">
-          <div id="home-profile-bar" data-ui-key="home.profileBar" class="home-profile-bar winter-layer-profile" onclick="openHomeProfileAction()">
+          <div id="home-profile-bar" data-ui-key="home.profileBar" class="home-profile-bar winter-layer-profile" role="button" tabindex="0" style="cursor:pointer;" onclick="openHomeProfileAction()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openHomeProfileAction();}">
             <div style="display:flex; align-items:center; gap:7px; min-width:0; width:100%;">
               <div class="xp-ring-wrap">
                 <svg class="xp-ring-svg" viewBox="0 0 44 44" aria-hidden="true">
@@ -4932,12 +4932,12 @@
           <h2 id="social-modal-title" class="modal-title">Friends &amp; Social</h2>
           <button type="button" onclick="FalconSocial.close()" class="close-btn">✕</button>
         </div>
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--surface-muted); padding:8px 10px; border-radius:12px; border:1px solid var(--border-subtle); margin-bottom:8px;">
+        <div onclick="openHomeProfileAction()" style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--surface-muted); padding:8px 10px; border-radius:12px; border:1px solid var(--border-subtle); margin-bottom:8px; cursor:pointer;" title="Tap to edit Profile & @username">
           <div style="min-width:0;">
             <div style="font-size:0.65rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Your @username</div>
             <div id="social-my-username" style="font-size:0.88rem; font-weight:900; color:var(--accent-secondary); letter-spacing:0.02em;">@player</div>
           </div>
-          <button type="button" onclick="FalconSocial.copyUsername()" class="btn btn-ghost" style="padding:6px 10px; font-size:0.74rem;">Copy @username</button>
+          <button type="button" onclick="event.stopPropagation(); FalconSocial.copyUsername()" class="btn btn-ghost" style="padding:6px 10px; font-size:0.74rem;">Copy @username</button>
         </div>
         <div id="social-tabs-bar" data-ui-key="friends.tabsBar" style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:8px;">
           <button type="button" id="social-tab-friends" onclick="FalconSocial.setTab('friends')" class="btn btn-primary" style="padding:7px 6px; font-size:0.74rem;">My Friends <span id="social-friends-tab-badge" class="seat-badge" style="display:none; font-size:0.58rem; padding:1px 5px; margin-left:3px;">0</span></button>
@@ -7545,6 +7545,7 @@
         return;
       }
       profilePlayerIdx = idx;
+      const isSelfProfile = idx === 0 || (state.playMode === 'online' && idx === online.mySeat);
       const p = state.players[idx];
       selectedAvatarTemp = p.avatar;
       document.getElementById('rename-input').value = p.name;
@@ -7566,7 +7567,6 @@
       const acctLabel = document.getElementById('profile-acct-label');
       const acctEmail = document.getElementById('profile-acct-email');
       const acctBtn = document.getElementById('profile-auth-btn');
-      const isSelfProfile = idx === 0 || (state.playMode === 'online' && idx === online.mySeat);
       if (acctBanner && isSelfProfile) {
         acctBanner.style.display = 'flex';
         if (BingoAuth.currentUser) {
@@ -7633,8 +7633,8 @@
       }
       const socialUnameEl = document.getElementById('social-my-username');
       if (socialUnameEl && BingoAuth.currentUser) {
-        socialUnameEl.textContent = BingoAuth.currentUser.username
-          ? '@' + BingoAuth.currentUser.username
+        socialUnameEl.innerHTML = BingoAuth.currentUser.username
+          ? '@' + escapeHtml(BingoAuth.currentUser.username) + BingoAuth.ownerBadgeHtml(BingoAuth.currentUser)
           : '@unset (tap Profile to claim)';
       }
       saveGameToStorage();
@@ -7643,6 +7643,11 @@
       closeProfileSheet();
       refreshOnlineEntryProfile();
     }
+    window.openProfileSheet = openProfileSheet;
+    window.closeProfileSheet = closeProfileSheet;
+    window.handleProfileAuthAction = handleProfileAuthAction;
+    window.selectAvatarEmoji = selectAvatarEmoji;
+    window.savePlayerProfile = savePlayerProfile;
 
     function showWinnerModal() {
       const trophy = document.getElementById('winner-trophy');
