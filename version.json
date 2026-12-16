@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.43",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.43/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.43/index.html",
-    "notes":  "Fix Home profile tap TDZ crash (isSelfProfile), expose savePlayerProfile globally, make Friends @username banner clickable, and update @unset claim sync",
-    "releasedAt":  "2026-12-16T12:12:00Z"
+    "version":  "1.6.44",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.44/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.44/index.html",
+    "notes":  "Eliminate permission-denied on Friends/Requests/Chat (auth-gated listeners, clean friend payload, Accept button reset), deduplicate PLAYER DIRECTORY, and make Copy @username open claim modal when unset",
+    "releasedAt":  "2026-12-16T12:27:50Z"
 }
