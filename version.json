@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.41",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.41/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.41/index.html",
-    "notes":  "Home screen action button inline-flex/nowrap polish, verified 512px assets and 360x800 layout",
-    "releasedAt":  "2026-12-16T08:28:35Z"
+    "version":  "1.6.42",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.42/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.42/index.html",
+    "notes":  "Full Friends \u0026 Chat rebuild: deterministic request IDs, atomic batch accept, Find Players @falcon OWNER badge, delegated Chat button \u0026 back routing, and firestore.rules update",
+    "releasedAt":  "2026-12-16T09:38:59Z"
 }
