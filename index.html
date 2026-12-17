@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.44",
+      currentVersion: "1.6.45",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -512,6 +512,9 @@
       overflow: hidden;
       gap: 7px;
       transition: background 0.35s ease, padding-bottom 0.2s ease;
+    }
+    .mobile-shell:has(#ludo-screen.active) {
+      padding: 0 !important;
     }
 
     @media (min-width: 600px) {
@@ -2094,20 +2097,23 @@
       color: #0f766e;
     }
 
-    /* LUDO & SNAKES SHARED ARCADE STYLES */
+    /* LUDO KING-INSPIRED ARCADE STYLES */
     #ludo-screen {
+      background-color: #0d3a73;
       background-image:
-        radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.06) 0%, transparent 45%),
-        radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.05) 0%, transparent 45%),
-        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.02) 0px, rgba(255, 255, 255, 0.02) 2px, transparent 2px, transparent 14px);
+        radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.24) 0%, rgba(14, 70, 138, 0.4) 48%, rgba(6, 26, 62, 0.92) 100%),
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.045) 0px, rgba(255, 255, 255, 0.045) 2px, transparent 2px, transparent 42px),
+        repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.045) 0px, rgba(255, 255, 255, 0.045) 2px, transparent 2px, transparent 42px),
+        linear-gradient(160deg, #1659a8 0%, #0e3f7d 52%, #082752 100%);
+      padding: calc(4px + env(safe-area-inset-top, 0px)) 4px calc(4px + env(safe-area-inset-bottom, 0px)) 4px !important;
     }
     #ludo-screen .mobile-hud {
-      padding: 4px 6px;
+      padding: 3px 6px;
       margin-bottom: 2px;
-      min-height: 36px;
-    }
-    #ludo-screen .ludo-pod {
-      padding: 4px 7px;
+      min-height: 32px;
+      background: rgba(7, 24, 54, 0.65);
+      border-radius: 12px;
+      border: 1px solid rgba(147, 197, 253, 0.24);
     }
     .ludo-arena {
       flex: 1;
@@ -2115,55 +2121,102 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 3px;
+      gap: 4px;
       overflow: visible;
     }
     .ludo-pods-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 0 2px;
       flex-shrink: 0;
       position: relative;
-      z-index: 10;
+      z-index: 12;
     }
     .ludo-dice-socket {
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 2px;
-      background: transparent;
-      border: none;
-      box-shadow: none;
+      width: 50px;
+      height: 50px;
+      border-radius: 13px;
+      background: linear-gradient(180deg, rgba(30, 27, 75, 0.88) 0%, rgba(15, 23, 42, 0.94) 100%);
+      border: 2px solid rgba(148, 163, 184, 0.35);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65), 0 4px 10px rgba(0, 0, 0, 0.35);
       flex-shrink: 0;
       position: relative;
       overflow: visible;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
-    .ludo-turn-arrow.left { animation: arrowBounceRight 0.8s ease-in-out infinite; }
-    .ludo-turn-arrow.right { animation: arrowBounceLeft 0.8s ease-in-out infinite; }
+    .ludo-pod.active-turn .ludo-dice-socket {
+      background: linear-gradient(180deg, #4c1d95 0%, #2e1065 100%);
+      border-color: #c084fc;
+      box-shadow: 0 0 16px rgba(168, 85, 247, 0.72), inset 0 0 8px rgba(233, 213, 255, 0.45);
+    }
+    .ludo-pod:not(.active-turn) .dice-face {
+      filter: brightness(0.55) saturate(0.75);
+      opacity: 0.78;
+    }
+    .ludo-turn-arrow.left { animation: arrowBounceRight 0.72s ease-in-out infinite; }
+    .ludo-turn-arrow.right { animation: arrowBounceLeft 0.72s ease-in-out infinite; }
     @keyframes arrowBounceRight {
-      0%, 100% { transform: translateX(0); opacity: 0.85; }
-      50% { transform: translateX(3px); opacity: 1; }
+      0%, 100% { transform: translateX(0); opacity: 0.9; }
+      50% { transform: translateX(5px); opacity: 1; }
     }
     @keyframes arrowBounceLeft {
-      0%, 100% { transform: translateX(0); opacity: 0.85; }
-      50% { transform: translateX(-3px); opacity: 1; }
+      0%, 100% { transform: translateX(0); opacity: 0.9; }
+      50% { transform: translateX(-5px); opacity: 1; }
     }
     .ludo-pod {
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.16) 0%, var(--surface-card) 65%);
-      border: 1.5px solid var(--border-subtle);
-      border-radius: 15px;
-      padding: 6px 8px;
+      background: transparent;
+      border: none;
+      border-radius: 14px;
+      padding: 2px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
       gap: 6px;
-      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22), inset 0 1px 1px rgba(255, 255, 255, 0.28);
-      transition: transform 0.15s ease, border-color 0.15s ease;
+      box-shadow: none;
+      transition: transform 0.15s ease, opacity 0.15s ease;
     }
     .ludo-pod.active-turn {
-      border-color: #fbbf24;
-      box-shadow: 0 0 14px rgba(251, 191, 36, 0.45);
-      transform: scale(1.02);
+      transform: scale(1.03);
+    }
+    .ludo-avatar-tile {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #1d4ed8 0%, #0f172a 100%);
+      border: 2.5px solid #fbbf24;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 1px 2px rgba(255, 255, 255, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .ludo-pod.active-turn .ludo-avatar-tile {
+      border-color: #fde047;
+      box-shadow: 0 0 16px rgba(253, 224, 71, 0.72), inset 0 1px 3px rgba(255, 255, 255, 0.7);
+    }
+    .ludo-avatar-sub {
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(9, 24, 42, 0.92);
+      border: 1px solid rgba(251, 191, 36, 0.7);
+      color: #f8fafc;
+      font-size: 0.52rem;
+      font-weight: 900;
+      padding: 0 5px;
+      border-radius: 999px;
+      white-space: nowrap;
+      max-width: 68px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
     }
     .ludo-pod.winner-pod {
       border-color: #fbbf24;
@@ -2192,7 +2245,7 @@
       0%, 100% { transform: scale(1); }
       50% { transform: scale(1.06); }
     }
-    .ludo-pod.inactive-seat { opacity: 0.35; }
+    .ludo-pod.inactive-seat { opacity: 0.16; pointer-events: none; }
     .ludo-color-dot {
       width: 12px;
       height: 12px;
@@ -2201,9 +2254,9 @@
       border: 1.5px solid rgba(255, 255, 255, 0.7);
     }
     .ludo-dice-btn {
-      --dice-size: 32px;
-      width: 38px;
-      height: 38px;
+      --dice-size: 36px;
+      width: 44px;
+      height: 44px;
       border-radius: 10px;
       border: none;
       background: transparent;
@@ -2260,12 +2313,12 @@
       transform-style: preserve-3d;
       transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .dice-cube[data-face="1"] { transform: rotateX(-12deg) rotateY(14deg); }
-    .dice-cube[data-face="2"] { transform: rotateX(-12deg) rotateY(-76deg); }
-    .dice-cube[data-face="3"] { transform: rotateX(78deg) rotateY(14deg); }
-    .dice-cube[data-face="4"] { transform: rotateX(-102deg) rotateY(14deg); }
-    .dice-cube[data-face="5"] { transform: rotateX(-12deg) rotateY(104deg); }
-    .dice-cube[data-face="6"] { transform: rotateX(-12deg) rotateY(194deg); }
+    .dice-cube[data-face="1"] { transform: rotateX(0deg) rotateY(0deg); }
+    .dice-cube[data-face="2"] { transform: rotateX(0deg) rotateY(-90deg); }
+    .dice-cube[data-face="3"] { transform: rotateX(90deg) rotateY(0deg); }
+    .dice-cube[data-face="4"] { transform: rotateX(-90deg) rotateY(0deg); }
+    .dice-cube[data-face="5"] { transform: rotateX(0deg) rotateY(90deg); }
+    .dice-cube[data-face="6"] { transform: rotateX(0deg) rotateY(180deg); }
     .dice-face {
       position: absolute;
       inset: 0;
@@ -2287,14 +2340,13 @@
     .ludo-dice-btn.rolling { z-index: 30; }
     .ludo-dice-btn.rolling .dice-cube {
       will-change: transform;
-      animation: cubeRollTumble 0.68s cubic-bezier(0.16, 1, 0.3, 1);
+      animation: cubeRollTumble 0.58s cubic-bezier(0.16, 1, 0.3, 1);
     }
     @keyframes cubeRollTumble {
       0% { transform: translate3d(0, 0, 0) scale3d(1, 1, 1) rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
-      20% { transform: translate3d(0, -18px, 0) scale3d(1.26, 1.26, 1.26) rotateX(130deg) rotateY(115deg) rotateZ(35deg); }
-      45% { transform: translate3d(0, 0, 0) scale3d(1.08, 1.08, 1.08) rotateX(235deg) rotateY(210deg) rotateZ(70deg); }
-      68% { transform: translate3d(0, -8px, 0) scale3d(1.12, 1.12, 1.12) rotateX(315deg) rotateY(295deg) rotateZ(20deg); }
-      85% { transform: translate3d(0, 1px, 0) scale3d(0.98, 0.98, 0.98) rotateX(352deg) rotateY(348deg) rotateZ(-4deg); }
+      24% { transform: translate3d(0, -14px, 0) scale3d(1.36, 1.36, 1.36) rotateX(150deg) rotateY(130deg) rotateZ(45deg); }
+      52% { transform: translate3d(0, -4px, 0) scale3d(1.22, 1.22, 1.22) rotateX(275deg) rotateY(240deg) rotateZ(80deg); }
+      78% { transform: translate3d(0, 2px, 0) scale3d(0.95, 0.95, 0.95) rotateX(348deg) rotateY(345deg) rotateZ(-6deg); }
       100% { transform: translate3d(0, 0, 0) scale3d(1, 1, 1) rotateX(360deg) rotateY(360deg) rotateZ(0deg); }
     }
     .ludo-board-wrap {
@@ -2303,19 +2355,20 @@
       align-items: center;
       justify-content: center;
       position: relative;
+      width: 100%;
     }
     .ludo-board-box {
-      width: min(96vw, 68dvh, 580px);
+      width: min(99vw, 68dvh, 540px);
       max-width: 100%;
       aspect-ratio: 1 / 1;
       max-height: 100%;
       background: #ffffff;
-      border-radius: 14px;
-      border: 2px solid rgba(255, 255, 255, 0.95);
-      padding: 3px;
+      border-radius: 8px;
+      border: 2px solid rgba(255, 255, 255, 0.98);
+      padding: 2px;
       position: relative;
       transform: none;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.44);
+      box-shadow: 0 14px 36px rgba(2, 10, 28, 0.6);
     }
     .ludo-board-box.impact-shake {
       animation: ludoImpactShake 0.28s ease-out;
@@ -2335,9 +2388,28 @@
     }
     .ludo-tokens-layer {
       position: absolute;
-      inset: 4px;
+      inset: 2px;
       pointer-events: none;
       z-index: 6;
+    }
+    .ludo-trail-layer {
+      position: absolute;
+      inset: 2px;
+      pointer-events: none;
+      z-index: 4;
+      overflow: hidden;
+    }
+    .ludo-trail-cell {
+      position: absolute;
+      width: 6.6667%;
+      height: 6.6667%;
+      pointer-events: none;
+      border-radius: 3px;
+      animation: ludoTrailFade 0.36s ease-out forwards;
+    }
+    @keyframes ludoTrailFade {
+      0% { opacity: 0.88; transform: scale(0.92); }
+      100% { opacity: 0; transform: scale(1.06); }
     }
     .ludo-token-slot {
       position: absolute;
@@ -2348,7 +2420,7 @@
       align-items: center;
       justify-content: center;
       pointer-events: none;
-      transition: left 0.09s ease, top 0.09s ease;
+      transition: left 0.085s cubic-bezier(0.22, 1, 0.36, 1), top 0.085s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .ludo-token-slot.yard-slot {
       width: 8.5%;
@@ -2473,10 +2545,10 @@
       background: transparent;
       border: none;
       padding: 0;
-      width: 90%;
-      height: 90%;
-      max-width: 21px;
-      max-height: 21px;
+      width: 96%;
+      height: 96%;
+      max-width: 24px;
+      max-height: 24px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -2507,15 +2579,15 @@
       filter: drop-shadow(0 2px 2px rgba(15, 23, 42, 0.28));
       transition: transform 0.095s ease;
     }
-    .ludo-pin-btn.mini { width: 47%; height: 47%; max-width: 13px; max-height: 13px; transform: scale(0.88); }
-    .ludo-pin-btn.micro { width: 44%; height: 44%; max-width: 11px; max-height: 11px; transform: scale(0.78); }
+    .ludo-pin-btn.mini { width: 64%; height: 64%; max-width: 15px; max-height: 15px; transform: scale(0.9); }
+    .ludo-pin-btn.micro { width: 56%; height: 56%; max-width: 13px; max-height: 13px; transform: scale(0.8); }
     .ludo-pin-btn.movable {
       cursor: pointer;
       z-index: 9;
     }
     .ludo-pin-btn.movable .ludo-pin-body {
-      transform: translateY(-8px) scale(1.1);
-      filter: drop-shadow(0 0 7px #fbbf24);
+      transform: translateY(-6px) scale(1.12);
+      filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.95));
     }
     .ludo-pin-btn.rewinding .ludo-pin-body {
       transform: translateY(-10px) scale(0.95);
@@ -2526,44 +2598,45 @@
       position: absolute;
       inset: -4px;
       border-radius: 50%;
-      border: 2.5px dashed #fbbf24;
-      box-shadow: 0 0 8px rgba(255, 255, 255, 0.9), inset 0 0 4px rgba(251, 191, 36, 0.75);
+      border: 2.5px dashed #ffffff;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.95), inset 0 0 5px rgba(56, 189, 248, 0.8);
       pointer-events: none;
-      animation: spinHalo 1.35s linear infinite;
+      animation: spinHalo 1.2s linear infinite;
     }
     @keyframes spinHalo {
-      0% { transform: rotate(0deg) scale(0.96); }
-      50% { transform: rotate(180deg) scale(1.08); }
-      100% { transform: rotate(360deg) scale(0.96); }
+      0% { transform: rotate(0deg) scale(0.94); }
+      50% { transform: rotate(180deg) scale(1.12); }
+      100% { transform: rotate(360deg) scale(0.94); }
     }
     .ludo-pin-btn.hopping { z-index: 12; }
     .ludo-pin-btn.hopping .ludo-pin-body {
       will-change: transform;
-      animation: ludoHopBody 0.095s ease-out;
+      animation: ludoHopBody 0.1s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .ludo-pin-btn.hopping .ludo-pin-shadow {
       will-change: transform, opacity;
-      animation: ludoHopShadow 0.095s ease-out;
+      animation: ludoHopShadow 0.1s ease-out;
     }
     @keyframes ludoHopBody {
-      0% { transform: translate3d(0, -4px, 0) scale3d(1, 1, 1) rotate(0deg); }
-      50% { transform: translate3d(0, -18px, 0) scale3d(1.25, 1.25, 1) rotate(-5deg); }
-      100% { transform: translate3d(0, -4px, 0) scale3d(1, 1, 1) rotate(0deg); }
+      0% { transform: translate3d(0, -4px, 0) scale3d(1, 1, 1); }
+      45% { transform: translate3d(0, -20px, 0) scale3d(1.26, 1.26, 1); }
+      82% { transform: translate3d(0, -2px, 0) scale3d(1.06, 0.92, 1); }
+      100% { transform: translate3d(0, -4px, 0) scale3d(1, 1, 1); }
     }
     @keyframes ludoHopShadow {
-      0% { transform: scale3d(1, 1, 1); opacity: 0.42; }
-      50% { transform: scale3d(0.52, 0.52, 1); opacity: 0.18; }
-      100% { transform: scale3d(1, 1, 1); opacity: 0.42; }
+      0% { transform: scale3d(1, 1, 1); opacity: 0.44; }
+      45% { transform: scale3d(0.44, 0.44, 1); opacity: 0.16; }
+      100% { transform: scale3d(1, 1, 1); opacity: 0.44; }
     }
     .ludo-capture-burst {
       position: absolute;
-      inset: -4px;
+      inset: -8px;
       border-radius: 50%;
-      border: 3px solid #ef4444;
-      background: radial-gradient(circle, rgba(251, 191, 36, 0.85) 0%, rgba(239, 68, 68, 0.3) 60%, transparent 100%);
+      border: 3px solid #e0f2fe;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(56, 189, 248, 0.55) 55%, transparent 100%);
       pointer-events: none;
       z-index: 15;
-      animation: captureShockwave 0.45s ease-out forwards;
+      animation: captureShockwave 0.42s ease-out forwards;
     }
     @keyframes captureShockwave {
       0% { transform: scale(0.4); opacity: 1; }
@@ -4291,6 +4364,7 @@
           <button type="button" id="ludo-invite-btn" onclick="FalconSocial.openInvitePicker()" class="btn btn-amber" style="display:none; padding:4px 9px; font-size:0.68rem;">Invite</button>
         </div>
         <div class="hud-actions">
+          <button type="button" id="ludo-music-btn" onclick="LudoMusic.toggle()" class="icon-btn" title="Toggle Ludo Music" style="font-size:0.82rem; font-weight:900;">♪</button>
           <button type="button" onclick="toggleSound()" class="icon-btn" title="Sound">
             <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
           </button>
@@ -4311,6 +4385,7 @@
         <div class="ludo-board-wrap">
           <div class="ludo-board-box" id="ludo-board-box">
             <svg id="ludo-svg-board" class="ludo-svg-board" viewBox="0 0 1500 1500" aria-hidden="true"></svg>
+            <div id="ludo-trail-layer" class="ludo-trail-layer"></div>
             <div id="ludo-tokens-layer" class="ludo-tokens-layer"></div>
           </div>
         </div>
@@ -4342,6 +4417,7 @@
           <button type="button" id="snakes-invite-btn" onclick="FalconSocial.openInvitePicker()" class="btn btn-amber" style="display:none; padding:4px 9px; font-size:0.68rem;">Invite</button>
         </div>
         <div class="hud-actions">
+          <button type="button" id="ludo-music-btn" onclick="LudoMusic.toggle()" class="icon-btn" title="Toggle Ludo Music" style="font-size:0.82rem; font-weight:900;">♪</button>
           <button type="button" onclick="toggleSound()" class="icon-btn" title="Sound">
             <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
           </button>
@@ -6187,23 +6263,26 @@
       },
       playDiceRattle() {
         triggerHaptic(14);
-        playTone(240, 'triangle', 0.05, 0, 0.08, 320);
-        playTone(310, 'triangle', 0.05, 0.06, 0.08, 220);
-        playTone(280, 'triangle', 0.06, 0.12, 0.09, 360);
+        playTone(190, 'triangle', 0.042, 0, 0.09, 260);
+        playTone(340, 'triangle', 0.038, 0.055, 0.08, 280);
+        playTone(230, 'triangle', 0.04, 0.11, 0.09, 320);
+        playTone(420, 'sine', 0.05, 0.17, 0.07, 190);
+        playTone(150, 'sine', 0.07, 0.24, 0.11, 110);
       },
       playCaptureCrash() {
         if (!FALCON_STUDIO_CONFIG.visualsAudio.captureSoundEnabled) return;
         triggerHaptic([45, 25, 65]);
-        playTone(180, 'sawtooth', 0.14, 0, 0.14, 70);
-        playTone(520, 'triangle', 0.16, 0.04, 0.14, 260);
+        playTone(210, 'sawtooth', 0.13, 0, 0.14, 80);
+        playTone(680, 'triangle', 0.14, 0.03, 0.15, 290);
+        playTone(920, 'sine', 0.16, 0.07, 0.12, 460);
       },
       playLudoHop(step = 0) {
         if (!FALCON_STUDIO_CONFIG.visualsAudio.hopSoundEnabled) return;
-        triggerHaptic(14);
-        const notes = [523.25, 587.33, 659.25, 783.99, 880.00];
+        triggerHaptic(12);
+        const notes = [587.33, 659.25, 739.99, 783.99, 880.00, 987.77];
         const freq = notes[step % notes.length];
-        playTone(freq * 0.88, 'sine', 0.095, 0, 0.15, freq * 1.15);
-        playTone(freq * 1.5, 'triangle', 0.06, 0.015, 0.07);
+        playTone(freq, 'sine', 0.075, 0, 0.16, freq * 1.18);
+        playTone(freq * 1.5, 'triangle', 0.045, 0.01, 0.06);
       },
       playSafeStarChime() {
         triggerHaptic(22);
@@ -6229,6 +6308,61 @@
       }
     };
     BingoAudioFX.initUnlock();
+
+    const LudoMusic = {
+      enabled: (() => {
+        try { return localStorage.getItem('falcon_ludo_music_v1') !== '0'; } catch (e) { return true; }
+      })(),
+      _timer: null,
+      _step: 0,
+      MELODY: [523.25, 0, 659.25, 783.99, 659.25, 0, 587.33, 659.25, 523.25, 0, 659.25, 783.99, 880.00, 783.99, 659.25, 587.33],
+      BASS: [130.81, 0, 196.00, 0, 146.83, 0, 196.00, 0, 130.81, 0, 196.00, 0, 174.61, 0, 196.00, 0],
+      syncButton() {
+        const btn = document.getElementById('ludo-music-btn');
+        if (!btn) return;
+        btn.style.opacity = this.enabled ? '1' : '0.45';
+        btn.style.color = this.enabled ? '#fde047' : 'var(--text-muted)';
+      },
+      toggle() {
+        this.enabled = !this.enabled;
+        try { localStorage.setItem('falcon_ludo_music_v1', this.enabled ? '1' : '0'); } catch (e) {}
+        this.syncButton();
+        if (this.enabled && typeof activeScreen !== 'undefined' && activeScreen === 'ludo') {
+          this.start();
+          showToast('Ludo Music: ON');
+        } else {
+          this.stop();
+          showToast('Ludo Music: OFF');
+        }
+      },
+      start() {
+        this.syncButton();
+        if (!this.enabled || this._timer) return;
+        if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+        this._timer = setInterval(() => {
+          if (!this.enabled || (typeof activeScreen !== 'undefined' && activeScreen !== 'ludo') || document.visibilityState === 'hidden') {
+            this.stop();
+            return;
+          }
+          if (typeof soundEnabled !== 'undefined' && !soundEnabled) return;
+          const ctx = typeof getAudioCtx === 'function' ? getAudioCtx() : null;
+          if (!ctx || ctx.state !== 'running') return;
+          const i = this._step % this.MELODY.length;
+          const m = this.MELODY[i];
+          const b = this.BASS[i];
+          if (m) playTone(m, 'sine', 0.14, 0, 0.032, m * 1.01);
+          if (b) playTone(b, 'triangle', 0.16, 0, 0.025);
+          this._step += 1;
+        }, 255);
+      },
+      stop() {
+        if (this._timer) {
+          clearInterval(this._timer);
+          this._timer = null;
+        }
+      }
+    };
+    window.LudoMusic = LudoMusic;
 
     const BingoJuiceEngine = {
       COMBO_WORDS: ['SWEET!', 'TASTY!', 'DIVINE!', 'UNSTOPPABLE!'],
@@ -9997,6 +10131,10 @@
         if (el) el.classList.toggle('active', activeScreen === k);
       });
       document.body.classList.toggle('on-home-screen', activeScreen === 'home');
+      if (typeof LudoMusic !== 'undefined') {
+        if (activeScreen === 'ludo') LudoMusic.start();
+        else LudoMusic.stop();
+      }
       if (typeof FalconNavStack !== 'undefined') FalconNavStack.onScreenChange(activeScreen);
       if (typeof FalconSocial !== 'undefined') {
         FalconSocial.syncInGameInviteButtons();
@@ -11324,10 +11462,10 @@
     ];
     const LUDO_SAFE_INDICES = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
     const LUDO_HOUSES = [
-      { id: 0, name: 'Red', color: '#E52521', startIdx: 0, homeCells: [[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]], yardPts: [[1.95,1.95],[4.05,1.95],[1.95,4.05],[4.05,4.05]] },
-      { id: 1, name: 'Green', color: '#1EA83C', startIdx: 13, homeCells: [[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]], yardPts: [[1.95,10.95],[1.95,13.05],[4.05,10.95],[4.05,13.05]] },
-      { id: 2, name: 'Yellow', color: '#FFC400', startIdx: 26, homeCells: [[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]], yardPts: [[10.95,10.95],[10.95,13.05],[13.05,10.95],[13.05,13.05]] },
-      { id: 3, name: 'Blue', color: '#0095FF', startIdx: 39, homeCells: [[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]], yardPts: [[10.95,1.95],[10.95,4.05],[13.05,1.95],[13.05,4.05]] }
+      { id: 0, name: 'Red', color: '#eb1c24', startIdx: 0, homeCells: [[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]], yardPts: [[1.95,1.95],[4.05,1.95],[1.95,4.05],[4.05,4.05]] },
+      { id: 1, name: 'Green', color: '#00a651', startIdx: 13, homeCells: [[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]], yardPts: [[1.95,10.95],[1.95,13.05],[4.05,10.95],[4.05,13.05]] },
+      { id: 2, name: 'Yellow', color: '#ffde00', startIdx: 26, homeCells: [[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]], yardPts: [[10.95,10.95],[10.95,13.05],[13.05,10.95],[13.05,13.05]] },
+      { id: 3, name: 'Blue', color: '#0099db', startIdx: 39, homeCells: [[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]], yardPts: [[10.95,1.95],[10.95,4.05],[13.05,1.95],[13.05,4.05]] }
     ];
 
     const LudoEngine = {
@@ -11386,6 +11524,7 @@
         this.gameOver = false;
         this.animating = false;
         showScreen('ludo');
+        if (typeof LudoMusic !== 'undefined') LudoMusic.start();
         this.render();
         this.scheduleBot();
       },
@@ -11427,7 +11566,10 @@
           this.gameOver = Boolean(ls.gameOver);
           this.winnersList = Array.isArray(ls.winnersList) ? [...ls.winnersList] : [];
         }
-        if (shouldShowScreen) showScreen('ludo');
+        if (shouldShowScreen) {
+          showScreen('ludo');
+          if (typeof LudoMusic !== 'undefined') LudoMusic.start();
+        }
         this.render();
       },
 
@@ -11454,6 +11596,7 @@
 
       exitToHome() {
         if (this.botTimer) { clearTimeout(this.botTimer); this.botTimer = null; }
+        if (typeof LudoMusic !== 'undefined') LudoMusic.stop();
         if (this.isOnline && typeof leaveOnlineRoom === 'function') {
           this.isOnline = false;
           leaveOnlineRoom(false);
@@ -11643,6 +11786,20 @@
         return bestIdx;
       },
 
+      flashTrailCell(origR, origC, color) {
+        const tl = document.getElementById('ludo-trail-layer');
+        if (!tl || origR < 0 || origC < 0) return;
+        const rot = this.getBoardRotation();
+        const [r, c] = this.rotateCell(origR, origC, rot);
+        const cell = document.createElement('div');
+        cell.className = 'ludo-trail-cell';
+        cell.style.left = `${(c / 15) * 100}%`;
+        cell.style.top = `${(r / 15) * 100}%`;
+        cell.style.background = `radial-gradient(circle, ${color}dd 0%, ${color}66 65%, transparent 100%)`;
+        tl.appendChild(cell);
+        setTimeout(() => { if (cell.parentNode) cell.remove(); }, 380);
+      },
+
       async moveToken(tokenIdx, fromAuthority = false) {
         if (this.gameOver || this.animating || this.phase !== 'move') return;
         const cur = this.players[this.turnIdx];
@@ -11660,15 +11817,19 @@
         }
 
         this.animating = true;
-        const hopMs = Math.max(30, Number(FALCON_STUDIO_CONFIG.botAI.hopDurationMs) || 95);
+        const hopMs = Math.max(45, Number(FALCON_STUDIO_CONFIG.botAI.hopDurationMs) || 105);
         if (cur.tokens[tokenIdx] === -1) {
           cur.tokens[tokenIdx] = 0;
+          const [sr, sc] = this.getTokenCoords(cur.houseId, tokenIdx, 0);
+          this.flashTrailCell(sr, sc, cur.color);
           BingoAudioFX.playLudoHop(0);
           this.render(cur.houseId, tokenIdx);
           await new Promise(r => setTimeout(r, hopMs));
         } else {
           for (let s = 0; s < roll; s++) {
             cur.tokens[tokenIdx] += 1;
+            const [sr, sc] = this.getTokenCoords(cur.houseId, tokenIdx, cur.tokens[tokenIdx]);
+            this.flashTrailCell(sr, sc, cur.color);
             BingoAudioFX.playLudoHop(s);
             this.render(cur.houseId, tokenIdx);
             await new Promise(r => setTimeout(r, hopMs));
@@ -11831,6 +11992,10 @@
 
       pinSvg(color) {
         const palette = {
+          '#eb1c24': ['#ff6b6b', '#eb1c24', '#991b1b'],
+          '#00a651': ['#4ade80', '#00a651', '#14532d'],
+          '#ffde00': ['#fef08a', '#facc15', '#a16207'],
+          '#0099db': ['#38bdf8', '#0099db', '#075985'],
           '#E52521': ['#ff7b78', '#E52521', '#9e1310'],
           '#1EA83C': ['#6ee787', '#1EA83C', '#116923'],
           '#FFC400': ['#ffe875', '#FFC400', '#b58500'],
@@ -11872,14 +12037,14 @@
         const cur = this.players[this.turnIdx];
 
         const cellFill = (r, c) => {
-          if (r === 6 && c === 1) return '#E52521';
-          if (r === 1 && c === 8) return '#1EA83C';
-          if (r === 8 && c === 13) return '#FFC400';
-          if (r === 13 && c === 6) return '#0095FF';
-          if (r === 7 && c >= 1 && c <= 5) return '#E52521';
-          if (c === 7 && r >= 1 && r <= 5) return '#1EA83C';
-          if (r === 7 && c >= 9 && c <= 13) return '#FFC400';
-          if (c === 7 && r >= 9 && r <= 13) return '#0095FF';
+          if (r === 6 && c === 1) return '#eb1c24';
+          if (r === 1 && c === 8) return '#00a651';
+          if (r === 8 && c === 13) return '#ffde00';
+          if (r === 13 && c === 6) return '#0099db';
+          if (r === 7 && c >= 1 && c <= 5) return '#eb1c24';
+          if (c === 7 && r >= 1 && r <= 5) return '#00a651';
+          if (r === 7 && c >= 9 && c <= 13) return '#ffde00';
+          if (c === 7 && r >= 9 && r <= 13) return '#0099db';
           return '#ffffff';
         };
 
@@ -11896,42 +12061,43 @@
             if (inYard || inCenter) continue;
             const fill = cellFill(r, c);
             const x = c * 100, y = r * 100;
-            trackSvg += `<rect x="${x}" y="${y}" width="100" height="100" fill="${fill}" stroke="#cbd5e1" stroke-width="2.5"/>`;
+            trackSvg += `<rect x="${x}" y="${y}" width="100" height="100" fill="${fill}" stroke="#94a3b8" stroke-width="2.6"/>`;
             if (isStar(r, c)) {
-              const starFill = fill === '#ffffff' ? '#94a3b8' : '#ffffff';
+              const isColored = fill !== '#ffffff';
+              const starStroke = isColored ? '#ffffff' : '#64748b';
+              const starFill = isColored ? 'rgba(255,255,255,0.22)' : 'rgba(100,116,139,0.45)';
               const cx = x + 50, cy = y + 50;
-              trackSvg += `<polygon points="${cx},${cy-28} ${cx+8},${cy-9} ${cx+28},${cy-9} ${cx+12},${cy+4} ${cx+18},${cy+24} ${cx},${cy+12} ${cx-18},${cy+24} ${cx-12},${cy+4} ${cx-28},${cy-9} ${cx-8},${cy-9}" fill="none" stroke="${starFill}" stroke-width="4.5" stroke-linejoin="round"/>`;
+              trackSvg += `<polygon points="${cx},${cy-30} ${cx+9},${cy-9} ${cx+31},${cy-9} ${cx+13},${cy+5} ${cx+20},${cy+27} ${cx},${cy+14} ${cx-20},${cy+27} ${cx-13},${cy+5} ${cx-31},${cy-9} ${cx-9},${cy-9}" fill="${starFill}" stroke="${starStroke}" stroke-width="4" stroke-linejoin="round"/>`;
             }
-            if (r === 7 && c === 0) trackSvg += `<path d="M24 750h44m-14-14l16 14-16 14" fill="none" stroke="#E52521" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`;
-            else if (r === 0 && c === 7) trackSvg += `<path d="M750 24v44m-14-14l14 16 14-16" fill="none" stroke="#1EA83C" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`;
-            else if (r === 7 && c === 14) trackSvg += `<path d="M1476 750h-44m14-14l-16 14 16 14" fill="none" stroke="#FFC400" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`;
-            else if (r === 14 && c === 7) trackSvg += `<path d="M750 1476v-44m-14 14l14-16 14 16" fill="none" stroke="#0095FF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`;
+            if (r === 7 && c === 0) trackSvg += `<path d="M24 750h46m-15-15l17 15-17 15" fill="none" stroke="#eb1c24" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
+            else if (r === 0 && c === 7) trackSvg += `<path d="M750 24v46m-15-15l15 17 15-17" fill="none" stroke="#00a651" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
+            else if (r === 7 && c === 14) trackSvg += `<path d="M1476 750h-46m15-15l-17 15 17 15" fill="none" stroke="#e5b800" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
+            else if (r === 14 && c === 7) trackSvg += `<path d="M750 1476v-46m-15 15l15-17 15 17" fill="none" stroke="#0099db" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
           }
         }
 
         const yardsMeta = [
-          { hId: 0, x: 0, y: 0, color: '#E52521', dark: '#b91c1c' },
-          { hId: 1, x: 900, y: 0, color: '#1EA83C', dark: '#15803d' },
-          { hId: 2, x: 900, y: 900, color: '#FFC400', dark: '#b45309' },
-          { hId: 3, x: 0, y: 900, color: '#0095FF', dark: '#0369a1' }
+          { hId: 0, x: 0, y: 0, color: '#eb1c24', dark: '#991b1b', topLabel: true },
+          { hId: 1, x: 900, y: 0, color: '#00a651', dark: '#14532d', topLabel: true },
+          { hId: 2, x: 900, y: 900, color: '#ffde00', dark: '#854d0e', topLabel: false },
+          { hId: 3, x: 0, y: 900, color: '#0099db', dark: '#0c4a6e', topLabel: false }
         ];
         let yardsSvg = '';
         yardsMeta.forEach(ym => {
           const p = this.players.find(pl => pl.houseId === ym.hId);
-          const dimmed = Boolean(!p || (cur && cur.houseId !== ym.hId && !this.gameOver));
-          const op = dimmed ? '0.82' : '1';
+          const op = p ? '1' : '0.88';
           const house = LUDO_HOUSES[ym.hId];
-          const rings = house.yardPts.map(([ry, rx]) => `<circle cx="${rx * 100}" cy="${ry * 100}" r="66" fill="#ffffff" stroke="${ym.color}" stroke-width="8"/><circle cx="${rx * 100}" cy="${ry * 100}" r="50" fill="${ym.color}" fill-opacity="0.14"/>`).join('');
-          const label = escapeHtml(p ? p.name : house.name);
-          const tx = ym.x + 300;
-          const ty = ym.y + 564;
+          const rings = house.yardPts.map(([ry, rx]) => `<circle cx="${rx * 100}" cy="${ry * 100}" r="60" fill="${ym.color}"/>`).join('');
+          const label = p ? escapeHtml(p.isBot ? 'Computer' : (p.slotIdx === 0 && !this.isOnline ? 'You' : p.name)) : '';
+          const tx = ym.x + 190;
+          const ty = ym.topLabel ? (ym.y + 52) : (ym.y + 572);
           const counterRot = rot ? ` transform="rotate(${-rot * 90} ${tx} ${ty - 12})"` : '';
           yardsSvg += `
             <g opacity="${op}">
-              <rect x="${ym.x}" y="${ym.y}" width="600" height="600" fill="${ym.color}" stroke="#ffffff" stroke-width="4"/>
-              <rect x="${ym.x + 88}" y="${ym.y + 78}" width="424" height="424" rx="54" fill="#ffffff" stroke="${ym.dark}" stroke-opacity="0.22" stroke-width="6"/>
+              <rect x="${ym.x}" y="${ym.y}" width="600" height="600" fill="${ym.color}" stroke="#94a3b8" stroke-width="3"/>
+              <rect x="${ym.x + 84}" y="${ym.y + 84}" width="432" height="432" rx="44" fill="#ffffff"/>
               ${rings}
-              <text x="${tx}" y="${ty}"${counterRot} text-anchor="middle" font-family="ui-rounded, sans-serif" font-size="38" font-weight="900" fill="#ffffff" stroke="rgba(0,0,0,0.35)" stroke-width="2" paint-order="stroke">${label}</text>
+              ${label ? `<text x="${tx}" y="${ty}"${counterRot} text-anchor="middle" font-family="ui-rounded, sans-serif" font-size="38" font-weight="900" fill="#ffffff" stroke="rgba(0,0,0,0.45)" stroke-width="3" paint-order="stroke">${label}</text>` : ''}
             </g>
           `;
         });
@@ -11952,12 +12118,10 @@
         });
 
         const centerSvg = `
-          <polygon points="600,600 750,750 600,900" fill="#E52521" stroke="#ffffff" stroke-width="4"/>
-          <polygon points="600,600 900,600 750,750" fill="#1EA83C" stroke="#ffffff" stroke-width="4"/>
-          <polygon points="900,600 900,900 750,750" fill="#FFC400" stroke="#ffffff" stroke-width="4"/>
-          <polygon points="600,900 900,900 750,750" fill="#0095FF" stroke="#ffffff" stroke-width="4"/>
-          <circle cx="750" cy="750" r="46" fill="#ffffff" stroke="#f59e0b" stroke-width="7"/>
-          <path d="M728 766h44v7h-44v-7zm0-6l5-20 11 8 6-14 6 14 11-8 5 20h-44z" fill="#d97706"/>
+          <polygon points="600,600 750,750 600,900" fill="#eb1c24" stroke="#94a3b8" stroke-width="2.5"/>
+          <polygon points="600,600 900,600 750,750" fill="#00a651" stroke="#94a3b8" stroke-width="2.5"/>
+          <polygon points="900,600 900,900 750,750" fill="#ffde00" stroke="#94a3b8" stroke-width="2.5"/>
+          <polygon points="600,900 900,900 750,750" fill="#0099db" stroke="#94a3b8" stroke-width="2.5"/>
           ${centerPins}
         `;
 
@@ -11994,35 +12158,36 @@
             if (!pod) return;
             if (!p) {
               pod.className = 'ludo-pod inactive-seat';
-              pod.innerHTML = `<div style="font-size:0.7rem; color:var(--text-muted); font-weight:800;">Empty</div>`;
+              pod.innerHTML = '';
               return;
             }
             const isTurn = cur && cur.houseId === hId && !this.gameOver && !p.rank;
             const isMe = this.isOnline && p.slotIdx === this.mySeat;
             const isRightPod = visPodId === 1 || visPodId === 2;
             pod.className = `ludo-pod ${p.rank === 1 ? 'winner-pod' : ''} ${isTurn ? 'active-turn' : ''}`;
-            const doneCount = p.tokens.filter(t => t === 56).length;
             const shownRoll = isTurn ? (this.diceVal || p.lastRoll || this.lastDiceVal || 6) : (p.lastRoll || this.lastDiceVal || 6);
             const diceFace = this.diceSvg(shownRoll);
             const canRoll = isTurn && !p.isBot && this.phase === 'roll' && canLocalControl;
-            const arrow = canRoll ? `<span class="ludo-turn-arrow ${isRightPod ? 'right' : 'left'}">${isRightPod ? '←' : '→'}</span>` : '';
+            const arrow = canRoll
+              ? `<span class="ludo-turn-arrow ${isRightPod ? 'right' : 'left'}" style="font-size:1.35rem; color:#fde047; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.65));">${isRightPod ? '▶' : '◀'}</span>`
+              : '';
             const rankLabel = p.rank === 1 ? 'WINNER' : (p.rank === 2 ? '2ND' : '3RD');
             const diceSocket = `<div class="ludo-dice-socket"><button type="button" id="ludo-dice-${hId}" onclick="LudoEngine.rollDice()" class="ludo-dice-btn" ${canRoll ? '' : 'disabled'}>${diceFace}</button></div>`;
             const rightControl = p.rank
               ? `<span class="ludo-winner-badge"><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M3 18h18v2H3v-2zm0-2l2-9 4.5 3.5L12 4l2.5 6.5L19 7l2 9H3z"/></svg>${rankLabel}</span>`
               : (isRightPod
-                  ? `<div style="display:flex; align-items:center; gap:3px;">${diceSocket}${arrow}</div>`
-                  : `<div style="display:flex; align-items:center; gap:3px;">${arrow}${diceSocket}</div>`);
-            const playerBox = `
-              <div style="display:flex; align-items:center; gap:5px; min-width:0; ${isRightPod ? 'flex-direction:row-reverse; text-align:right;' : ''}">
-                <span style="width:16px; height:18px; flex-shrink:0; position:relative;">${this.pinSvg(p.color)}</span>
-                <div style="min-width:0;">
-                  <div style="font-size:0.72rem; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(p.name)}${isMe ? ' (You)' : ''}</div>
-                  <div style="font-size:0.6rem; color:var(--text-muted);">${p.isBot ? 'AI' : 'Human'} · ${doneCount}/4</div>
-                </div>
+                  ? `<div style="display:flex; align-items:center; gap:5px;">${arrow}${diceSocket}</div>`
+                  : `<div style="display:flex; align-items:center; gap:5px;">${diceSocket}${arrow}</div>`);
+            const avatarIcon = p.isBot
+              ? `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#38bdf8" stroke-width="2"><rect x="4" y="6" width="16" height="13" rx="4" fill="#0f172a"/><circle cx="9.5" cy="12.5" r="1.6" fill="#38bdf8"/><circle cx="14.5" cy="12.5" r="1.6" fill="#38bdf8"/><path d="M9 16h6" stroke="#fbbf24" stroke-linecap="round"/><path d="M12 3v3" stroke="#fbbf24"/></svg>`
+              : `<span style="width:22px; height:26px; position:relative; display:flex; align-items:center; justify-content:center;">${this.pinSvg(p.color)}</span>`;
+            const avatarTile = `
+              <div class="ludo-avatar-tile" title="${escapeHtml(p.name)}">
+                ${avatarIcon}
+                <span class="ludo-avatar-sub">${escapeHtml(p.isBot ? 'Bot' : (isMe || (!this.isOnline && p.slotIdx === 0) ? 'You' : p.name))}</span>
               </div>
             `;
-            pod.innerHTML = isRightPod ? `${rightControl}${playerBox}` : `${playerBox}${rightControl}`;
+            pod.innerHTML = isRightPod ? `${rightControl}${avatarTile}` : `${avatarTile}${rightControl}`;
           });
         }
 
@@ -12226,6 +12391,7 @@
 
       exitToHome() {
         if (this.botTimer) { clearTimeout(this.botTimer); this.botTimer = null; }
+        if (typeof LudoMusic !== 'undefined') LudoMusic.stop();
         if (this.isOnline && typeof leaveOnlineRoom === 'function') {
           this.isOnline = false;
           leaveOnlineRoom(false);

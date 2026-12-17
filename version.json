@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.44",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.44/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.44/index.html",
-    "notes":  "Eliminate permission-denied on Friends/Requests/Chat (auth-gated listeners, clean friend payload, Accept button reset), deduplicate PLAYER DIRECTORY, and make Copy @username open claim modal when unset",
-    "releasedAt":  "2026-12-16T12:27:50Z"
+    "version":  "1.6.45",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.45/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.45/index.html",
+    "notes":  "Ludo King style overhaul: royal-blue diamond backdrop, edge-to-edge 15x15 board, avatar+dice corner pods with bouncing turn arrow, 3D pop-out dice with red 1 pip, step trail flash, hop squash-stretch physics, capture burst, and synthesized Ludo background music toggle",
+    "releasedAt":  "2026-12-17T06:30:29Z"
 }
