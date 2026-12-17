@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.45",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.45/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.45/index.html",
-    "notes":  "Ludo King style overhaul: royal-blue diamond backdrop, edge-to-edge 15x15 board, avatar+dice corner pods with bouncing turn arrow, 3D pop-out dice with red 1 pip, step trail flash, hop squash-stretch physics, capture burst, and synthesized Ludo background music toggle",
-    "releasedAt":  "2026-12-17T06:30:29Z"
+    "version":  "1.6.46",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.46/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.46/index.html",
+    "notes":  "Home screen exact Winter Festival visual layout: pine+bell crest flanks, ice-blue Weekend Blitz banner, 3 highlight chips, 3-column horizontal Daily Quests grid with cyan completion glow, purple/blue/green game cards with snow caps \u0026 holly corners, and Join Room bar",
+    "releasedAt":  "2026-12-17T06:55:49Z"
 }
