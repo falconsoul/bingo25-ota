@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.46",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.46/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.46/index.html",
-    "notes":  "Home screen exact Winter Festival visual layout: pine+bell crest flanks, ice-blue Weekend Blitz banner, 3 highlight chips, 3-column horizontal Daily Quests grid with cyan completion glow, purple/blue/green game cards with snow caps \u0026 holly corners, and Join Room bar",
-    "releasedAt":  "2026-12-17T06:55:49Z"
+    "version":  "1.6.47",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.47/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.47/index.html",
+    "notes":  "Winter Festival Royal Arcade Home rebuild: clean 9:16 winter-home-exact.png backdrop, clickable button profile capsule, visible +500 XP Claim Gift chest, single-row event highlight chips, seamless golden eagle crest, single-line PLAY NOW buttons, and crisp spacing above solid 5-tab bottom nav",
+    "releasedAt":  "2026-12-23T08:38:01Z"
 }
