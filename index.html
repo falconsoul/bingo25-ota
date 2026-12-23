@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.54",
+      currentVersion: "1.6.55",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -3640,38 +3640,38 @@
       align-items: center;
       gap: 5px;
     }
+    /* Unified Winter Event Package Controls & Chest Open Animation */
+    @keyframes falconChestOpenPop {
+      0% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 4px 10px rgba(245,158,11,0.45)); }
+      35% { transform: scale(1.26) rotate(-8deg); filter: drop-shadow(0 0 22px rgba(253,224,71,0.95)); }
+      65% { transform: scale(1.18) rotate(6deg); opacity: 1; }
+      100% { transform: scale(0.2) translateY(-18px); opacity: 0; }
+    }
     body.theme-winter .winter-layer-gift {
       display: flex !important;
       position: relative !important;
       z-index: 6;
       flex-direction: row !important;
       align-items: center !important;
-      justify-content: flex-end !important;
-      gap: 2px !important;
+      justify-content: center !important;
       background: transparent !important;
       border: none !important;
       box-shadow: none !important;
       padding: 0 !important;
       margin-top: 2px;
-      filter: drop-shadow(0 4px 10px rgba(245, 158, 11, 0.35));
+      cursor: pointer;
+      filter: drop-shadow(0 4px 12px rgba(245, 158, 11, 0.52));
     }
-    body.theme-winter .winter-layer-gift .winter-gift-text-col {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      background: rgba(11, 24, 42, 0.9);
-      border: 1.5px solid #f7c952;
-      border-radius: 10px;
-      padding: 2px 5px;
-      margin-right: -6px;
-      margin-top: 12px;
-      z-index: 2;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+    body.theme-winter .winter-layer-gift[data-claimed="true"] {
+      display: none !important;
+    }
+    body.theme-winter .winter-layer-gift.chest-opening {
+      animation: falconChestOpenPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+      pointer-events: none;
     }
     body.theme-winter .winter-layer-gift .winter-gift-chest-img {
-      width: 60px !important;
-      height: 52px !important;
+      width: 66px !important;
+      height: 57px !important;
       object-fit: contain !important;
       display: block !important;
       border: none !important;
@@ -3679,6 +3679,75 @@
       background: transparent !important;
       position: relative;
       z-index: 1;
+    }
+    /* Hide individual winter sub-layers when toggled off or when event ended */
+    body.winter-no-bg #winter-home-art-bg,
+    body.winter-event-ended #winter-home-art-bg {
+      display: none !important;
+    }
+    body.winter-no-bells .winter-bell-btn,
+    body.winter-no-bells .winter-sway-garland,
+    body.winter-event-ended .winter-bell-btn,
+    body.winter-event-ended .winter-sway-garland {
+      display: none !important;
+    }
+    body.winter-no-snow #falcon-winter-fx,
+    body.winter-event-ended #falcon-winter-fx {
+      display: none !important;
+    }
+    body.winter-no-frames .winter-layer-profile,
+    body.winter-event-ended .winter-layer-profile {
+      background: linear-gradient(135deg, rgba(24, 14, 62, 0.94), rgba(38, 22, 88, 0.92)) !important;
+      border: 1.5px solid rgba(245, 158, 11, 0.55) !important;
+      border-radius: 14px !important;
+      padding: 6px 10px !important;
+    }
+    body.winter-event-ended .winter-layer-topbtns {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      gap: 5px !important;
+    }
+    body.winter-event-ended #home-profile-bar {
+      width: auto !important;
+      max-width: 224px !important;
+    }
+    body.winter-no-frames #home-live-event-banner,
+    body.winter-no-frames #daily-quests-card,
+    body.winter-no-frames #home-card-bingo,
+    body.winter-no-frames #home-card-ludo,
+    body.winter-no-frames #home-card-snakes,
+    body.winter-event-ended #daily-quests-card,
+    body.winter-event-ended #home-card-bingo,
+    body.winter-event-ended #home-card-ludo,
+    body.winter-event-ended #home-card-snakes {
+      background: linear-gradient(135deg, rgba(34, 18, 88, 0.94), rgba(20, 12, 56, 0.95)) !important;
+      border: 1.5px solid rgba(245, 158, 11, 0.35) !important;
+      border-radius: 14px !important;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35) !important;
+      filter: none !important;
+    }
+    body.winter-no-frames .winter-layer-card,
+    body.winter-event-ended .winter-layer-card {
+      padding: 8px 12px !important;
+    }
+    body.winter-no-frames .winter-layer-card img.winter-card-legacy-thumb,
+    body.winter-event-ended .winter-layer-card img.winter-card-legacy-thumb {
+      display: block !important;
+      width: 56px !important;
+      height: 42px !important;
+    }
+    body.winter-event-ended #home-event-status-pill,
+    body.winter-event-ended #home-live-event-banner,
+    body.winter-event-ended .winter-event-pills,
+    body.winter-event-ended #home-hero-gift-btn,
+    body.winter-event-ended #store-winter-gift-card,
+    body.winter-event-ended #store-winter-theme-btn,
+    body.winter-event-ended .winter-aurora {
+      display: none !important;
+    }
+    body.winter-event-ended #home-screen {
+      background: var(--bg-app) !important;
     }
     body.theme-winter .winter-layer-emblem {
       position: relative !important;
@@ -4333,14 +4402,10 @@
               <span id="home-notif-badge" class="seat-badge live" style="display:none; position:absolute; top:-4px; right:-4px; font-size:0.55rem; padding:1px 4px;">0</span>
             </button>
           </div>
-          <button type="button" id="home-hero-gift-btn" data-ui-key="home.heroGiftBtn" class="winter-gift-hero winter-layer-gift" onclick="FalconNotifications.claimActiveEventGift()" title="Claim Event Gift">
+          <button type="button" id="home-hero-gift-btn" data-ui-key="home.heroGiftBtn" class="winter-gift-hero winter-layer-gift" onclick="FalconWinterEvent.claimChest()" title="Open Winter Gift Chest" aria-label="Open Winter Gift Chest">
             <span class="winter-chest-glint g1" aria-hidden="true"></span>
             <span class="winter-chest-glint g2" aria-hidden="true"></span>
-            <div class="winter-gift-text-col">
-              <span id="home-hero-gift-xp" class="winter-gift-xp">+500 XP</span>
-              <span class="winter-gift-cta" style="font-size:0.56rem; padding:1px 6px;">Claim Gift</span>
-            </div>
-            <img src="assets/ui-gift-chest.png" alt="Gift Chest" class="winter-gift-chest-img" onerror="this.onerror=null;this.src='assets/gift-chest.png';" />
+            <img src="assets/ui-gift-chest.png" alt="Winter Gift Chest" class="winter-gift-chest-img" onerror="this.onerror=null;this.src='assets/gift-chest.png';" />
           </button>
         </div>
       </div>
@@ -5308,12 +5373,16 @@
           <button type="button" onclick="FalconNavStack.closeTopModal()" class="close-btn">✕</button>
         </div>
         <div style="overflow-y:auto; display:flex; flex-direction:column; gap:10px; padding-bottom:8px;">
-          <div data-ui-key="store.giftCard" style="padding:12px; border-radius:14px; background:linear-gradient(135deg, rgba(247,201,82,0.18), rgba(16,45,74,0.9)); border:1.5px solid rgba(247,201,82,0.55); display:flex; align-items:center; justify-content:space-between; gap:10px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; padding:9px 12px; border-radius:12px; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.4);">
+            <span style="font-size:0.78rem; font-weight:800; color:#fde68a;">Store Coins</span>
+            <span id="store-coins-balance" style="font-size:0.9rem; font-weight:900; color:#fef08a; font-variant-numeric:tabular-nums;">0</span>
+          </div>
+          <div id="store-winter-gift-card" data-ui-key="store.giftCard" style="padding:12px; border-radius:14px; background:linear-gradient(135deg, rgba(247,201,82,0.18), rgba(16,45,74,0.9)); border:1.5px solid rgba(247,201,82,0.55); display:flex; align-items:center; justify-content:space-between; gap:10px;">
             <div>
               <div style="font-size:0.86rem; font-weight:900; color:#fde68a;">Winter Festival Gift</div>
-              <div style="font-size:0.7rem; color:var(--text-secondary);">Claim bonus XP during active Winter Festival</div>
+              <div style="font-size:0.7rem; color:var(--text-secondary);">One-time bonus reward during active Winter Festival</div>
             </div>
-            <button type="button" onclick="FalconNotifications.claimActiveEventGift()" class="btn btn-amber" style="padding:7px 12px; font-size:0.74rem; flex-shrink:0;">Claim Gift</button>
+            <button type="button" onclick="FalconWinterEvent.claimChest()" class="btn btn-amber" style="padding:7px 12px; font-size:0.74rem; flex-shrink:0;">Open Chest</button>
           </div>
           <div data-ui-key="store.chestCard" style="padding:12px; border-radius:14px; background:var(--surface-card); border:1px solid var(--border-subtle); display:flex; align-items:center; justify-content:space-between; gap:10px;">
             <div>
@@ -5325,7 +5394,7 @@
           <div style="padding:12px; border-radius:14px; background:var(--surface-card); border:1px solid var(--border-subtle);">
             <div style="font-size:0.8rem; font-weight:900; margin-bottom:8px;">App Themes</div>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-              <button type="button" onclick="setBoardTheme('winter')" class="btn btn-primary" style="padding:8px; font-size:0.74rem; grid-column:1 / -1;">Winter Festival (Active)</button>
+              <button type="button" id="store-winter-theme-btn" onclick="setBoardTheme('winter')" class="btn btn-primary" style="padding:8px; font-size:0.74rem; grid-column:1 / -1;">Winter Festival (Active)</button>
               <button type="button" onclick="setBoardTheme('saga')" class="btn btn-ghost" style="padding:7px; font-size:0.72rem;">Royal Saga</button>
               <button type="button" onclick="setBoardTheme('emerald')" class="btn btn-ghost" style="padding:7px; font-size:0.72rem;">Midnight Emerald</button>
               <button type="button" onclick="setBoardTheme('obsidian')" class="btn btn-ghost" style="padding:7px; font-size:0.72rem;">Royal Obsidian</button>
@@ -6065,6 +6134,7 @@
       fastestWin: null,
       totalLinesCleared: 0,
       xp: 0,
+      coins: 0,
       gamesPlayed: 0,
       unlockedAchievements: [],
       history: []
@@ -6258,9 +6328,217 @@
           }
         },
         "elements": {}
+      },
+      "winterEvent": {
+        "id": "winter_festival_2026",
+        "status": "live",
+        "title": "Winter Festival",
+        "snowEnabled": true,
+        "snowCount": 34,
+        "bellsEnabled": true,
+        "bellsCount": 2,
+        "backgroundEnabled": true,
+        "framesEnabled": true,
+        "chest": {
+          "enabled": true,
+          "rewardType": "xp",
+          "rewardAmount": 500,
+          "oneTimeClaim": true
+        }
       }
     };
     window.FALCON_STUDIO_CONFIG = FALCON_STUDIO_CONFIG;
+
+    const FalconWinterEvent = {
+      STORAGE_KEY: 'falcon_winter_chest_claimed_v1',
+      getConfig() {
+        const cfg = (FALCON_STUDIO_CONFIG && FALCON_STUDIO_CONFIG.winterEvent) || {};
+        const chest = cfg.chest || {};
+        return {
+          id: String(cfg.id || 'winter_festival_2026'),
+          status: cfg.status === 'ended' ? 'ended' : 'live',
+          title: String(cfg.title || 'Winter Festival'),
+          snowEnabled: cfg.snowEnabled !== false,
+          snowCount: Math.max(0, Math.min(120, Math.round(Number(cfg.snowCount ?? 34)))),
+          bellsEnabled: cfg.bellsEnabled !== false,
+          bellsCount: Math.max(0, Math.min(2, Math.round(Number(cfg.bellsCount ?? 2)))),
+          backgroundEnabled: cfg.backgroundEnabled !== false,
+          framesEnabled: cfg.framesEnabled !== false,
+          chest: {
+            enabled: chest.enabled !== false,
+            rewardType: chest.rewardType === 'coins' ? 'coins' : 'xp',
+            rewardAmount: Math.max(0, Math.min(100000, Math.round(Number(chest.rewardAmount ?? 500)))),
+            oneTimeClaim: true
+          }
+        };
+      },
+      isLive() {
+        return this.getConfig().status === 'live';
+      },
+      _getClaimedMap() {
+        try { return JSON.parse(localStorage.getItem(this.STORAGE_KEY) || '{}') || {}; } catch (e) { return {}; }
+      },
+      hasClaimedChest(evId) {
+        const id = evId || this.getConfig().id;
+        const map = this._getClaimedMap();
+        if (map[id]) return true;
+        try {
+          const arr = JSON.parse(localStorage.getItem('falcon_claimed_event_gifts_v1') || '[]');
+          return Array.isArray(arr) && arr.includes(id);
+        } catch (e) { return false; }
+      },
+      _markChestClaimed(evId) {
+        const map = this._getClaimedMap();
+        map[evId] = Date.now();
+        try { localStorage.setItem(this.STORAGE_KEY, JSON.stringify(map)); } catch (e) {}
+        try {
+          const prev = JSON.parse(localStorage.getItem('falcon_claimed_event_gifts_v1') || '[]');
+          const arr = Array.isArray(prev) ? prev : [];
+          if (!arr.includes(evId)) arr.push(evId);
+          localStorage.setItem('falcon_claimed_event_gifts_v1', JSON.stringify(arr));
+        } catch (e) {}
+      },
+      apply() {
+        const we = this.getConfig();
+        const live = we.status === 'live';
+        const html = document.documentElement;
+        const body = document.body;
+
+        if (live) {
+          html.setAttribute('data-winter-event', 'true');
+          body.setAttribute('data-winter-event', 'true');
+          body.classList.add('winter-event-active');
+          body.classList.remove('winter-event-ended');
+          body.classList.toggle('winter-no-bg', !we.backgroundEnabled);
+          body.classList.toggle('winter-no-frames', !we.framesEnabled);
+          body.classList.toggle('winter-no-bells', !we.bellsEnabled || we.bellsCount <= 0);
+          body.classList.toggle('winter-no-snow', !we.snowEnabled || we.snowCount <= 0);
+        } else {
+          html.removeAttribute('data-winter-event');
+          body.removeAttribute('data-winter-event');
+          body.classList.remove('winter-event-active', 'winter-no-bg', 'winter-no-frames', 'winter-no-bells', 'winter-no-snow', 'theme-winter');
+          html.classList.remove('theme-winter');
+          body.classList.add('winter-event-ended');
+          // Hard gate: force non-winter theme if currently on winter
+          if (state && state.theme === 'winter') {
+            state.theme = 'saga';
+            try { localStorage.setItem('bingo25_board_theme', 'saga'); } catch (e) {}
+            if (typeof applyThemeClass === 'function') applyThemeClass();
+          }
+        }
+
+        // Control bell count (0, 1, or 2)
+        const leftBell = document.querySelector('.winter-bell-btn.left');
+        const rightBell = document.querySelector('.winter-bell-btn.right');
+        if (leftBell) leftBell.style.display = (live && we.bellsEnabled && we.bellsCount >= 1) ? '' : 'none';
+        if (rightBell) rightBell.style.display = (live && we.bellsEnabled && we.bellsCount >= 2) ? '' : 'none';
+
+        // Interactive one-time chest visibility
+        const chestBtn = document.getElementById('home-hero-gift-btn');
+        if (chestBtn) {
+          const claimed = this.hasClaimedChest(we.id);
+          const showChest = live && we.chest.enabled && we.chest.rewardAmount > 0 && !claimed;
+          chestBtn.dataset.claimed = claimed ? 'true' : 'false';
+          chestBtn.classList.remove('chest-opening');
+          chestBtn.style.display = showChest ? 'flex' : 'none';
+        }
+
+        // Sync live event title & restore banner display when live
+        const evStatus = document.getElementById('home-event-status-pill');
+        if (evStatus) evStatus.textContent = live ? `● ${we.title.toUpperCase()} • ACTIVE` : '';
+        const evBanner = document.getElementById('home-live-event-banner');
+        if (evBanner) {
+          if (live && (!FALCON_STUDIO_CONFIG.featureFlags || FALCON_STUDIO_CONFIG.featureFlags.eventsBannerEnabled !== false)) {
+            evBanner.style.display = 'flex';
+          } else {
+            evBanner.style.display = 'none';
+          }
+        }
+
+        // Hide/show Store Winter Event items
+        const storeGift = document.getElementById('store-winter-gift-card');
+        if (storeGift) storeGift.style.display = (live && we.chest.enabled && !this.hasClaimedChest(we.id)) ? 'flex' : 'none';
+        const storeWinTheme = document.getElementById('store-winter-theme-btn');
+        if (storeWinTheme) storeWinTheme.style.display = live ? '' : 'none';
+
+        // Sync snow pool & FX engine
+        if (window.FalconFXEngine) {
+          if (typeof window.FalconFXEngine.syncSnowCount === 'function') {
+            window.FalconFXEngine.syncSnowCount(live && we.snowEnabled ? we.snowCount : 0);
+          }
+          if (!live || (!we.snowEnabled && !we.backgroundEnabled)) {
+            if (typeof window.FalconFXEngine.stopAndClear === 'function') window.FalconFXEngine.stopAndClear();
+          } else if (typeof window.FalconFXEngine.ensureRunning === 'function') {
+            window.FalconFXEngine.ensureRunning();
+          }
+        }
+        // Update Store Coins UI
+        const coinsEl = document.getElementById('store-coins-balance');
+        if (coinsEl) coinsEl.textContent = String((offlineStats && offlineStats.coins) || 0);
+      },
+      async claimChest() {
+        const we = this.getConfig();
+        if (we.status !== 'live') {
+          showToast('Winter Event has ended.');
+          return false;
+        }
+        if (!we.chest.enabled || we.chest.rewardAmount <= 0) return false;
+        if (this.hasClaimedChest(we.id)) {
+          showToast('Winter chest already claimed!');
+          this.apply();
+          return false;
+        }
+        const chestBtn = document.getElementById('home-hero-gift-btn');
+        this._markChestClaimed(we.id);
+
+        const amt = we.chest.rewardAmount;
+        if (we.chest.rewardType === 'coins') {
+          offlineStats.coins = (offlineStats.coins || 0) + amt;
+          showToast(`Claimed +${amt} Store Coins!`);
+        } else {
+          offlineStats.xp = (offlineStats.xp || 0) + amt;
+          showToast(`Claimed +${amt} XP!`);
+        }
+        saveOfflineStats();
+        updateXPBar();
+
+        if (typeof BingoAudioFX !== 'undefined' && typeof BingoAudioFX.playBellJingle === 'function') {
+          BingoAudioFX.playBellJingle();
+        }
+        if (chestBtn) {
+          if (window.FalconFXEngine) {
+            window.FalconFXEngine.emitFromElement(chestBtn, 'burst', '#fde047', 18);
+          }
+          chestBtn.classList.add('chest-opening');
+          setTimeout(() => {
+            chestBtn.style.display = 'none';
+            chestBtn.dataset.claimed = 'true';
+            chestBtn.classList.remove('chest-opening');
+          }, 460);
+        }
+        const storeGift = document.getElementById('store-winter-gift-card');
+        if (storeGift) storeGift.style.display = 'none';
+
+        (async () => {
+          try {
+            const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
+            if (db && typeof BingoAuth !== 'undefined') {
+              const fbUser = await BingoAuth.ensureFirebaseAuth();
+              if (fbUser && fbUser.uid) {
+                const claimed = Object.keys(this._getClaimedMap());
+                await db.collection('users').doc(fbUser.uid).set({
+                  claimedEventGifts: claimed,
+                  xp: offlineStats.xp || 0,
+                  coins: offlineStats.coins || 0
+                }, { merge: true }).catch(() => {});
+              }
+            }
+          } catch (e) {}
+        })();
+        return true;
+      }
+    };
+    window.FalconWinterEvent = FalconWinterEvent;
 
     function applyFalconUiOverrides(cfg) {
       const ov = (cfg && cfg.uiOverrides) || {};
@@ -6358,8 +6636,17 @@
 
     function applyStudioConfig(incoming) {
       if (!incoming || typeof incoming !== 'object') return;
-      ['botAI', 'bingoBots', 'snakesBots', 'uiText', 'visualsAudio', 'featureFlags', 'notifRules'].forEach(sec => {
+      ['botAI', 'bingoBots', 'snakesBots', 'uiText', 'visualsAudio', 'featureFlags', 'notifRules', 'winterEvent'].forEach(sec => {
         if (incoming[sec] && typeof incoming[sec] === 'object') {
+          if (sec === 'winterEvent') {
+            FALCON_STUDIO_CONFIG.winterEvent = FALCON_STUDIO_CONFIG.winterEvent || {};
+            const { chest, ...weRest } = incoming.winterEvent;
+            Object.assign(FALCON_STUDIO_CONFIG.winterEvent, weRest);
+            if (chest && typeof chest === 'object') {
+              FALCON_STUDIO_CONFIG.winterEvent.chest = Object.assign({}, FALCON_STUDIO_CONFIG.winterEvent.chest || {}, chest);
+            }
+            return;
+          }
           if (sec === 'botAI' && incoming.botAI.colorWeights) {
             Object.assign(FALCON_STUDIO_CONFIG.botAI.colorWeights, incoming.botAI.colorWeights);
           }
@@ -6458,6 +6745,9 @@
         aiStyleEl.textContent = '';
       }
       applyFalconUiOverrides(FALCON_STUDIO_CONFIG);
+      if (typeof FalconWinterEvent !== 'undefined' && typeof FalconWinterEvent.apply === 'function') {
+        FalconWinterEvent.apply();
+      }
     }
     window.applyStudioConfig = applyStudioConfig;
 
@@ -7195,6 +7485,7 @@
               fastestWin: parsed.fastestWin || null,
               totalLinesCleared: parsed.totalLinesCleared || 0,
               xp: parsed.xp || 0,
+              coins: Number(parsed.coins) || 0,
               gamesPlayed: parsed.gamesPlayed || 0,
               arcadeWins: normAw,
               ludoCaptures: Number(parsed.ludoCaptures) || 0,
@@ -7232,6 +7523,8 @@
         homeRing.style.strokeDashoffset = String(circumference - (circumference * progressPct) / 100);
       }
       if (homeWs) homeWs.textContent = `${offlineStats.bestStreak} Streak · ${offlineStats.wins[0] || 0} Wins`;
+      const coinsEl = document.getElementById('store-coins-balance');
+      if (coinsEl) coinsEl.textContent = String(offlineStats.coins || 0);
     }
 
     function downloadOfflineFile() {
@@ -7472,10 +7765,16 @@
       if (themeId === 'classic') return 'daylight';
       if (themeId === 'royal') return 'obsidian';
       if (themeId === 'mint') return 'emerald';
-      return THEME_META[themeId] ? themeId : 'winter';
+      const winterLive = (typeof FalconWinterEvent === 'undefined') ? true : FalconWinterEvent.isLive();
+      if (themeId === 'winter' && !winterLive) return 'saga';
+      return THEME_META[themeId] ? themeId : (winterLive ? 'winter' : 'saga');
     }
 
     function setBoardTheme(themeId) {
+      if (themeId === 'winter' && typeof FalconWinterEvent !== 'undefined' && !FalconWinterEvent.isLive()) {
+        showToast('Winter Festival event has ended.');
+        themeId = 'saga';
+      }
       const normalized = normalizeThemeId(themeId);
       state.theme = normalized;
       try { localStorage.setItem('bingo25_board_theme', normalized); } catch (e) {}
@@ -7489,8 +7788,9 @@
     }
 
     function applyThemeClass() {
+      const winterLive = (typeof FalconWinterEvent === 'undefined') ? true : FalconWinterEvent.isLive();
       try {
-        if (!localStorage.getItem('falcon_winter_default_v1') && FALCON_STUDIO_CONFIG.visualsAudio && FALCON_STUDIO_CONFIG.visualsAudio.defaultTheme === 'winter') {
+        if (winterLive && !localStorage.getItem('falcon_winter_default_v1') && FALCON_STUDIO_CONFIG.visualsAudio && FALCON_STUDIO_CONFIG.visualsAudio.defaultTheme === 'winter') {
           localStorage.setItem('falcon_winter_default_v1', '1');
           localStorage.setItem('bingo25_board_theme', 'winter');
           state.theme = 'winter';
@@ -7498,7 +7798,8 @@
         const saved = localStorage.getItem('bingo25_board_theme');
         if (saved && !state.theme) state.theme = saved;
       } catch (e) {}
-      const activeTheme = normalizeThemeId(state.theme);
+      let activeTheme = normalizeThemeId(state.theme);
+      if (activeTheme === 'winter' && !winterLive) activeTheme = 'saga';
       state.theme = activeTheme;
       document.documentElement.setAttribute('data-theme', activeTheme);
       document.documentElement.classList.remove('theme-winter', 'theme-emerald', 'theme-obsidian', 'theme-neon', 'theme-daylight');
@@ -15684,6 +15985,9 @@
       },
 
       async claimActiveEventGift() {
+        if (typeof FalconWinterEvent !== 'undefined') {
+          return FalconWinterEvent.claimChest();
+        }
         const ev = this.activeEvent;
         if (!ev || !this.isEventCurrentlyActive(ev)) return;
         const amt = Number(ev.xpGiftAmount) || 0;
@@ -15801,6 +16105,14 @@
       },
 
       renderHomeEventBanner(ev) {
+        if (typeof FalconWinterEvent !== 'undefined' && !FalconWinterEvent.isLive()) {
+          this.activeEvent = null;
+          const b = document.getElementById('home-live-event-banner');
+          if (b) b.style.display = 'none';
+          const hgb = document.getElementById('home-hero-gift-btn');
+          if (hgb) hgb.style.display = 'none';
+          return;
+        }
         const valid = this.isEventCurrentlyActive(ev) ? ev : null;
         this.activeEvent = valid;
         const box = document.getElementById('home-live-event-banner');
@@ -15856,7 +16168,11 @@
             }
           }
           if (heroGiftBtn) {
-            if (showGift) {
+            if (typeof FalconWinterEvent !== 'undefined') {
+              const we = FalconWinterEvent.getConfig();
+              const showChest = we.status === 'live' && we.chest.enabled && we.chest.rewardAmount > 0 && !FalconWinterEvent.hasClaimedChest(we.id);
+              heroGiftBtn.style.display = showChest ? 'flex' : 'none';
+            } else if (showGift) {
               if (heroGiftXp) heroGiftXp.textContent = `+${amt} XP`;
               heroGiftBtn.style.display = 'flex';
             } else {
@@ -16165,16 +16481,25 @@
           };
           resize();
           window.addEventListener('resize', resize);
-          this._flakes = Array.from({ length: 34 }, (_, i) => ({
-            x: Math.random() * window.innerWidth,
-            y: Math.random() * window.innerHeight,
-            r: (i % 3 === 0) ? 2.3 : (i % 2 === 0 ? 1.5 : 1.0),
-            vy: 20 + (i % 4) * 13,
-            vx: -12 + Math.random() * 24,
-            op: 0.28 + (i % 5) * 0.1,
-            phase: Math.random() * Math.PI * 2,
-            fromPine: i >= 26
-          }));
+          const makeFlakes = (count) => {
+            const n = Math.max(0, Math.min(120, Math.round(Number(count) || 0)));
+            return Array.from({ length: n }, (_, i) => ({
+              x: Math.random() * window.innerWidth,
+              y: Math.random() * window.innerHeight,
+              r: (i % 3 === 0) ? 2.3 : (i % 2 === 0 ? 1.5 : 1.0),
+              vy: 20 + (i % 4) * 13,
+              vx: -12 + Math.random() * 24,
+              op: 0.28 + (i % 5) * 0.1,
+              phase: Math.random() * Math.PI * 2,
+              fromPine: i >= Math.floor(n * 0.72)
+            }));
+          };
+          const initWe = (typeof FalconWinterEvent !== 'undefined') ? FalconWinterEvent.getConfig() : { snowCount: 34 };
+          this._flakes = makeFlakes(initWe.snowCount);
+          this.syncSnowCount = (count) => {
+            const n = Math.max(0, Math.min(120, Math.round(Number(count) || 0)));
+            if (this._flakes.length !== n) this._flakes = makeFlakes(n);
+          };
           this._sparkles = Array.from({ length: 9 }, () => ({
             x: window.innerWidth * (0.18 + Math.random() * 0.64),
             y: 65 + Math.random() * 135,
@@ -16188,7 +16513,8 @@
 
           const tick = (now) => {
             if (!this._running) return;
-            if (prefersReduced() || !document.body.classList.contains('theme-winter') || document.visibilityState === 'hidden') {
+            const winterOk = (typeof FalconWinterEvent === 'undefined') ? true : FalconWinterEvent.isLive();
+            if (prefersReduced() || !winterOk || !document.body.classList.contains('theme-winter') || document.visibilityState === 'hidden') {
               this._running = false;
               this._raf = null;
               ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
@@ -16200,10 +16526,11 @@
             ctx.clearRect(0, 0, w, h);
 
             const vaFx = (FALCON_STUDIO_CONFIG && FALCON_STUDIO_CONFIG.visualsAudio) || {};
+            const weFx = (typeof FalconWinterEvent !== 'undefined') ? FalconWinterEvent.getConfig() : { snowEnabled: true, snowCount: 34 };
             const fxIntensity = Math.max(0, Math.min(1.5, Number(vaFx.animationIntensity ?? 1)));
-            const showAurora = vaFx.fxAurora !== false && fxIntensity > 0;
-            const showSnow = vaFx.fxSnow !== false && fxIntensity > 0;
-            const showFirecrackers = vaFx.fxFirecrackers !== false && fxIntensity > 0;
+            const showAurora = winterOk && vaFx.fxAurora !== false && fxIntensity > 0;
+            const showSnow = winterOk && weFx.snowEnabled && weFx.snowCount > 0 && vaFx.fxSnow !== false && fxIntensity > 0;
+            const showFirecrackers = winterOk && vaFx.fxFirecrackers !== false && fxIntensity > 0;
 
             // 1. Undulating northern-lights aurora ribbons behind the crest
             if (showAurora) {
@@ -16341,7 +16668,8 @@
           };
 
           const start = () => {
-            if (this._running || document.visibilityState === 'hidden' || prefersReduced()) return;
+            const winterOk = (typeof FalconWinterEvent === 'undefined') ? true : FalconWinterEvent.isLive();
+            if (!winterOk || this._running || document.visibilityState === 'hidden' || prefersReduced()) return;
             document.body.classList.remove('fx-paused');
             this._lastNow = performance.now();
             this._running = true;
@@ -16352,6 +16680,9 @@
             document.body.classList.add('fx-paused');
             if (this._raf) { cancelAnimationFrame(this._raf); this._raf = null; }
           };
+          this.ensureRunning = start;
+          this.stopAndClear = () => { stop(); ctx.clearRect(0, 0, window.innerWidth, window.innerHeight); };
+          FalconWinterEvent.apply();
           document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible') start();
             else stop();
