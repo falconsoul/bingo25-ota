@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.48",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.48/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.48/index.html",
-    "notes":  "Winter Festival live motion \u0026 app-wide polish: interactive swinging holiday bells with synthesized jingle chime, swaying fairy-light garland, pine-shedding snow, undulating aurora, interval firecracker bursts behind crest, pulsing +500 XP chest glow with coin/gem glints, visibilitychange/pagehide/reduced-motion pause, glowing gold-shimmer 5-tab bottom bar, and consistent Winter theme \u0026 safe-area insets across modals and game views",
-    "releasedAt":  "2026-12-23T10:40:08Z"
+    "version":  "1.6.49",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.49/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.49/index.html",
+    "notes":  "Dedicated transparent PNG UI sprites: 3D golden swinging bells (ui-bell.png), frosted holly corners (ui-holly.png), snow-dusted pine garland (ui-pine-garland.png), and crisp badge PNGs (ui-xp-star.png, ui-gift-badge.png, ui-trophy-badge.png, ui-key-badge.png) with preload + CDN/SVG error fallback and live motion",
+    "releasedAt":  "2026-12-23T12:11:31Z"
 }

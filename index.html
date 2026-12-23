@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.48",
+      currentVersion: "1.6.49",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -3701,13 +3701,45 @@
       justify-content: center !important;
       overflow: visible !important;
     }
-    body.theme-winter .winter-layer-card img {
+    body.theme-winter .winter-layer-card img:not(.winter-holly-corner) {
       opacity: 1 !important;
       width: 60px !important;
       height: 45px !important;
       border-radius: 9px !important;
       border: 1.5px solid rgba(247, 201, 82, 0.72) !important;
       object-fit: cover !important;
+    }
+    img.winter-holly-corner {
+      width: 30px !important;
+      height: 22px !important;
+      object-fit: contain !important;
+      border: none !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+    }
+    img.winter-bell-img {
+      width: 34px;
+      height: 42px;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+    }
+    img.winter-garland-img {
+      width: 100%;
+      height: 24px;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+    }
+    img.winter-chip-ico {
+      width: 14px;
+      height: 14px;
+      object-fit: contain;
+      display: block;
+      flex-shrink: 0;
     }
     body.theme-winter .winter-layer-join {
       position: relative !important;
@@ -4241,28 +4273,16 @@
         </div>
       </div>
 
-      <!-- Glossy 3D FALCON GAMES Emblem + Golden Eagle Crest + Interactive Swinging Bells -->
+      <!-- Glossy 3D FALCON GAMES Emblem + Golden Eagle Crest + Interactive Swinging Bell & Garland Images -->
       <div class="bingo-emblem-card winter-layer-emblem" data-ui-key="home.emblemCard" style="padding:0 8px; overflow:visible;">
-        <div class="winter-sway-garland" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="winter-sway-garland" aria-hidden="true" style="height:24px; top:-6px; left:22px; right:22px;">
+          <img src="assets/ui-pine-garland.png" alt="" class="winter-garland-img" />
+        </div>
         <button type="button" class="winter-bell-btn left" onclick="ringWinterBell(this)" aria-label="Ring Holiday Bell" title="Ring Bell">
-          <svg viewBox="0 0 36 42" width="32" height="38" aria-hidden="true">
-            <path d="M18 2v4" stroke="#fde68a" stroke-width="2.4" stroke-linecap="round"/>
-            <path d="M10 9c4-3 12-3 16 0" stroke="#dc2626" stroke-width="3.2" stroke-linecap="round" fill="none"/>
-            <circle cx="18" cy="7" r="2.8" fill="#ef4444" stroke="#fef08a" stroke-width="1"/>
-            <path d="M18 9c-5.5 0-9.5 4.8-10 12.2-.3 4.6-2 7.5-3.4 9.5-.5.8.1 1.8 1 1.8h24.8c.9 0 1.5-1 .9-1.8-1.4-2-3.1-4.9-3.4-9.5C27.5 13.8 23.5 9 18 9z" fill="#f59e0b" stroke="#fef3c7" stroke-width="1.4"/>
-            <path d="M14 14c-1.5 2.5-2.2 6-2.4 10.2" stroke="#fef08a" stroke-width="2" stroke-linecap="round" opacity="0.7" fill="none"/>
-            <circle cx="18" cy="34.5" r="3.2" fill="#fde047" stroke="#92400e" stroke-width="1.1"/>
-          </svg>
+          <img src="assets/ui-bell.png" alt="" class="winter-bell-img" />
         </button>
         <button type="button" class="winter-bell-btn right" onclick="ringWinterBell(this)" aria-label="Ring Holiday Bell" title="Ring Bell">
-          <svg viewBox="0 0 36 42" width="32" height="38" aria-hidden="true">
-            <path d="M18 2v4" stroke="#fde68a" stroke-width="2.4" stroke-linecap="round"/>
-            <path d="M10 9c4-3 12-3 16 0" stroke="#dc2626" stroke-width="3.2" stroke-linecap="round" fill="none"/>
-            <circle cx="18" cy="7" r="2.8" fill="#ef4444" stroke="#fef08a" stroke-width="1"/>
-            <path d="M18 9c-5.5 0-9.5 4.8-10 12.2-.3 4.6-2 7.5-3.4 9.5-.5.8.1 1.8 1 1.8h24.8c.9 0 1.5-1 .9-1.8-1.4-2-3.1-4.9-3.4-9.5C27.5 13.8 23.5 9 18 9z" fill="#f59e0b" stroke="#fef3c7" stroke-width="1.4"/>
-            <path d="M14 14c-1.5 2.5-2.2 6-2.4 10.2" stroke="#fef08a" stroke-width="2" stroke-linecap="round" opacity="0.7" fill="none"/>
-            <circle cx="18" cy="34.5" r="3.2" fill="#fde047" stroke="#92400e" stroke-width="1.1"/>
-          </svg>
+          <img src="assets/ui-bell.png" alt="" class="winter-bell-img" />
         </button>
         <button type="button" onclick="openRulesSheet()" class="emblem-rules-btn" title="How to Play" aria-label="How to Play" style="z-index:4;">?</button>
         <div class="emblem-lasers" aria-hidden="true">
@@ -4300,15 +4320,15 @@
         </div>
       </div>
       <div class="winter-event-pills" style="margin-top:0;">
-        <span class="winter-ev-chip chip-xp" style="display:inline-flex; align-items:center; gap:4px;"><svg viewBox="0 0 24 24" width="11" height="11" fill="#fde047"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01z"/></svg>+2x XP BOOST</span>
-        <span class="winter-ev-chip chip-gift" style="display:inline-flex; align-items:center; gap:4px;"><svg viewBox="0 0 24 24" width="11" height="11" fill="#fde047"><path d="M20 6h-2.18A3 3 0 0 0 12 4.35 3 3 0 0 0 6.18 6H4c-1.1 0-2 .9-2 2v3h20V8c0-1.1-.9-2-2-2zM3 13v7c0 1.1.9 2 2 2h6v-9H3zm10 0v9h6c1.1 0 2-.9 2-2v-7h-8z"/></svg>SPECIAL GIFTS</span>
-        <span class="winter-ev-chip chip-lb" style="display:inline-flex; align-items:center; gap:4px;"><svg viewBox="0 0 24 24" width="11" height="11" fill="#fde047"><path d="M7 4h10v5a5 5 0 0 1-10 0V4zM8 21h8M12 14v7"/></svg>LIVE LEADERBOARD</span>
+        <span class="winter-ev-chip chip-xp" style="display:inline-flex; align-items:center; gap:4px;"><img src="assets/ui-xp-star.png" alt="" class="winter-chip-ico" />+2x XP BOOST</span>
+        <span class="winter-ev-chip chip-gift" style="display:inline-flex; align-items:center; gap:4px;"><img src="assets/ui-gift-badge.png" alt="" class="winter-chip-ico" />SPECIAL GIFTS</span>
+        <span class="winter-ev-chip chip-lb" style="display:inline-flex; align-items:center; gap:4px;"><img src="assets/ui-trophy-badge.png" alt="" class="winter-chip-ico" />LIVE LEADERBOARD</span>
       </div>
 
       <!-- Daily Quests & Mystery Chest -->
       <div class="daily-bingo-card winter-layer-quests" id="daily-quests-card" data-ui-key="home.questsCard">
         <span class="winter-snow-cap" aria-hidden="true"></span>
-        <svg class="winter-holly-corner" viewBox="0 0 36 28" aria-hidden="true"><path d="M6 12 Q18 2 30 8 Q22 18 10 18 Z" fill="#15803d"/><circle cx="18" cy="14" r="3" fill="#dc2626"/><circle cx="23" cy="16" r="2.5" fill="#ef4444"/></svg>
+        <img src="assets/ui-holly.png" alt="" class="winter-holly-corner" aria-hidden="true" />
         <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
           <div style="display:flex; align-items:center; gap:6px;">
             <img src="assets/gift-chest.png" alt="Daily Chest" style="width:18px; height:18px; border-radius:4px; object-fit:cover;" />
@@ -4324,7 +4344,7 @@
       <!-- 3 Unified Winter Festival Game Launch Cards + Join Room -->
       <button type="button" id="home-card-bingo" data-ui-key="home.cardBingo" onclick="openMatchSetup('local', 'bingo')" class="game-select-card primary-game winter-showcase winter-layer-card">
         <span class="winter-snow-cap" aria-hidden="true"></span>
-        <svg class="winter-holly-corner" viewBox="0 0 36 28" aria-hidden="true"><path d="M6 12 Q18 2 30 8 Q22 18 10 18 Z" fill="#15803d"/><circle cx="18" cy="14" r="3" fill="#dc2626"/><circle cx="23" cy="16" r="2.5" fill="#ef4444"/></svg>
+        <img src="assets/ui-holly.png" alt="" class="winter-holly-corner" aria-hidden="true" />
         <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0;">
           <div style="display:flex; align-items:center; gap:10px; min-width:0;">
             <img src="assets/board-bingo25.png" alt="Bingo 25" style="width:68px; height:51px; border-radius:10px; flex-shrink:0; object-fit:cover;" />
@@ -4339,7 +4359,7 @@
 
       <button type="button" onclick="openMatchSetup('local', 'ludo')" class="game-select-card winter-showcase winter-layer-card" id="home-card-ludo" data-ui-key="home.cardLudo">
         <span class="winter-snow-cap" aria-hidden="true"></span>
-        <svg class="winter-holly-corner" viewBox="0 0 36 28" aria-hidden="true"><path d="M6 12 Q18 2 30 8 Q22 18 10 18 Z" fill="#15803d"/><circle cx="18" cy="14" r="3" fill="#dc2626"/><circle cx="23" cy="16" r="2.5" fill="#ef4444"/></svg>
+        <img src="assets/ui-holly.png" alt="" class="winter-holly-corner" aria-hidden="true" />
         <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0;">
           <div style="display:flex; align-items:center; gap:10px; min-width:0;">
             <img src="assets/board-ludo.png" alt="Ludo" style="width:68px; height:51px; border-radius:10px; flex-shrink:0; object-fit:cover;" />
@@ -4354,7 +4374,7 @@
 
       <button type="button" onclick="openMatchSetup('local', 'snakes')" class="game-select-card winter-showcase winter-layer-card" id="home-card-snakes" data-ui-key="home.cardSnakes">
         <span class="winter-snow-cap" aria-hidden="true"></span>
-        <svg class="winter-holly-corner" viewBox="0 0 36 28" aria-hidden="true"><path d="M6 12 Q18 2 30 8 Q22 18 10 18 Z" fill="#15803d"/><circle cx="18" cy="14" r="3" fill="#dc2626"/><circle cx="23" cy="16" r="2.5" fill="#ef4444"/></svg>
+        <img src="assets/ui-holly.png" alt="" class="winter-holly-corner" aria-hidden="true" />
         <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0;">
           <div style="display:flex; align-items:center; gap:10px; min-width:0;">
             <img src="assets/board-snakes.png" alt="Snakes & Ladders" style="width:68px; height:51px; border-radius:10px; flex-shrink:0; object-fit:cover;" />
@@ -4369,7 +4389,7 @@
 
       <div class="home-join-bar winter-layer-join" data-ui-key="home.joinBar" style="justify-content:space-between;">
         <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
-          <svg class="ico-svg" style="color:#fbbf24;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M21 2l-9.6 9.6M15.5 7.5l3 3"/></svg>
+          <img src="assets/ui-key-badge.png" alt="" style="width:18px; height:18px; object-fit:contain; flex-shrink:0;" />
           <span style="font-family:var(--font-display); font-size:0.65rem; font-weight:900; color:#f8fafc; letter-spacing:0.02em; white-space:nowrap;">JOIN ROOM (6-CHAR CODE)</span>
         </div>
         <div style="display:flex; align-items:center; gap:5px; min-width:0; flex:1; justify-content:flex-end;">
@@ -15781,7 +15801,14 @@
             'assets/gift-chest.png',
             'assets/board-bingo25.png',
             'assets/board-ludo.png',
-            'assets/board-snakes.png'
+            'assets/board-snakes.png',
+            'assets/ui-bell.png',
+            'assets/ui-holly.png',
+            'assets/ui-pine-garland.png',
+            'assets/ui-xp-star.png',
+            'assets/ui-gift-badge.png',
+            'assets/ui-trophy-badge.png',
+            'assets/ui-key-badge.png'
           ];
           srcs.forEach((s) => {
             try { const im = new Image(); im.src = s; } catch (e) {}
