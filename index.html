@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.51",
+      currentVersion: "1.6.52",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -6124,7 +6124,7 @@
         "soundVolume": 1,
         "hopSoundEnabled": true,
         "captureSoundEnabled": true,
-        "animationIntensity": 1,
+        "animationIntensity": 1.2,
         "fxSnow": true,
         "fxAurora": true,
         "fxFirecrackers": true,
@@ -6160,11 +6160,36 @@
           "paddingScale": 1
         },
         "pages": {
-          "home": { "bg": "", "surface": "", "accent": "", "fontScale": 1 },
-          "leaderboard": { "bg": "", "surface": "", "accent": "", "fontScale": 1 },
-          "store": { "bg": "", "surface": "", "accent": "", "fontScale": 1 },
-          "friends": { "bg": "", "surface": "", "accent": "", "fontScale": 1 },
-          "settings": { "bg": "", "surface": "", "accent": "", "fontScale": 1 }
+          "home": {
+            "bg": "",
+            "surface": "",
+            "accent": "",
+            "fontScale": 1
+          },
+          "leaderboard": {
+            "bg": "",
+            "surface": "",
+            "accent": "",
+            "fontScale": 1
+          },
+          "store": {
+            "bg": "",
+            "surface": "",
+            "accent": "",
+            "fontScale": 1
+          },
+          "friends": {
+            "bg": "",
+            "surface": "",
+            "accent": "",
+            "fontScale": 1
+          },
+          "settings": {
+            "bg": "",
+            "surface": "",
+            "accent": "",
+            "fontScale": 1
+          }
         },
         "elements": {}
       }
@@ -6346,6 +6371,19 @@
       else root.style.removeProperty('--bg-app');
       if (incoming.uiOverrides && typeof incoming.uiOverrides === 'object') {
         FALCON_STUDIO_CONFIG.uiOverrides = incoming.uiOverrides;
+      }
+      FALCON_STUDIO_CONFIG.customCss = typeof incoming.customCss === 'string' ? incoming.customCss : '';
+      let aiStyleEl = document.getElementById('falcon-ai-custom-css');
+      const cssStr = String(FALCON_STUDIO_CONFIG.customCss || '').trim();
+      if (cssStr) {
+        if (!aiStyleEl) {
+          aiStyleEl = document.createElement('style');
+          aiStyleEl.id = 'falcon-ai-custom-css';
+          document.head.appendChild(aiStyleEl);
+        }
+        aiStyleEl.textContent = cssStr;
+      } else if (aiStyleEl) {
+        aiStyleEl.textContent = '';
       }
       applyFalconUiOverrides(FALCON_STUDIO_CONFIG);
     }
@@ -6536,7 +6574,7 @@
 
     window.addEventListener('message', (ev) => {
       if (!ev || !ev.data) return;
-      if (ev.data.type === 'FALCON_STUDIO_PREVIEW' && ev.data.config) {
+      if ((ev.data.type === 'FALCON_STUDIO_PREVIEW' || ev.data.type === 'FALCON_STUDIO_TRIAL_CONFIG') && ev.data.config) {
         applyStudioConfig(ev.data.config);
       } else if (ev.data.type === 'FALCON_STUDIO_NAV' && ev.data.screen) {
         const scr = String(ev.data.screen).toLowerCase();

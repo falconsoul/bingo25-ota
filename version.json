@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.51",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.51/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.51/index.html",
-    "notes":  "Switch AI Prompt Studio Gemini model from deprecated gemini-2.5-flash to gemini-3.5-flash-lite with clean generationConfig (no unsupported penalty fields)",
-    "releasedAt":  "2026-12-23T14:43:55Z"
+    "version":  "1.6.52",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.52/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.52/index.html",
+    "notes":  "OpenRouter universal AI model switcher, codebase context API, live DOM/CSS customCss preview \u0026 Undo fix",
+    "releasedAt":  "2026-12-23T16:08:52Z"
 }
