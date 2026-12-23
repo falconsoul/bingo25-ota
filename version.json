@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.47",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.47/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.47/index.html",
-    "notes":  "Winter Festival Royal Arcade Home rebuild: clean 9:16 winter-home-exact.png backdrop, clickable button profile capsule, visible +500 XP Claim Gift chest, single-row event highlight chips, seamless golden eagle crest, single-line PLAY NOW buttons, and crisp spacing above solid 5-tab bottom nav",
-    "releasedAt":  "2026-12-23T08:38:01Z"
+    "version":  "1.6.48",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.48/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.48/index.html",
+    "notes":  "Winter Festival live motion \u0026 app-wide polish: interactive swinging holiday bells with synthesized jingle chime, swaying fairy-light garland, pine-shedding snow, undulating aurora, interval firecracker bursts behind crest, pulsing +500 XP chest glow with coin/gem glints, visibilitychange/pagehide/reduced-motion pause, glowing gold-shimmer 5-tab bottom bar, and consistent Winter theme \u0026 safe-area insets across modals and game views",
+    "releasedAt":  "2026-12-23T10:40:08Z"
 }

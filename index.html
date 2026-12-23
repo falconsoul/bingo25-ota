@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.47",
+      currentVersion: "1.6.48",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -3931,7 +3931,15 @@
       display: none !important;
     }
 
-    /* 5-Item Docked Bottom Navigation Bar (Solid Opaque) */
+    /* Glowing Bottom Bar Gold Shimmer & Active Highlight (Solid Opaque) */
+    @keyframes falconNavBorderGlow {
+      0%, 100% { box-shadow: 0 -6px 20px rgba(4, 11, 20, 0.9), inset 0 1px 0 rgba(254, 243, 199, 0.45), 0 -1px 10px rgba(247, 201, 82, 0.25); }
+      50% { box-shadow: 0 -6px 20px rgba(4, 11, 20, 0.9), inset 0 1px 0 rgba(254, 243, 199, 0.8), 0 -2px 16px rgba(247, 201, 82, 0.52); }
+    }
+    @keyframes falconNavGoldSweep {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(220%); }
+    }
     #falcon-bottom-nav {
       display: none;
       position: fixed;
@@ -3943,12 +3951,24 @@
       height: calc(60px + env(safe-area-inset-bottom, 0px));
       padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px));
       background: linear-gradient(180deg, #0b1e33 0%, #071321 100%);
-      border-top: 1.5px solid rgba(247, 201, 82, 0.65);
-      box-shadow: 0 -6px 20px rgba(4, 11, 20, 0.85);
+      border-top: 1.5px solid rgba(247, 201, 82, 0.78);
+      animation: falconNavBorderGlow 3.8s ease-in-out infinite;
       z-index: 950;
       grid-template-columns: repeat(5, 1fr);
       align-items: center;
       gap: 2px;
+      overflow: hidden;
+    }
+    #falcon-bottom-nav::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 42%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #fef08a, #f59e0b, transparent);
+      animation: falconNavGoldSweep 4.8s ease-in-out infinite;
+      pointer-events: none;
     }
     body.on-home-screen #falcon-bottom-nav {
       display: grid;
@@ -3969,23 +3989,164 @@
       cursor: pointer;
       position: relative;
       padding: 2px 0;
-      transition: color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+      transition: color 0.15s ease, background 0.15s ease, transform 0.1s ease, box-shadow 0.2s ease;
     }
     .falcon-bnav-btn svg {
       width: 19px;
       height: 19px;
       color: #e5c158;
+      transition: filter 0.2s ease, color 0.15s ease;
     }
     .falcon-bnav-btn.is-active {
-      color: #fde68a;
-      background: linear-gradient(180deg, rgba(247, 201, 82, 0.24), rgba(229, 154, 36, 0.08));
-      box-shadow: inset 0 2px 0 #f7c952;
+      color: #fef3c7;
+      background: linear-gradient(180deg, rgba(247, 201, 82, 0.28), rgba(229, 154, 36, 0.09));
+      box-shadow: inset 0 2px 0 #fde047, 0 0 12px rgba(247, 201, 82, 0.28);
     }
     .falcon-bnav-btn.is-active svg {
       color: #fde047;
+      filter: drop-shadow(0 0 6px rgba(253, 224, 71, 0.72));
     }
     .falcon-bnav-btn:active {
       transform: scale(0.94);
+    }
+
+    /* App-Wide Winter Festival Palette & Safe-Area Consistency */
+    body.theme-winter .bottom-sheet {
+      background: linear-gradient(180deg, rgba(13, 35, 60, 0.98) 0%, rgba(7, 20, 36, 0.99) 100%);
+      border-top: 1.5px solid rgba(247, 201, 82, 0.72);
+      box-shadow: 0 -10px 32px rgba(2, 8, 16, 0.75);
+      padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    }
+    body.theme-winter .modal-backdrop.full-tab-page.visible {
+      background:
+        radial-gradient(ellipse at 25% 10%, rgba(45, 212, 191, 0.16) 0%, transparent 48%),
+        radial-gradient(ellipse at 80% 14%, rgba(76, 201, 240, 0.15) 0%, transparent 46%),
+        linear-gradient(180deg, #061423 0%, #0d2742 52%, #050f1c 100%);
+      padding: env(safe-area-inset-top, 0px) 0 calc(60px + env(safe-area-inset-bottom, 0px)) 0 !important;
+    }
+    body.theme-winter #match-setup-screen,
+    body.theme-winter #game-screen,
+    body.theme-winter #ludo-screen,
+    body.theme-winter #snakes-screen {
+      padding-top: calc(6px + env(safe-area-inset-top, 0px));
+      padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    }
+    body.theme-winter .setup-topbar {
+      border-bottom: 1px solid rgba(247, 201, 82, 0.3);
+    }
+
+    /* Animated Swinging Holiday Bells, Pine Sway & Glowing Chest / Glints */
+    @keyframes falconBellPendulum {
+      0%, 100% { transform: rotate(-7deg); }
+      50% { transform: rotate(7deg); }
+    }
+    @keyframes falconBellRingBurst {
+      0% { transform: rotate(0deg) scale(1.06); }
+      15% { transform: rotate(18deg) scale(1.08); }
+      30% { transform: rotate(-16deg) scale(1.06); }
+      48% { transform: rotate(12deg) scale(1.04); }
+      66% { transform: rotate(-9deg) scale(1.02); }
+      82% { transform: rotate(5deg) scale(1); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+    @keyframes falconPineSway {
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(-0.8deg); }
+      50% { transform: translate3d(0, 1.5px, 0) rotate(0.8deg); }
+    }
+    @keyframes falconChestGlow {
+      0%, 100% {
+        box-shadow: 0 4px 14px rgba(4, 11, 20, 0.62), 0 0 10px rgba(247, 201, 82, 0.32), inset 0 1px 0 rgba(254, 243, 199, 0.45);
+      }
+      50% {
+        box-shadow: 0 4px 16px rgba(4, 11, 20, 0.65), 0 0 22px rgba(253, 224, 71, 0.72), 0 0 34px rgba(245, 158, 11, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+      }
+    }
+    @keyframes falconCoinGlint {
+      0%, 72%, 100% { opacity: 0.12; transform: scale(0.6) rotate(0deg); }
+      84% { opacity: 1; transform: scale(1.25) rotate(45deg); }
+      94% { opacity: 0.25; transform: scale(0.8) rotate(90deg); }
+    }
+    .winter-bell-btn {
+      position: absolute;
+      top: 4px;
+      width: 34px;
+      height: 40px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      z-index: 6;
+      transform-origin: 50% 4px;
+      animation: falconBellPendulum 3.6s ease-in-out infinite;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55));
+      -webkit-tap-highlight-color: transparent;
+    }
+    .winter-bell-btn.left { left: 2px; animation-delay: -0.9s; }
+    .winter-bell-btn.right { right: 2px; animation-duration: 4.1s; animation-delay: -2.1s; }
+    .winter-bell-btn.is-ringing {
+      animation: falconBellRingBurst 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) 1 !important;
+    }
+    .winter-sway-garland {
+      position: absolute;
+      top: -2px;
+      left: 34px;
+      right: 34px;
+      height: 12px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      pointer-events: none;
+      z-index: 3;
+      transform-origin: 50% 0%;
+      animation: falconPineSway 5.5s ease-in-out infinite;
+    }
+    .winter-sway-garland span {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      animation: falconTwinkle 2.4s ease-in-out infinite;
+    }
+    .winter-sway-garland span:nth-child(4n+1) { background: #fde047; box-shadow: 0 0 7px #fde047; animation-delay: 0s; }
+    .winter-sway-garland span:nth-child(4n+2) { background: #fb7185; box-shadow: 0 0 7px #ef4444; animation-delay: 0.6s; }
+    .winter-sway-garland span:nth-child(4n+3) { background: #38bdf8; box-shadow: 0 0 7px #38bdf8; animation-delay: 1.2s; }
+    .winter-sway-garland span:nth-child(4n+4) { background: #4ade80; box-shadow: 0 0 7px #22c55e; animation-delay: 1.8s; }
+    body.theme-winter #home-hero-gift-btn {
+      animation: falconChestFloat 3.4s ease-in-out infinite, falconChestGlow 2.4s ease-in-out infinite !important;
+      overflow: visible !important;
+    }
+    body.theme-winter #daily-quests-card img[alt="Daily Chest"] {
+      filter: drop-shadow(0 0 6px rgba(253, 224, 71, 0.75));
+    }
+    .winter-chest-glint {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      pointer-events: none;
+      border-radius: 1px;
+      background: radial-gradient(circle, #ffffff 0%, #fde047 55%, transparent 78%);
+      animation: falconCoinGlint 2.6s ease-in-out infinite;
+    }
+    .winter-chest-glint.g1 { top: -3px; right: 6px; animation-delay: 0.2s; }
+    .winter-chest-glint.g2 { bottom: 3px; right: -2px; animation-delay: 1.3s; }
+    body.fx-paused *,
+    body.fx-paused *::before,
+    body.fx-paused *::after {
+      animation-play-state: paused !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #falcon-winter-fx { display: none !important; }
+      .winter-bell-btn,
+      .winter-sway-garland,
+      .winter-sway-garland span,
+      .winter-chest-glint,
+      .winter-aurora,
+      #home-hero-gift-btn,
+      #falcon-bottom-nav,
+      #falcon-bottom-nav::before,
+      .winter-play-pill::after,
+      body.theme-winter .daily-claim-btn::after {
+        animation: none !important;
+      }
     }
 
     #home-live-event-banner[data-event-theme="winter"] {
@@ -4069,6 +4230,8 @@
             </button>
           </div>
           <button type="button" id="home-hero-gift-btn" data-ui-key="home.heroGiftBtn" class="winter-gift-hero winter-layer-gift" onclick="FalconNotifications.claimActiveEventGift()" title="Claim Event Gift" style="flex-direction:row; gap:6px; border-radius:12px;">
+            <span class="winter-chest-glint g1" aria-hidden="true"></span>
+            <span class="winter-chest-glint g2" aria-hidden="true"></span>
             <div style="display:flex; flex-direction:column; align-items:flex-start; gap:2px;">
               <span id="home-hero-gift-xp" class="winter-gift-xp">+500 XP</span>
               <span class="winter-gift-cta" style="font-size:0.56rem; padding:1px 6px;">Claim Gift</span>
@@ -4078,8 +4241,29 @@
         </div>
       </div>
 
-      <!-- Glossy 3D FALCON GAMES Emblem + Golden Eagle Crest over Illustrated Winter Pines -->
+      <!-- Glossy 3D FALCON GAMES Emblem + Golden Eagle Crest + Interactive Swinging Bells -->
       <div class="bingo-emblem-card winter-layer-emblem" data-ui-key="home.emblemCard" style="padding:0 8px; overflow:visible;">
+        <div class="winter-sway-garland" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <button type="button" class="winter-bell-btn left" onclick="ringWinterBell(this)" aria-label="Ring Holiday Bell" title="Ring Bell">
+          <svg viewBox="0 0 36 42" width="32" height="38" aria-hidden="true">
+            <path d="M18 2v4" stroke="#fde68a" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M10 9c4-3 12-3 16 0" stroke="#dc2626" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+            <circle cx="18" cy="7" r="2.8" fill="#ef4444" stroke="#fef08a" stroke-width="1"/>
+            <path d="M18 9c-5.5 0-9.5 4.8-10 12.2-.3 4.6-2 7.5-3.4 9.5-.5.8.1 1.8 1 1.8h24.8c.9 0 1.5-1 .9-1.8-1.4-2-3.1-4.9-3.4-9.5C27.5 13.8 23.5 9 18 9z" fill="#f59e0b" stroke="#fef3c7" stroke-width="1.4"/>
+            <path d="M14 14c-1.5 2.5-2.2 6-2.4 10.2" stroke="#fef08a" stroke-width="2" stroke-linecap="round" opacity="0.7" fill="none"/>
+            <circle cx="18" cy="34.5" r="3.2" fill="#fde047" stroke="#92400e" stroke-width="1.1"/>
+          </svg>
+        </button>
+        <button type="button" class="winter-bell-btn right" onclick="ringWinterBell(this)" aria-label="Ring Holiday Bell" title="Ring Bell">
+          <svg viewBox="0 0 36 42" width="32" height="38" aria-hidden="true">
+            <path d="M18 2v4" stroke="#fde68a" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M10 9c4-3 12-3 16 0" stroke="#dc2626" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+            <circle cx="18" cy="7" r="2.8" fill="#ef4444" stroke="#fef08a" stroke-width="1"/>
+            <path d="M18 9c-5.5 0-9.5 4.8-10 12.2-.3 4.6-2 7.5-3.4 9.5-.5.8.1 1.8 1 1.8h24.8c.9 0 1.5-1 .9-1.8-1.4-2-3.1-4.9-3.4-9.5C27.5 13.8 23.5 9 18 9z" fill="#f59e0b" stroke="#fef3c7" stroke-width="1.4"/>
+            <path d="M14 14c-1.5 2.5-2.2 6-2.4 10.2" stroke="#fef08a" stroke-width="2" stroke-linecap="round" opacity="0.7" fill="none"/>
+            <circle cx="18" cy="34.5" r="3.2" fill="#fde047" stroke="#92400e" stroke-width="1.1"/>
+          </svg>
+        </button>
         <button type="button" onclick="openRulesSheet()" class="emblem-rules-btn" title="How to Play" aria-label="How to Play" style="z-index:4;">?</button>
         <div class="emblem-lasers" aria-hidden="true">
           <span></span><span></span><span></span><span></span><span></span>
@@ -6414,6 +6598,31 @@
         triggerHaptic([40, 30, 80]);
         const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98];
         notes.forEach((n, idx) => playTone(n, 'triangle', 0.3, idx * 0.075, 0.16));
+      },
+      playBellJingle() {
+        if (typeof getAudioCtx === 'function') {
+          const ctx = getAudioCtx();
+          if (ctx && ctx.state === 'suspended') return;
+        }
+        playTone(1318.51, 'sine', 0.24, 0, 0.085);
+        playTone(1760.00, 'triangle', 0.22, 0.03, 0.055);
+        playTone(2093.00, 'sine', 0.28, 0.065, 0.07);
+        playTone(2637.02, 'sine', 0.24, 0.11, 0.045);
+      }
+    };
+    window.ringWinterBell = function (btnEl) {
+      if (btnEl && btnEl.classList) {
+        btnEl.classList.remove('is-ringing');
+        void btnEl.offsetWidth;
+        btnEl.classList.add('is-ringing');
+        clearTimeout(btnEl._ringTimer);
+        btnEl._ringTimer = setTimeout(() => btnEl.classList.remove('is-ringing'), 950);
+      }
+      if (typeof BingoAudioFX !== 'undefined' && typeof BingoAudioFX.playBellJingle === 'function') {
+        BingoAudioFX.playBellJingle();
+      }
+      if (window.FalconFXEngine && btnEl && typeof window.FalconFXEngine.emitFromElement === 'function') {
+        window.FalconFXEngine.emitFromElement(btnEl, 'burst', '#fde047', 9);
       }
     };
     BingoAudioFX.initUnlock();
@@ -14974,6 +15183,16 @@
       notify({ id = '', category = 'liveEventsBroadcasts', title = 'Falcon Games', body = '', actionLabel = '', onAction = null, actionType = '', persist = false, toUid = '', forceNative = false } = {}) {
         if (!this.isCategoryEnabled(category)) return false;
         this.addToInbox({ id, category, title, body, actionType, read: false });
+        if (typeof BingoAudioFX !== 'undefined' && typeof BingoAudioFX.playBellJingle === 'function') {
+          BingoAudioFX.playBellJingle();
+        }
+        const bellEl = document.querySelector('.winter-bell-btn.right');
+        if (bellEl) {
+          bellEl.classList.remove('is-ringing');
+          void bellEl.offsetWidth;
+          bellEl.classList.add('is-ringing');
+          setTimeout(() => bellEl.classList.remove('is-ringing'), 950);
+        }
         const tEl = document.getElementById('falcon-notif-title');
         const bEl = document.getElementById('falcon-notif-body');
         const actWrap = document.getElementById('falcon-notif-actions');
@@ -15169,6 +15388,12 @@
           }
         } catch (e) {}
         showToast(`Claimed +${amt} XP Event Gift!`);
+        if (typeof BingoAudioFX !== 'undefined' && typeof BingoAudioFX.playBellJingle === 'function') {
+          BingoAudioFX.playBellJingle();
+        }
+        if (window.FalconFXEngine) {
+          window.FalconFXEngine.emitFromElement(document.getElementById('home-hero-gift-btn'), 'burst', '#fde047', 14);
+        }
         this.renderHomeEventBanner(ev);
       },
 
@@ -15613,25 +15838,30 @@
           };
           resize();
           window.addEventListener('resize', resize);
-          this._flakes = Array.from({ length: 30 }, (_, i) => ({
+          this._flakes = Array.from({ length: 34 }, (_, i) => ({
             x: Math.random() * window.innerWidth,
             y: Math.random() * window.innerHeight,
             r: (i % 3 === 0) ? 2.3 : (i % 2 === 0 ? 1.5 : 1.0),
-            vy: 22 + (i % 4) * 14,
+            vy: 20 + (i % 4) * 13,
             vx: -12 + Math.random() * 24,
-            op: 0.3 + (i % 5) * 0.1,
-            phase: Math.random() * Math.PI * 2
+            op: 0.28 + (i % 5) * 0.1,
+            phase: Math.random() * Math.PI * 2,
+            fromPine: i >= 26
           }));
-          this._sparkles = Array.from({ length: 8 }, () => ({
-            x: window.innerWidth * (0.2 + Math.random() * 0.6),
-            y: 65 + Math.random() * 115,
+          this._sparkles = Array.from({ length: 9 }, () => ({
+            x: window.innerWidth * (0.18 + Math.random() * 0.64),
+            y: 65 + Math.random() * 135,
             life: Math.random() * 1.6,
             maxLife: 1.4 + Math.random() * 0.9
           }));
+          this._fireworkTimer = 2.1;
+
+          const reduceMotionMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+          const prefersReduced = () => Boolean(reduceMotionMq && reduceMotionMq.matches);
 
           const tick = (now) => {
             if (!this._running) return;
-            if (!document.body.classList.contains('theme-winter') || document.visibilityState === 'hidden') {
+            if (prefersReduced() || !document.body.classList.contains('theme-winter') || document.visibilityState === 'hidden') {
               this._running = false;
               this._raf = null;
               ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
@@ -15642,20 +15872,36 @@
             const w = window.innerWidth, h = window.innerHeight;
             ctx.clearRect(0, 0, w, h);
 
-            // 1. Soft aurora borealis top wave
-            const wave = Math.sin(now * 0.0006) * 18;
-            const g = ctx.createRadialGradient(w * 0.5 + wave, 90, 10, w * 0.5, 90, w * 0.6);
-            g.addColorStop(0, 'rgba(76, 201, 240, 0.09)');
-            g.addColorStop(0.5, 'rgba(34, 197, 94, 0.04)');
-            g.addColorStop(1, 'rgba(0,0,0,0)');
-            ctx.fillStyle = g;
+            // 1. Undulating northern-lights aurora ribbons behind the crest
+            const wave1 = Math.sin(now * 0.00055) * 26;
+            const wave2 = Math.cos(now * 0.00042) * 22;
+            const g1 = ctx.createRadialGradient(w * 0.38 + wave1, 130, 8, w * 0.38, 130, w * 0.52);
+            g1.addColorStop(0, 'rgba(45, 212, 191, 0.095)');
+            g1.addColorStop(0.55, 'rgba(76, 201, 240, 0.045)');
+            g1.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = g1;
+            ctx.fillRect(0, 0, w, 260);
+            const g2 = ctx.createRadialGradient(w * 0.68 + wave2, 108, 8, w * 0.68, 108, w * 0.44);
+            g2.addColorStop(0, 'rgba(52, 211, 153, 0.07)');
+            g2.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = g2;
             ctx.fillRect(0, 0, w, 230);
 
-            // 2. Delta-time parallax snowfall
+            // 2. Delta-time parallax snowfall + gentle snow shedding off upper pine branches
             for (const f of this._flakes) {
               f.y += f.vy * dt;
               f.x += (f.vx + Math.sin(now * 0.0012 + f.phase) * 10) * dt;
-              if (f.y > h + 8) { f.y = -8; f.x = Math.random() * w; }
+              if (f.y > h + 8) {
+                if (f.fromPine && document.body.classList.contains('on-home-screen')) {
+                  const isLeft = Math.random() < 0.5;
+                  f.x = isLeft ? w * (0.02 + Math.random() * 0.22) : w * (0.76 + Math.random() * 0.22);
+                  f.y = 115 + Math.random() * 85;
+                  f.vy = 26 + Math.random() * 18;
+                } else {
+                  f.y = -8;
+                  f.x = Math.random() * w;
+                }
+              }
               if (f.x < -8) f.x = w + 8;
               if (f.x > w + 8) f.x = -8;
               ctx.beginPath();
@@ -15664,17 +15910,39 @@
               ctx.fill();
             }
 
-            // 3. Home emblem & button gold sparkles
+            // 3. Home emblem gold sparkles & interval celebratory firecracker bursts
             if (document.body.classList.contains('on-home-screen')) {
+              this._fireworkTimer -= dt;
+              if (this._fireworkTimer <= 0 && !document.querySelector('.modal-backdrop.visible')) {
+                this._fireworkTimer = 3.2 + Math.random() * 1.8;
+                const fx = w * (0.28 + Math.random() * 0.44);
+                const fy = 105 + Math.random() * 68;
+                const cols = ['#fde047', '#38bdf8', '#fbbf24', '#6ee7b7'];
+                const col = cols[Math.floor(Math.random() * cols.length)];
+                for (let k = 0; k < 12; k++) {
+                  const ang = (Math.PI * 2 * k) / 12 + (Math.random() - 0.5) * 0.22;
+                  const spd = 28 + Math.random() * 34;
+                  this._particles.push({
+                    x: fx, y: fy,
+                    vx: Math.cos(ang) * spd,
+                    vy: Math.sin(ang) * spd - 6,
+                    r: 1.2 + Math.random() * 1.3,
+                    life: 0,
+                    maxLife: 0.72 + Math.random() * 0.35,
+                    color: col
+                  });
+                }
+                if (this._particles.length > 96) this._particles.splice(0, this._particles.length - 96);
+              }
               for (const s of this._sparkles) {
                 s.life += dt;
                 if (s.life >= s.maxLife) {
                   s.life = 0;
                   s.x = w * (0.18 + Math.random() * 0.64);
-                  s.y = 65 + Math.random() * 140;
+                  s.y = 65 + Math.random() * 145;
                 }
                 const p = Math.sin((s.life / s.maxLife) * Math.PI);
-                ctx.fillStyle = `rgba(253, 230, 138, ${0.48 * p})`;
+                ctx.fillStyle = `rgba(253, 230, 138, ${0.46 * p})`;
                 ctx.fillRect(s.x - 1, s.y - 3 * p, 2, 6 * p);
                 ctx.fillRect(s.x - 3 * p, s.y - 1, 6 * p, 2);
               }
@@ -15732,15 +16000,26 @@
           };
 
           const start = () => {
-            if (this._running || document.visibilityState === 'hidden') return;
+            if (this._running || document.visibilityState === 'hidden' || prefersReduced()) return;
+            document.body.classList.remove('fx-paused');
             this._lastNow = performance.now();
             this._running = true;
             this._raf = requestAnimationFrame(tick);
           };
+          const stop = () => {
+            this._running = false;
+            document.body.classList.add('fx-paused');
+            if (this._raf) { cancelAnimationFrame(this._raf); this._raf = null; }
+          };
           document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible') start();
-            else { this._running = false; if (this._raf) cancelAnimationFrame(this._raf); }
+            else stop();
           });
+          window.addEventListener('pagehide', stop);
+          window.addEventListener('pageshow', start);
+          if (reduceMotionMq && typeof reduceMotionMq.addEventListener === 'function') {
+            reduceMotionMq.addEventListener('change', () => { if (prefersReduced()) stop(); else start(); });
+          }
           start();
         }
       };
