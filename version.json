@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.49",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.49/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.49/index.html",
-    "notes":  "Dedicated transparent PNG UI sprites: 3D golden swinging bells (ui-bell.png), frosted holly corners (ui-holly.png), snow-dusted pine garland (ui-pine-garland.png), and crisp badge PNGs (ui-xp-star.png, ui-gift-badge.png, ui-trophy-badge.png, ui-key-badge.png) with preload + CDN/SVG error fallback and live motion",
-    "releasedAt":  "2026-12-23T12:11:31Z"
+    "version":  "1.6.50",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.50/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.50/index.html",
+    "notes":  "AI Live Theme \u0026 UI Prompt Studio in studio.html: live postMessage FX/theme/screen preview, Gemini JSON patch generator with Undo/Reset \u0026 Diff Inspector, /api/save-and-publish local bridge, and static-mode Download/PowerShell fallbacks",
+    "releasedAt":  "2026-12-23T13:32:11Z"
 }
