@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.52",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.52/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.52/index.html",
-    "notes":  "OpenRouter universal AI model switcher, codebase context API, live DOM/CSS customCss preview \u0026 Undo fix",
-    "releasedAt":  "2026-12-23T16:08:52Z"
+    "version":  "1.6.53",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.53/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.53/index.html",
+    "notes":  "Studio click-to-inspect element picker, live quick-edit target CSS, and image/background asset uploader",
+    "releasedAt":  "2026-12-23T16:42:57Z"
 }

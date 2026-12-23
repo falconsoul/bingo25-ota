@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.52",
+      currentVersion: "1.6.53",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -6369,6 +6369,12 @@
       else root.style.removeProperty('--accent-primary');
       if (va.bgOverride) root.style.setProperty('--bg-app', va.bgOverride);
       else root.style.removeProperty('--bg-app');
+      const homeArtBg = document.getElementById('winter-home-art-bg');
+      if (homeArtBg) {
+        if (!homeArtBg.dataset.origSrc) homeArtBg.dataset.origSrc = homeArtBg.getAttribute('src') || 'assets/winter-home-exact.png';
+        const nextBg = (typeof va.homeBgImage === 'string' && va.homeBgImage.trim()) ? va.homeBgImage.trim() : homeArtBg.dataset.origSrc;
+        if (homeArtBg.getAttribute('src') !== nextBg) homeArtBg.setAttribute('src', nextBg);
+      }
       if (incoming.uiOverrides && typeof incoming.uiOverrides === 'object') {
         FALCON_STUDIO_CONFIG.uiOverrides = incoming.uiOverrides;
       }
@@ -6572,10 +6578,175 @@
     };
     window.FalconBotDirector = FalconBotDirector;
 
+    // Chrome-style Click-to-Inspect Element Picker for Falcon Games Studio
+    const FalconInspectPicker = (() => {
+      let active = false;
+      let outlineEl = null;
+      let badgeEl = null;
+      let lastTarget = null;
+
+      function ensureOverlay() {
+        if (!outlineEl) {
+          outlineEl = document.createElement('div');
+          outlineEl.id = 'falcon-inspect-outline';
+          outlineEl.style.cssText = 'position:fixed;pointer-events:none;z-index:999998;border:2px solid #f59e0b;background:rgba(245,158,11,0.14);border-radius:4px;box-shadow:0 0 0 1px rgba(0,0,0,0.6);display:none;transition:all 40ms linear;';
+          document.body.appendChild(outlineEl);
+        }
+        if (!badgeEl) {
+          badgeEl = document.createElement('div');
+          badgeEl.id = 'falcon-inspect-badge';
+          badgeEl.style.cssText = 'position:fixed;pointer-events:none;z-index:999999;background:#0f172a;color:#fde68a;border:1px solid #f59e0b;border-radius:5px;padding:2px 6px;font:700 10px/1.3 ui-monospace,Consolas,monospace;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 12px rgba(0,0,0,0.45);display:none;';
+          document.body.appendChild(badgeEl);
+        }
+      }
+
+      function buildUniqueSelector(el) {
+        if (!el || el.nodeType !== 1) return '';
+        if (el.id) {
+          try {
+            if (document.querySelectorAll('#' + CSS.escape(el.id)).length === 1) {
+              return '#' + el.id;
+            }
+          } catch (e) {
+            return '#' + el.id;
+          }
+        }
+        const parts = [];
+        let cur = el;
+        let depth = 0;
+        while (cur && cur.nodeType === 1 && cur !== document.body && depth < 4) {
+          let part = cur.tagName.toLowerCase();
+          if (cur.id) {
+            parts.unshift('#' + cur.id);
+            break;
+          }
+          const cls = (typeof cur.className === 'string' ? cur.className : '')
+            .trim()
+            .split(/\s+/)
+            .filter(c => c && !/^(active|is-active|hovered)$/.test(c))
+            .slice(0, 2);
+          if (cls.length) part += '.' + cls.join('.');
+          const parent = cur.parentElement;
+          if (parent) {
+            const sameTag = Array.from(parent.children).filter(ch => ch.tagName === cur.tagName);
+            if (sameTag.length > 1) {
+              part += `:nth-of-type(${sameTag.indexOf(cur) + 1})`;
+            }
+          }
+          parts.unshift(part);
+          try {
+            if (document.querySelectorAll(parts.join(' > ')).length === 1) break;
+          } catch (e) {}
+          cur = parent;
+          depth++;
+        }
+        return parts.join(' > ');
+      }
+
+      function isOverlay(el) {
+        return !el || el === outlineEl || el === badgeEl || el === document.documentElement;
+      }
+
+      function updateHighlight(target) {
+        if (!active || isOverlay(target) || target === document.body) return;
+        ensureOverlay();
+        lastTarget = target;
+        const rect = target.getBoundingClientRect();
+        outlineEl.style.display = 'block';
+        outlineEl.style.left = Math.max(0, rect.left) + 'px';
+        outlineEl.style.top = Math.max(0, rect.top) + 'px';
+        outlineEl.style.width = Math.max(2, rect.width) + 'px';
+        outlineEl.style.height = Math.max(2, rect.height) + 'px';
+
+        const tag = target.tagName.toLowerCase();
+        const idTxt = target.id ? '#' + target.id : '';
+        const clsStr = typeof target.className === 'string' ? target.className.trim().split(/\s+/).filter(Boolean).slice(0, 2).map(c => '.' + c).join('') : '';
+        badgeEl.textContent = `${tag}${idTxt}${clsStr} ${Math.round(rect.width)}×${Math.round(rect.height)}`;
+        badgeEl.style.display = 'block';
+        const badgeTop = rect.top > 24 ? rect.top - 22 : Math.min(window.innerHeight - 24, rect.bottom + 4);
+        badgeEl.style.left = Math.max(4, Math.min(window.innerWidth - 180, rect.left)) + 'px';
+        badgeEl.style.top = Math.max(4, badgeTop) + 'px';
+      }
+
+      function onMouseMove(e) {
+        if (!active) return;
+        const el = document.elementFromPoint(e.clientX, e.clientY);
+        if (el && !isOverlay(el)) updateHighlight(el);
+      }
+
+      function onClick(e) {
+        if (!active) return;
+        const target = document.elementFromPoint(e.clientX, e.clientY) || e.target;
+        if (isOverlay(target)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+
+        updateHighlight(target);
+        const cs = window.getComputedStyle(target);
+        const rawText = (target.innerText || target.textContent || target.getAttribute('alt') || target.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim();
+        const payload = {
+          selector: buildUniqueSelector(target),
+          id: target.id || '',
+          className: typeof target.className === 'string' ? target.className.trim() : '',
+          tagName: target.tagName.toLowerCase(),
+          text: rawText.slice(0, 80),
+          uiKey: target.getAttribute('data-ui-key') || '',
+          src: target.tagName === 'IMG' ? (target.getAttribute('src') || '') : '',
+          styles: {
+            color: cs.color,
+            backgroundColor: cs.backgroundColor,
+            border: cs.border,
+            fontSize: cs.fontSize
+          },
+          rect: {
+            width: Math.round(target.getBoundingClientRect().width),
+            height: Math.round(target.getBoundingClientRect().height)
+          }
+        };
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'FALCON_STUDIO_INSPECT_PICK', element: payload }, '*');
+        }
+      }
+
+      function onKeyDown(e) {
+        if (active && e.key === 'Escape') {
+          setEnabled(false);
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: 'FALCON_STUDIO_INSPECT_STATE', enabled: false }, '*');
+          }
+        }
+      }
+
+      function setEnabled(on) {
+        active = Boolean(on);
+        if (active) {
+          ensureOverlay();
+          document.body.style.cursor = 'crosshair';
+          document.addEventListener('mousemove', onMouseMove, true);
+          document.addEventListener('click', onClick, true);
+          document.addEventListener('keydown', onKeyDown, true);
+        } else {
+          document.body.style.cursor = '';
+          if (outlineEl) outlineEl.style.display = 'none';
+          if (badgeEl) badgeEl.style.display = 'none';
+          lastTarget = null;
+          document.removeEventListener('mousemove', onMouseMove, true);
+          document.removeEventListener('click', onClick, true);
+          document.removeEventListener('keydown', onKeyDown, true);
+        }
+      }
+
+      return { setEnabled, isActive: () => active, getLastTarget: () => lastTarget };
+    })();
+    window.FalconInspectPicker = FalconInspectPicker;
+
     window.addEventListener('message', (ev) => {
       if (!ev || !ev.data) return;
       if ((ev.data.type === 'FALCON_STUDIO_PREVIEW' || ev.data.type === 'FALCON_STUDIO_TRIAL_CONFIG') && ev.data.config) {
         applyStudioConfig(ev.data.config);
+      } else if (ev.data.type === 'FALCON_STUDIO_INSPECT_MODE') {
+        FalconInspectPicker.setEnabled(Boolean(ev.data.enabled));
       } else if (ev.data.type === 'FALCON_STUDIO_NAV' && ev.data.screen) {
         const scr = String(ev.data.screen).toLowerCase();
         if (typeof FalconNavStack !== 'undefined' && typeof FalconNavStack.openTab === 'function') {
