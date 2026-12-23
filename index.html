@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.53",
+      currentVersion: "1.6.54",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -271,9 +271,9 @@
       pointer-events: none;
     }
     body.theme-winter .daily-bingo-card {
-      background: linear-gradient(155deg, rgba(12, 34, 58, 0.94), rgba(8, 24, 42, 0.96));
-      border: 1.5px solid rgba(247, 201, 82, 0.52);
-      box-shadow: 0 8px 20px rgba(4, 11, 20, 0.5), inset 0 2px 0 rgba(186, 230, 253, 0.24);
+      background: url('assets/ui-banner-quests.png') center / 100% 100% no-repeat;
+      border: none;
+      box-shadow: none;
     }
     body.theme-winter .game-select-card {
       background: linear-gradient(135deg, rgba(16, 45, 74, 0.95), rgba(9, 26, 44, 0.97));
@@ -361,30 +361,31 @@
       color: #7dd3fc;
     }
     body.theme-winter #home-card-bingo {
-      background: linear-gradient(90deg, #4c1d95 0%, #6d28d9 52%, #3b0764 100%) !important;
-      border: 1.5px solid rgba(247, 201, 82, 0.82) !important;
-      box-shadow: 0 6px 16px rgba(4, 11, 20, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      background: url('assets/ui-card-bingo.png') center / 100% 100% no-repeat !important;
+      border: none !important;
+      box-shadow: none !important;
       color: #ffffff !important;
     }
     body.theme-winter #home-card-ludo {
-      background: linear-gradient(90deg, #1e3a8a 0%, #1d4ed8 52%, #0f295c 100%) !important;
-      border: 1.5px solid rgba(247, 201, 82, 0.82) !important;
-      box-shadow: 0 6px 16px rgba(4, 11, 20, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      background: url('assets/ui-card-ludo.png') center / 100% 100% no-repeat !important;
+      border: none !important;
+      box-shadow: none !important;
       color: #ffffff !important;
     }
     body.theme-winter #home-card-snakes {
-      background: linear-gradient(90deg, #064e3b 0%, #047857 52%, #022c22 100%) !important;
-      border: 1.5px solid rgba(247, 201, 82, 0.82) !important;
-      box-shadow: 0 6px 16px rgba(4, 11, 20, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      background: url('assets/ui-card-snakes.png') center / 100% 100% no-repeat !important;
+      border: none !important;
+      box-shadow: none !important;
       color: #ffffff !important;
     }
     body.theme-winter #home-live-event-banner {
       margin-top: 0 !important;
-      padding: 7px 11px !important;
-      border-radius: 14px !important;
-      background: linear-gradient(180deg, rgba(125, 211, 252, 0.86) 0%, rgba(37, 130, 198, 0.92) 52%, rgba(20, 74, 130, 0.96) 100%) !important;
-      border: 1.5px solid #f7c952 !important;
-      box-shadow: 0 6px 16px rgba(4, 11, 20, 0.52), inset 0 2px 4px rgba(255, 255, 255, 0.55);
+      padding: 10px 12px 7px 14px !important;
+      min-height: 54px;
+      border-radius: 0 !important;
+      background: url('assets/ui-banner-blitz.png') center / 100% 100% no-repeat !important;
+      border: none !important;
+      box-shadow: none !important;
       color: #ffffff !important;
     }
     body.theme-winter .game-select-card:not(.primary-game) .game-card-ico {
@@ -3588,20 +3589,43 @@
     }
     body.theme-winter .winter-layer-profile {
       position: relative !important;
-      width: 100%;
-      max-width: 214px;
+      width: 196px;
+      min-width: 192px;
+      max-width: 100%;
+      height: 61px;
       z-index: 5;
       appearance: none;
       -webkit-appearance: none;
       text-align: left;
       font-family: inherit;
       color: inherit;
-      background: linear-gradient(135deg, rgba(10, 30, 52, 0.92), rgba(16, 45, 74, 0.88)) !important;
-      border-radius: 14px !important;
-      border: 1.5px solid rgba(247, 201, 82, 0.86) !important;
-      box-shadow: 0 4px 14px rgba(3, 9, 18, 0.65), inset 0 1px 0 rgba(254, 243, 199, 0.35) !important;
-      padding: 5px 8px !important;
+      background: url('assets/ui-profile-frame.png') center / 100% 100% no-repeat !important;
+      border-radius: 0 !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 5px 10px 5px 59px !important;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      overflow: visible;
+    }
+    body.theme-winter .winter-layer-profile .xp-ring-wrap {
+      position: absolute !important;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 41px !important;
+      height: 41px !important;
+      pointer-events: none;
+    }
+    body.theme-winter .winter-layer-profile .xp-ring-svg {
+      width: 41px !important;
+      height: 41px !important;
+      opacity: 0.72;
+    }
+    body.theme-winter .winter-layer-profile .home-avatar-badge {
+      width: 35px !important;
+      height: 35px !important;
     }
     body.theme-winter .winter-layer-livepill {
       position: relative !important;
@@ -3620,10 +3644,41 @@
       display: flex !important;
       position: relative !important;
       z-index: 6;
-      background: linear-gradient(135deg, rgba(18, 44, 74, 0.95), rgba(9, 24, 42, 0.95)) !important;
-      border: 1.5px solid rgba(247, 201, 82, 0.85) !important;
-      box-shadow: 0 4px 14px rgba(4, 11, 20, 0.62), inset 0 1px 0 rgba(254, 243, 199, 0.4) !important;
-      padding: 3px 7px !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: flex-end !important;
+      gap: 2px !important;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      margin-top: 2px;
+      filter: drop-shadow(0 4px 10px rgba(245, 158, 11, 0.35));
+    }
+    body.theme-winter .winter-layer-gift .winter-gift-text-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      background: rgba(11, 24, 42, 0.9);
+      border: 1.5px solid #f7c952;
+      border-radius: 10px;
+      padding: 2px 5px;
+      margin-right: -6px;
+      margin-top: 12px;
+      z-index: 2;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+    }
+    body.theme-winter .winter-layer-gift .winter-gift-chest-img {
+      width: 60px !important;
+      height: 52px !important;
+      object-fit: contain !important;
+      display: block !important;
+      border: none !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      position: relative;
+      z-index: 1;
     }
     body.theme-winter .winter-layer-emblem {
       position: relative !important;
@@ -3681,33 +3736,44 @@
     body.theme-winter .winter-layer-event {
       position: relative !important;
       z-index: 3;
-      border-radius: 14px !important;
-      padding: 6px 10px !important;
+      border-radius: 0 !important;
+      padding: 10px 12px 7px 14px !important;
       justify-content: center !important;
+      filter: drop-shadow(0 5px 12px rgba(3, 10, 20, 0.55));
     }
+    body.theme-winter .winter-layer-event > .winter-snow-cap { display: none !important; }
     body.theme-winter .winter-layer-quests {
       position: relative !important;
       z-index: 3;
-      background: linear-gradient(180deg, rgba(13, 38, 66, 0.92), rgba(8, 22, 38, 0.95)) !important;
-      border: 1.5px solid rgba(247, 201, 82, 0.78) !important;
-      padding: 7px 9px !important;
+      background: url('assets/ui-banner-quests.png') center / 100% 100% no-repeat !important;
+      border: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      padding: 12px 13px 10px 13px !important;
       overflow: visible !important;
+      filter: drop-shadow(0 6px 14px rgba(3, 10, 20, 0.55));
     }
+    body.theme-winter .winter-layer-quests > .winter-snow-cap,
+    body.theme-winter .winter-layer-quests > .winter-holly-corner { display: none !important; }
     body.theme-winter .winter-layer-card {
       position: relative !important;
       z-index: 3;
-      min-height: 58px;
-      padding: 6px 9px !important;
+      min-height: 64px;
+      padding: 8px 12px 6px 62px !important;
+      border-radius: 0 !important;
       justify-content: center !important;
       overflow: visible !important;
+      filter: drop-shadow(0 5px 12px rgba(3, 10, 20, 0.55));
     }
-    body.theme-winter .winter-layer-card img:not(.winter-holly-corner) {
-      opacity: 1 !important;
-      width: 60px !important;
-      height: 45px !important;
-      border-radius: 9px !important;
-      border: 1.5px solid rgba(247, 201, 82, 0.72) !important;
-      object-fit: cover !important;
+    body.theme-winter .winter-layer-card .winter-play-pill {
+      padding: 5px 10px !important;
+      font-size: 0.68rem !important;
+    }
+    body.theme-winter .winter-layer-card > .winter-snow-cap,
+    body.theme-winter .winter-layer-card > .winter-holly-corner,
+    body.theme-winter .winter-layer-card::after { display: none !important; }
+    body.theme-winter .winter-layer-card img.winter-card-legacy-thumb {
+      display: none !important;
     }
     img.winter-holly-corner {
       width: 30px !important;
@@ -4267,14 +4333,14 @@
               <span id="home-notif-badge" class="seat-badge live" style="display:none; position:absolute; top:-4px; right:-4px; font-size:0.55rem; padding:1px 4px;">0</span>
             </button>
           </div>
-          <button type="button" id="home-hero-gift-btn" data-ui-key="home.heroGiftBtn" class="winter-gift-hero winter-layer-gift" onclick="FalconNotifications.claimActiveEventGift()" title="Claim Event Gift" style="flex-direction:row; gap:6px; border-radius:12px;">
+          <button type="button" id="home-hero-gift-btn" data-ui-key="home.heroGiftBtn" class="winter-gift-hero winter-layer-gift" onclick="FalconNotifications.claimActiveEventGift()" title="Claim Event Gift">
             <span class="winter-chest-glint g1" aria-hidden="true"></span>
             <span class="winter-chest-glint g2" aria-hidden="true"></span>
-            <div style="display:flex; flex-direction:column; align-items:flex-start; gap:2px;">
+            <div class="winter-gift-text-col">
               <span id="home-hero-gift-xp" class="winter-gift-xp">+500 XP</span>
               <span class="winter-gift-cta" style="font-size:0.56rem; padding:1px 6px;">Claim Gift</span>
             </div>
-            <img src="assets/gift-chest.png" alt="Gift Chest" style="width:34px; height:34px; border-radius:8px; object-fit:cover; display:block;" />
+            <img src="assets/ui-gift-chest.png" alt="Gift Chest" class="winter-gift-chest-img" onerror="this.onerror=null;this.src='assets/gift-chest.png';" />
           </button>
         </div>
       </div>
@@ -4353,10 +4419,10 @@
         <img src="assets/ui-holly.png" alt="" class="winter-holly-corner" aria-hidden="true" />
         <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0;">
           <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-            <img src="assets/board-bingo25.png" alt="Bingo 25" style="width:68px; height:51px; border-radius:10px; flex-shrink:0; object-fit:cover;" />
+            <img src="assets/board-bingo25.png" alt="Bingo 25" class="winter-card-legacy-thumb" style="width:68px; height:51px; border-radius:10px; flex-shrink:0; object-fit:cover;" />
             <div style="text-align:left; min-width:0;">
-              <div id="home-card-bingo-title" style="font-family:var(--font-display); font-size:0.98rem; font-weight:900; color:#ffffff;">BINGO 25</div>
-              <div id="home-card-bingo-sub" style="font-size:0.62rem; color:#e9d5ff; font-weight:700;">5×5 Indian Strategy Arcade • 2–5 Players</div>
+              <div id="home-card-bingo-title" style="font-family:var(--font-display); font-size:0.92rem; font-weight:900; color:#ffffff; white-space:nowrap;">BINGO 25</div>
+              <div id="home-card-bingo-sub" style="font-size:0.56rem; color:#e9d5ff; font-weight:700;">5×5 Indian Strategy • 2–5 Players</div>
             </div>
           </div>
           <span class="winter-play-pill">PLAY NOW →</span>
@@ -4368,10 +4434,10 @@
         <img src="assets/ui-holly.png" alt="" class="winter-holly-corner" aria-hidden="true" />
         <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0;">
           <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-            <img src="assets/board-ludo.png" alt="Ludo" style="width:68px; height:51px; border-radius:10px; flex-shrink:0; object-fit:cover;" />
+            <img src="assets/board-ludo.png" alt="Ludo" class="winter-card-legacy-thumb" style="width:68px; height:51px; border-radius:10px; flex-shrink:0; object-fit:cover;" />
             <div style="text-align:left; min-width:0;">
-              <div id="home-card-ludo-title" style="font-family:var(--font-display); font-size:0.98rem; font-weight:900; color:#ffffff;">LUDO</div>
-              <div id="home-card-ludo-sub" style="font-size:0.62rem; color:#dbeafe; font-weight:700;">4-House Classic Board Battle • 2–4 Players</div>
+              <div id="home-card-ludo-title" style="font-family:var(--font-display); font-size:0.92rem; font-weight:900; color:#ffffff; white-space:nowrap;">LUDO</div>
+              <div id="home-card-ludo-sub" style="font-size:0.56rem; color:#dbeafe; font-weight:700;">4-House Classic Battle • 2–4 Players</div>
             </div>
           </div>
           <span class="winter-play-pill">PLAY NOW →</span>
@@ -4383,10 +4449,10 @@
         <img src="assets/ui-holly.png" alt="" class="winter-holly-corner" aria-hidden="true" />
         <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0;">
           <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-            <img src="assets/board-snakes.png" alt="Snakes & Ladders" style="width:68px; height:51px; border-radius:10px; flex-shrink:0; object-fit:cover;" />
+            <img src="assets/board-snakes.png" alt="Snakes & Ladders" class="winter-card-legacy-thumb" style="width:68px; height:51px; border-radius:10px; flex-shrink:0; object-fit:cover;" />
             <div style="text-align:left; min-width:0;">
-              <div id="home-card-snakes-title" style="font-family:var(--font-display); font-size:0.88rem; line-height:1.12; font-weight:900; color:#ffffff;">SNAKES &amp; LADDERS</div>
-              <div id="home-card-snakes-sub" style="font-size:0.62rem; color:#d1fae5; font-weight:700;">1–100 Climb &amp; Slide Race • 2–4 Players</div>
+              <div id="home-card-snakes-title" style="font-family:var(--font-display); font-size:0.78rem; line-height:1.12; font-weight:900; color:#ffffff; white-space:nowrap;">SNAKES &amp; LADDERS</div>
+              <div id="home-card-snakes-sub" style="font-size:0.56rem; color:#d1fae5; font-weight:700;">1–100 Climb &amp; Slide • 2–4 Players</div>
             </div>
           </div>
           <span class="winter-play-pill">PLAY NOW →</span>

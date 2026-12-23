@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.53",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.53/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.53/index.html",
-    "notes":  "Studio click-to-inspect element picker, live quick-edit target CSS, and image/background asset uploader",
-    "releasedAt":  "2026-12-23T16:42:57Z"
+    "version":  "1.6.54",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.54/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.54/index.html",
+    "notes":  "Integrated 7 transparent Winter Festival UI frame assets across Home screen",
+    "releasedAt":  "2026-12-23T21:56:35Z"
 }
