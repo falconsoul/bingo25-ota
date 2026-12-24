@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.55",
+      currentVersion: "1.6.56",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -6327,7 +6327,11 @@
             "fontScale": 1
           }
         },
-        "elements": {}
+        "elements": {
+          "home.questsCard": {
+            "text": "Daily Quests"
+          }
+        }
       },
       "winterEvent": {
         "id": "winter_festival_2026",
@@ -6345,7 +6349,8 @@
           "rewardAmount": 500,
           "oneTimeClaim": true
         }
-      }
+      },
+      "customCss": "#daily-quests-card img { content: url('assets/ui-gift-chest.png') !important; transform: scale(1.1); filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.6)); }"
     };
     window.FALCON_STUDIO_CONFIG = FALCON_STUDIO_CONFIG;
 
