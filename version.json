@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.56",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.56/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.56/index.html",
-    "notes":  "500 Store Coins chest default, EN button removed + hard mute toggle, non-scrolling notifications, gold game setups, and single-roll Ludo dice lock",
-    "releasedAt":  "2026-12-24T05:50:11Z"
+    "version":  "1.6.57",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.57/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.57/index.html",
+    "notes":  "Fix @username display/persistence, reset friends \u0026 requests, simplify Friends top header, and harden min__max DM threads",
+    "releasedAt":  "2026-12-24T06:25:06Z"
 }

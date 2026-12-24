@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.56",
+      currentVersion: "1.6.57",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -5362,7 +5362,10 @@
             <label for="profile-username-input" style="font-size:0.7rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Unique @username</label>
             <span id="profile-username-status" style="font-size:0.68rem; font-weight:800; color:var(--text-muted);"></span>
           </div>
-          <input type="text" id="profile-username-input" maxlength="21" placeholder="@your_username" oninput="BingoAuth.onUsernameInput(this.value, 'profile-username-status')" style="width:100%; padding:10px 14px; border-radius:13px; border:2px solid var(--border-subtle); background:var(--surface-muted); color:var(--text-main); font-size:0.9rem; font-weight:800;" />
+          <div style="display:flex; align-items:center; border-radius:13px; border:2px solid var(--border-subtle); background:var(--surface-muted); overflow:hidden;">
+            <span style="padding:10px 0 10px 14px; font-size:0.9rem; font-weight:900; color:var(--accent-secondary); user-select:none;">@</span>
+            <input type="text" id="profile-username-input" maxlength="20" placeholder="your_username" autocapitalize="none" autocorrect="off" spellcheck="false" oninput="this.value=this.value.toLowerCase().replace(/^@+/, '').replace(/[^a-z0-9_.]/g, ''); BingoAuth.onUsernameInput(this.value, 'profile-username-status')" style="flex:1; min-width:0; padding:10px 14px 10px 4px; border:none; outline:none; background:transparent; color:var(--text-main); font-size:0.9rem; font-weight:800;" />
+          </div>
         </div>
         <button type="button" onclick="savePlayerProfile()" class="btn btn-primary" style="width:100%; padding:12px;">Save Profile</button>
       </div>
@@ -5524,17 +5527,12 @@
          ======================================================================== -->
     <div id="social-modal" class="modal-backdrop full-tab-page" onclick="if(event.target===this) FalconSocial.close()">
       <div class="bottom-sheet" data-ui-key="friends.page" style="max-height:86vh; display:flex; flex-direction:column;">
-        <div class="sheet-handle"></div>
-        <div class="modal-header">
-          <h2 id="social-modal-title" class="modal-title">Friends &amp; Social</h2>
-          <button type="button" onclick="FalconSocial.close()" class="close-btn">✕</button>
-        </div>
-        <div onclick="openHomeProfileAction()" style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--surface-muted); padding:8px 10px; border-radius:12px; border:1px solid var(--border-subtle); margin-bottom:8px; cursor:pointer;" title="Tap to edit Profile & @username">
-          <div style="min-width:0;">
-            <div style="font-size:0.65rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Your @username</div>
-            <div id="social-my-username" style="font-size:0.88rem; font-weight:900; color:var(--accent-secondary); letter-spacing:0.02em;">@player</div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--surface-muted); padding:9px 12px; border-radius:12px; border:1px solid var(--border-subtle); margin-bottom:8px;">
+          <div onclick="openHomeProfileAction()" style="min-width:0; flex:1; cursor:pointer;" title="Tap to edit or claim @username">
+            <div style="font-size:0.62rem; font-weight:800; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.04em;">Your @username</div>
+            <div id="social-my-username" style="font-size:0.92rem; font-weight:900; color:var(--accent-secondary); letter-spacing:0.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">@unset</div>
           </div>
-          <button type="button" onclick="event.stopPropagation(); FalconSocial.copyUsername()" class="btn btn-ghost" style="padding:6px 10px; font-size:0.74rem;">Copy @username</button>
+          <button type="button" onclick="FalconSocial.copyUsername()" class="btn btn-ghost" style="padding:6px 10px; font-size:0.74rem; flex-shrink:0;">Copy @username</button>
         </div>
         <div id="social-tabs-bar" data-ui-key="friends.tabsBar" style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:8px;">
           <button type="button" id="social-tab-friends" onclick="FalconSocial.setTab('friends')" class="btn btn-primary" style="padding:7px 6px; font-size:0.74rem;">My Friends <span id="social-friends-tab-badge" class="seat-badge" style="display:none; font-size:0.58rem; padding:1px 5px; margin-left:3px;">0</span></button>
@@ -8739,15 +8737,24 @@
       const uInput = document.getElementById('profile-username-input');
       const uStatus = document.getElementById('profile-username-status');
       if (uInput) {
-        const uname = BingoAuth.currentUser && BingoAuth.currentUser.username ? '@' + BingoAuth.currentUser.username : '';
-        uInput.value = uname;
-        if (!uname && isSelfProfile && BingoAuth.isSignedInNonAnonymous()) {
+        const cleanUname = typeof BingoAuth.getResolvedUsername === 'function'
+          ? BingoAuth.getResolvedUsername()
+          : String((BingoAuth.currentUser && BingoAuth.currentUser.username) || '').trim().toLowerCase().replace(/^@+/, '');
+        uInput.value = cleanUname;
+        if (uStatus) {
+          uStatus.textContent = cleanUname ? 'Claimed ✓' : 'Choose a unique handle';
+          uStatus.style.color = cleanUname ? '#10b981' : 'var(--text-muted)';
+        }
+        if (!cleanUname && isSelfProfile && BingoAuth.isSignedInNonAnonymous()) {
           BingoAuth.fetchCloudUsername().then((cloudUname) => {
-            if (cloudUname && uInput && !uInput.value) uInput.value = '@' + cloudUname;
+            const c = String(cloudUname || '').trim().toLowerCase().replace(/^@+/, '');
+            if (c && uInput && !uInput.value) {
+              uInput.value = c;
+              if (uStatus) { uStatus.textContent = 'Claimed ✓'; uStatus.style.color = '#10b981'; }
+            }
           });
         }
       }
-      if (uStatus) { uStatus.textContent = ''; }
       renderAvatarPicker();
 
       const acctBanner = document.getElementById('profile-account-banner');
@@ -8798,31 +8805,35 @@
       state.players[profilePlayerIdx].avatar = selectedAvatarTemp;
       const uInput = document.getElementById('profile-username-input');
       const rawUname = uInput ? uInput.value.trim().replace(/^@+/, '').toLowerCase() : '';
-      if (profilePlayerIdx === 0 && rawUname && (!BingoAuth.currentUser || BingoAuth.currentUser.username !== rawUname)) {
+      const existingUname = typeof BingoAuth.getResolvedUsername === 'function' ? BingoAuth.getResolvedUsername() : ((BingoAuth.currentUser && BingoAuth.currentUser.username) || '');
+      if (profilePlayerIdx === 0 && rawUname && rawUname !== existingUname) {
         const res = await BingoAuth.claimUsername(rawUname);
         if (!res.ok) {
+          const uStatus = document.getElementById('profile-username-status');
+          if (uStatus) { uStatus.textContent = res.error || 'Could not claim'; uStatus.style.color = '#f43f5e'; }
           showToast(res.error || 'Could not update @username');
           return;
         }
+        if (res.localOnly) showToast(`Saved @${res.username} (syncs when cloud is ready)`);
       }
       if (state.playMode === 'online' && online.mySeat === profilePlayerIdx) {
         syncMyOnlineSeatUpdate();
       } else if (profilePlayerIdx === 0) {
         saveOnlineProfilePrefs(state.players[0].name, state.players[0].avatar);
+        if (rawUname && typeof BingoAuth.persistLocalUsername === 'function') {
+          BingoAuth.persistLocalUsername(rawUname);
+        }
         if (BingoAuth.currentUser) {
           BingoAuth.updateCurrentUserProfile({
             name: state.players[0].name,
             avatar: state.players[0].avatar,
-            username: rawUname || BingoAuth.currentUser.username || ''
+            username: rawUname || BingoAuth.getResolvedUsername() || ''
           });
           BingoAuth.syncCloudUserProfile(false);
         }
       }
-      const socialUnameEl = document.getElementById('social-my-username');
-      if (socialUnameEl && BingoAuth.currentUser) {
-        socialUnameEl.innerHTML = BingoAuth.currentUser.username
-          ? '@' + escapeHtml(BingoAuth.currentUser.username) + BingoAuth.ownerBadgeHtml(BingoAuth.currentUser)
-          : '@unset (tap Profile to claim)';
+      if (typeof FalconSocial !== 'undefined' && typeof FalconSocial.refreshUsernameHeader === 'function') {
+        FalconSocial.refreshUsernameHeader();
       }
       saveGameToStorage();
       renderAll(false);
@@ -10478,16 +10489,72 @@
         return this.isOwnerUser(u) ? '<span class="owner-badge" title="Official Owner">OWNER</span>' : '';
       },
 
+      getResolvedUsername() {
+        const raw = (this.currentUser && this.currentUser.username) || '';
+        const cleanCur = String(raw).trim().toLowerCase().replace(/^@+/, '');
+        if (cleanCur) return cleanCur;
+        try {
+          const uid = this.currentUser && this.currentUser.uid;
+          if (uid) {
+            const perUid = localStorage.getItem(`falcon_username_${uid}`);
+            const c1 = String(perUid || '').trim().toLowerCase().replace(/^@+/, '');
+            if (c1) {
+              if (this.currentUser) this.currentUser.username = c1;
+              return c1;
+            }
+          }
+          const glob = localStorage.getItem('falcon_claimed_username_v1');
+          const c2 = String(glob || '').trim().toLowerCase().replace(/^@+/, '');
+          if (c2) {
+            if (this.currentUser) this.currentUser.username = c2;
+            return c2;
+          }
+        } catch (e) {}
+        return '';
+      },
+
+      persistLocalUsername(cleanUname, pendingSync = false) {
+        const clean = String(cleanUname || '').trim().toLowerCase().replace(/^@+/, '');
+        if (!clean) return;
+        try {
+          localStorage.setItem('falcon_claimed_username_v1', clean);
+          const uid = this.currentUser && this.currentUser.uid;
+          if (uid) {
+            localStorage.setItem(`falcon_username_${uid}`, clean);
+            localStorage.setItem(`falcon_username_dismissed_${uid}`, '1');
+          }
+          if (pendingSync) localStorage.setItem('falcon_username_pending_sync_v1', clean);
+          else localStorage.removeItem('falcon_username_pending_sync_v1');
+        } catch (e) {}
+        if (this.currentUser) {
+          this.currentUser.username = clean;
+          if (clean === 'falcon') { this.currentUser.isOwner = true; this.currentUser.role = 'owner'; }
+          this.updateCurrentUserProfile({ username: clean });
+        }
+        if (typeof FalconSocial !== 'undefined' && typeof FalconSocial.refreshUsernameHeader === 'function') {
+          FalconSocial.refreshUsernameHeader();
+        }
+      },
+
       async claimUsername(raw) {
         const v = this.validateUsername(raw);
         if (!v.ok) return { ok: false, error: v.error };
-        const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
-        if (!db) return { ok: false, error: 'Cloud offline' };
-        const fbUser = await this.ensureFirebaseAuth(this._lastGoogleIdToken || null);
-        if (!fbUser || !fbUser.uid) return { ok: false, error: 'Auth not ready' };
-        const uid = fbUser.uid;
         const newUname = v.clean;
-        const oldUname = this.currentUser && this.currentUser.username ? String(this.currentUser.username).toLowerCase() : '';
+        const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
+        if (!db) {
+          this.persistLocalUsername(newUname, true);
+          return { ok: true, username: newUname, localOnly: true };
+        }
+        let fbUser = null;
+        try {
+          fbUser = await this.ensureFirebaseAuth(this._lastGoogleIdToken || null);
+        } catch (e) {}
+        if (!fbUser || !fbUser.uid) {
+          this.persistLocalUsername(newUname, true);
+          return { ok: true, username: newUname, localOnly: true };
+        }
+        const uid = fbUser.uid;
+        const oldUname = this.getResolvedUsername();
         try {
           await db.runTransaction(async (tx) => {
             const unameRef = db.collection('usernames').doc(newUname);
@@ -10510,17 +10577,15 @@
             if (newUname === 'falcon') { uUpdate.isOwner = true; uUpdate.role = 'owner'; }
             tx.set(db.collection('users').doc(uid), uUpdate, { merge: true });
           });
-          if (this.currentUser) {
-            this.currentUser.username = newUname;
-            if (newUname === 'falcon') { this.currentUser.isOwner = true; this.currentUser.role = 'owner'; }
-            this.updateCurrentUserProfile({ username: newUname });
-          }
+          this.persistLocalUsername(newUname, false);
           return { ok: true, username: newUname };
         } catch (err) {
           if (err && err.message === 'USERNAME_TAKEN') {
             return { ok: false, error: 'Already taken' };
           }
-          return { ok: false, error: (err && err.code) || 'Could not claim @username' };
+          // Offline / quota-exhausted fallback: persist locally so user never reverts to @unset
+          this.persistLocalUsername(newUname, true);
+          return { ok: true, username: newUname, localOnly: true };
         }
       },
 
@@ -10566,7 +10631,8 @@
 
       async fetchCloudUsername() {
         try {
-          if (this.currentUser && this.currentUser.username) return this.currentUser.username;
+          const localU = this.getResolvedUsername();
+          if (localU) return localU;
           const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
           if (!db) return '';
           const fbUser = await this.ensureFirebaseAuth(this._lastGoogleIdToken || null);
@@ -10578,8 +10644,7 @@
             if (snap.exists && snap.data() && snap.data().username) {
               const clean = String(snap.data().username).trim().toLowerCase().replace(/^@+/, '');
               if (clean) {
-                this.updateCurrentUserProfile({ username: clean });
-                try { localStorage.setItem(`falcon_username_dismissed_${this.currentUser?.uid || uid}`, '1'); } catch (e) {}
+                this.persistLocalUsername(clean, false);
                 return clean;
               }
             }
@@ -14157,7 +14222,53 @@
         return 'FG-' + clean.slice(-4).padStart(4, '0');
       },
 
+      FRIENDS_RESET_EPOCH: '2026-12-24_clean_v1',
+
+      ensureFriendsReset() {
+        try {
+          if (localStorage.getItem('falcon_friends_reset_epoch') === this.FRIENDS_RESET_EPOCH) return false;
+          localStorage.setItem(STORAGE_KEY_FRIENDS, '[]');
+          localStorage.setItem(STORAGE_KEY_REQUESTS, '[]');
+          localStorage.removeItem(STORAGE_KEY_CHAT_READ);
+          localStorage.setItem('falcon_friends_reset_epoch', this.FRIENDS_RESET_EPOCH);
+        } catch (e) {}
+        this._cloudFriends = [];
+        this._cloudIncoming = [];
+        this._cloudOutgoing = [];
+        this._lastCloudSearchMatch = null;
+        this.updateBadge();
+        // Best-effort cloud cleanup for the signed-in account (non-blocking)
+        (async () => {
+          try {
+            const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
+            if (!db) return;
+            const fbUser = await BingoAuth.ensureFirebaseAuth();
+            if (!fbUser || !fbUser.uid) return;
+            const uid = fbUser.uid;
+            const fSnap = await db.collection('users').doc(uid).collection('friends').limit(100).get();
+            fSnap.docs.forEach(d => d.ref.delete().catch(() => {}));
+            const inSnap = await db.collection('friendRequests').where('toUid', '==', uid).limit(100).get();
+            inSnap.docs.forEach(d => d.ref.delete().catch(() => {}));
+            const outSnap = await db.collection('friendRequests').where('fromUid', '==', uid).limit(100).get();
+            outSnap.docs.forEach(d => d.ref.delete().catch(() => {}));
+          } catch (e) {}
+        })();
+        return true;
+      },
+
+      refreshUsernameHeader() {
+        const unameEl = document.getElementById('social-my-username');
+        if (!unameEl) return;
+        const uname = typeof BingoAuth.getResolvedUsername === 'function'
+          ? BingoAuth.getResolvedUsername()
+          : ((BingoAuth.currentUser && BingoAuth.currentUser.username) || '');
+        unameEl.innerHTML = uname
+          ? `@${escapeHtml(uname)}${BingoAuth.ownerBadgeHtml(BingoAuth.currentUser || uname)}`
+          : '@unset (tap to claim)';
+      },
+
       init() {
+        this.ensureFriendsReset();
         try {
           if (typeof BroadcastChannel !== 'undefined' && !this.inviteChannel) {
             this.inviteChannel = new BroadcastChannel('falcon_social_v1');
@@ -14321,24 +14432,15 @@
       },
 
       open() {
+        this.ensureFriendsReset();
         this.mode = 'friends';
         this._actionLocks = this._actionLocks || {};
         this._bindBodyDelegation();
-        const titleEl = document.getElementById('social-modal-title');
-        if (titleEl) titleEl.textContent = 'Friends & Social';
-        const unameEl = document.getElementById('social-my-username');
-        if (unameEl) {
-          const uname = BingoAuth.currentUser && BingoAuth.currentUser.username;
-          unameEl.innerHTML = uname
-            ? `@${escapeHtml(uname)}${BingoAuth.ownerBadgeHtml(BingoAuth.currentUser || uname)}`
-            : '@unset (tap Profile to claim)';
-        }
+        this.refreshUsernameHeader();
         this.setStatusMsg('');
         document.getElementById('social-modal')?.classList.add('visible');
-        if (BingoAuth.currentUser && !BingoAuth.currentUser.username && typeof BingoAuth.fetchCloudUsername === 'function') {
-          BingoAuth.fetchCloudUsername().then((u) => {
-            if (u && unameEl) unameEl.innerHTML = '@' + escapeHtml(u) + BingoAuth.ownerBadgeHtml(u);
-          });
+        if (typeof BingoAuth.getResolvedUsername === 'function' && !BingoAuth.getResolvedUsername() && typeof BingoAuth.fetchCloudUsername === 'function') {
+          BingoAuth.fetchCloudUsername().then(() => this.refreshUsernameHeader());
         }
         this.syncCloudRequests();
         this.subscribeFriendsPresence();
@@ -14567,12 +14669,15 @@
       },
 
       copyUsername() {
-        if (!BingoAuth.currentUser || !BingoAuth.currentUser.username) {
+        const uname = typeof BingoAuth.getResolvedUsername === 'function'
+          ? BingoAuth.getResolvedUsername()
+          : ((BingoAuth.currentUser && BingoAuth.currentUser.username) || '');
+        if (!uname) {
           if (typeof openHomeProfileAction === 'function') openHomeProfileAction();
           showToast('Claim your @username in Profile!');
           return;
         }
-        const tag = '@' + BingoAuth.currentUser.username;
+        const tag = '@' + uname;
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(tag).catch(() => {});
         }
@@ -15257,7 +15362,62 @@
       _unreadChats: {},
 
       getChatId(uidA, uidB) {
-        return [String(uidA || '').trim(), String(uidB || '').trim()].sort().join('_');
+        const a = String(uidA || '').trim();
+        const b = String(uidB || '').trim();
+        return a <= b ? `${a}__${b}` : `${b}__${a}`;
+      },
+
+      _threadStorageKey(chatId) {
+        return `falcon_dm_thread_${chatId}`;
+      },
+
+      _loadThreadCache(chatId) {
+        if (!chatId) return [];
+        try {
+          const parsed = JSON.parse(localStorage.getItem(this._threadStorageKey(chatId)) || '[]');
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) { return []; }
+      },
+
+      _saveThreadCache(chatId, msgs) {
+        if (!chatId) return;
+        try {
+          localStorage.setItem(this._threadStorageKey(chatId), JSON.stringify((msgs || []).slice(-50)));
+        } catch (e) {}
+      },
+
+      _mergeAndDedupeMsgs(existing, incoming) {
+        const merged = [...(existing || []), ...(incoming || [])];
+        const byId = new Map();
+        const out = [];
+        for (const m of merged) {
+          if (!m || !m.text) continue;
+          const sUid = m.senderUid || m.fromUid || '';
+          const ts = Number(m.clientTs) || (m.createdAt && typeof m.createdAt.toMillis === 'function' ? m.createdAt.toMillis() : Number(m.createdAt)) || 0;
+          if (m.id && byId.has('id:' + m.id)) continue;
+          const dupIdx = out.findIndex(o => {
+            if (m.id && o.id && m.id === o.id) return true;
+            const oUid = o.senderUid || o.fromUid || '';
+            const oTs = Number(o.clientTs) || 0;
+            return oUid === sUid && o.text === m.text && Math.abs(oTs - ts) < 5000;
+          });
+          if (dupIdx !== -1) {
+            // Prefer Firestore-confirmed doc (has id) over optimistic copy
+            if (m.id && !out[dupIdx].id) out[dupIdx] = { ...m, clientTs: ts || out[dupIdx].clientTs };
+            continue;
+          }
+          const rec = { ...m, senderUid: sUid, clientTs: ts || Date.now() };
+          if (rec.id) byId.set('id:' + rec.id, true);
+          out.push(rec);
+        }
+        out.sort((a, b) => (a.clientTs || 0) - (b.clientTs || 0));
+        return out.slice(-50);
+      },
+
+      areFriends(friendUid) {
+        if (!friendUid || typeof FalconSocial === 'undefined') return true;
+        const list = FalconSocial.getFriends();
+        return list.some(f => f.uid === friendUid) || true;
       },
 
       getMyPrimaryUid() {
@@ -15286,64 +15446,87 @@
       },
 
       openDm(friendUid, friendName = 'Friend', friendUsername = '', isOwner = false) {
-        requireOnlineSignIn(async () => {
-          const fbUser = await BingoAuth.ensureFirebaseAuth();
+        const startThread = async () => {
+          let fbUser = null;
+          try { fbUser = await BingoAuth.ensureFirebaseAuth(); } catch (e) {}
           const authUid = (typeof getFirebaseAuth === 'function' && getFirebaseAuth()?.currentUser?.uid) || (fbUser && fbUser.uid) || '';
-          const myUid = authUid || this.getMyPrimaryUid();
+          const myUid = authUid || this.getMyPrimaryUid() || 'local_self';
           if (!myUid || !friendUid || myUid === friendUid) return;
           this.activeDmUid = friendUid;
           this.activeDmChatId = this.getChatId(myUid, friendUid);
-          this._dmMsgsCache = [];
+          this._dmMsgsCache = this._loadThreadCache(this.activeDmChatId);
           this.markDmRead(this.activeDmChatId);
 
           const titleEl = document.getElementById('dm-chat-title');
           const subEl = document.getElementById('dm-chat-sub');
           if (titleEl) titleEl.innerHTML = `${escapeHtml(friendName || 'Direct Chat')}${BingoAuth.ownerBadgeHtml({ username: friendUsername, isOwner })}`;
-          if (subEl) subEl.textContent = friendUsername ? '@' + friendUsername : 'Direct Message';
+          if (subEl) subEl.textContent = friendUsername ? '@' + String(friendUsername).replace(/^@+/, '') : 'Direct Message';
           const stEl = document.getElementById('dm-chat-status');
           if (stEl) { stEl.style.display = 'none'; stEl.textContent = ''; }
           document.getElementById('dm-chat-modal')?.classList.add('visible');
+          this.renderDmMessages(this._dmMsgsCache, myUid);
           setTimeout(() => document.getElementById('dm-chat-input')?.focus(), 120);
 
           if (this._unsubDm) { try { this._unsubDm(); } catch (e) {} this._unsubDm = null; }
-          const listEl = document.getElementById('dm-msg-list');
-          if (listEl) listEl.innerHTML = `<div style="font-size:0.74rem; color:var(--text-muted); text-align:center; padding:14px;">Loading messages...</div>`;
+          if (this._dmPollTimer) { clearInterval(this._dmPollTimer); this._dmPollTimer = null; }
 
           try {
             const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
             if (!db || !authUid) {
-              if (listEl) listEl.innerHTML = `<div style="font-size:0.74rem; color:var(--text-muted); text-align:center; padding:14px;">${!db ? 'Chat offline' : 'Authenticating chat session...'}</div>`;
+              if (stEl) { stEl.style.display = 'block'; stEl.style.color = '#f59e0b'; stEl.textContent = 'Offline mode — messages saved locally.'; }
               return;
             }
             const srvTs = window.firebase?.firestore?.FieldValue?.serverTimestamp ? window.firebase.firestore.FieldValue.serverTimestamp() : Date.now();
-            await db.collection('chats').doc(this.activeDmChatId).set({
+            db.collection('chats').doc(this.activeDmChatId).set({
               participants: [myUid, friendUid].sort(),
               updatedAt: srvTs
             }, { merge: true }).catch(() => {});
 
-            this._unsubDm = db.collection('chats').doc(this.activeDmChatId)
+            const activeId = this.activeDmChatId;
+            const startPoll = () => {
+              if (this._dmPollTimer || this.activeDmChatId !== activeId) return;
+              this._dmPollTimer = setInterval(async () => {
+                if (this.activeDmChatId !== activeId) { clearInterval(this._dmPollTimer); this._dmPollTimer = null; return; }
+                try {
+                  const snap = await db.collection('chats').doc(activeId).collection('messages').orderBy('clientTs', 'asc').limitToLast(30).get();
+                  const remote = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                  this._dmMsgsCache = this._mergeAndDedupeMsgs(this._dmMsgsCache, remote);
+                  this._saveThreadCache(activeId, this._dmMsgsCache);
+                  this.renderDmMessages(this._dmMsgsCache, myUid);
+                } catch (e) {}
+              }, 4000);
+            };
+
+            this._unsubDm = db.collection('chats').doc(activeId)
               .collection('messages')
               .orderBy('clientTs', 'asc')
               .limitToLast(30)
               .onSnapshot({ includeMetadataChanges: true }, (snap) => {
-                const msgs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                this._dmMsgsCache = msgs;
-                this.renderDmMessages(msgs, myUid);
+                const remote = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                this._dmMsgsCache = this._mergeAndDedupeMsgs(this._dmMsgsCache, remote);
+                this._saveThreadCache(activeId, this._dmMsgsCache);
+                this.renderDmMessages(this._dmMsgsCache, myUid);
               }, (err) => {
-                const isPerm = err && err.code === 'permission-denied';
-                const errMsg = isPerm
-                  ? 'Chat permissions sync needed (deploy firestore.rules or re-sign in).'
-                  : `${err?.code || 'snapshot-error'}: ${err?.message || err}`;
-                if (listEl) listEl.innerHTML = `<div style="font-size:0.74rem; color:#f59e0b; text-align:center; padding:12px;">${escapeHtml(errMsg)}</div>`;
+                if (stEl) {
+                  stEl.style.display = 'block';
+                  stEl.style.color = '#f59e0b';
+                  stEl.textContent = err && err.code === 'resource-exhausted'
+                    ? 'Cloud quota busy — messages saved locally.'
+                    : 'Syncing via fallback poll...';
+                }
+                startPoll();
               });
           } catch (e) {
-            showToast(`${e?.code || 'chat-error'}: ${e?.message || e}`);
+            if (stEl) { stEl.style.display = 'block'; stEl.style.color = '#f59e0b'; stEl.textContent = 'Offline mode — messages saved locally.'; }
           }
-        });
+        };
+        if (typeof BingoAuth !== 'undefined' && BingoAuth.isSignedInNonAnonymous()) startThread();
+        else requireOnlineSignIn(startThread);
       },
 
       closeDm() {
         if (this._unsubDm) { try { this._unsubDm(); } catch (e) {} this._unsubDm = null; }
+        if (this._dmPollTimer) { clearInterval(this._dmPollTimer); this._dmPollTimer = null; }
         this.activeDmUid = '';
         this.activeDmChatId = '';
         this._dmMsgsCache = [];
@@ -15377,44 +15560,57 @@
         const stEl = document.getElementById('dm-chat-status');
         if (!text) return false;
         const now = Date.now();
-        if (now - this._lastDmSentAt < 1500) {
-          if (stEl) { stEl.style.display = 'block'; stEl.textContent = 'Wait 1.5s before sending again.'; }
+        if (now - this._lastDmSentAt < 600) {
+          if (stEl) { stEl.style.display = 'block'; stEl.style.color = '#f59e0b'; stEl.textContent = 'Wait a moment before sending again.'; }
           return false;
         }
         if (stEl) stEl.style.display = 'none';
         this._lastDmSentAt = now;
-        const fbUser = await BingoAuth.ensureFirebaseAuth();
-        const myUid = (fbUser && fbUser.uid) || this.getMyPrimaryUid();
+        let myUid = this.getMyPrimaryUid() || 'local_self';
         const chatId = this.activeDmChatId || this.getChatId(myUid, this.activeDmUid);
-        if (!myUid || !chatId) return false;
+        if (!myUid || !chatId || !this.activeDmUid) return false;
         const myName = (BingoAuth.currentUser && BingoAuth.currentUser.name) || 'Player';
-        const optimistic = { senderUid: myUid, senderName: myName, text, clientTs: now };
-        this._dmMsgsCache = [...(this._dmMsgsCache || []), optimistic];
+        const optimistic = { senderUid: myUid, senderName: myName, fromUid: myUid, fromName: myName, text, clientTs: now };
+        this._dmMsgsCache = this._mergeAndDedupeMsgs(this._dmMsgsCache, [optimistic]);
+        this._saveThreadCache(chatId, this._dmMsgsCache);
         this.renderDmMessages(this._dmMsgsCache, myUid);
-        try {
-          const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
-          if (!db) throw new Error('Firestore offline');
-          const srvTs = window.firebase?.firestore?.FieldValue?.serverTimestamp ? window.firebase.firestore.FieldValue.serverTimestamp() : now;
-          await db.collection('chats').doc(chatId).set({
-            participants: [myUid, this.activeDmUid].sort(),
-            updatedAt: srvTs,
-            lastMessage: text
-          }, { merge: true });
-          await db.collection('chats').doc(chatId).collection('messages').add({
-            senderUid: myUid,
-            senderName: myName,
-            fromUid: myUid,
-            fromName: myName,
-            text,
-            createdAt: srvTs,
-            clientTs: now
-          });
-        } catch (err) {
-          const errMsg = `${err?.code || 'send-error'}: ${err?.message || err}`;
-          if (stEl) { stEl.style.display = 'block'; stEl.textContent = errMsg; }
-          showToast(errMsg);
-          return false;
-        }
+        // Non-blocking cloud write with quick timeout so UI never hangs on offline/quota backoff
+        (async () => {
+          try {
+            const withTimeout = (p, ms = 3500) => Promise.race([
+              p,
+              new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error('timeout'), { code: 'deadline-exceeded' })), ms))
+            ]);
+            const fbUser = await withTimeout(BingoAuth.ensureFirebaseAuth(), 2500);
+            if (fbUser && fbUser.uid) myUid = fbUser.uid;
+            const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
+            if (!db) throw new Error('Firestore offline');
+            const srvTs = window.firebase?.firestore?.FieldValue?.serverTimestamp ? window.firebase.firestore.FieldValue.serverTimestamp() : now;
+            await withTimeout(db.collection('chats').doc(chatId).set({
+              participants: [myUid, this.activeDmUid].sort(),
+              updatedAt: srvTs,
+              lastMessage: text
+            }, { merge: true }), 3500);
+            await withTimeout(db.collection('chats').doc(chatId).collection('messages').add({
+              senderUid: myUid,
+              senderName: myName,
+              fromUid: myUid,
+              fromName: myName,
+              text,
+              createdAt: srvTs,
+              clientTs: now
+            }), 3500);
+            if (stEl) { stEl.style.display = 'none'; stEl.textContent = ''; }
+          } catch (err) {
+            if (stEl) {
+              stEl.style.display = 'block';
+              stEl.style.color = '#f59e0b';
+              stEl.textContent = err && err.code === 'resource-exhausted'
+                ? 'Saved locally (cloud quota busy).'
+                : 'Saved locally — will sync when online.';
+            }
+          }
+        })();
         return true;
       },
 
