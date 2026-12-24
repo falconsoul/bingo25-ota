@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.59",
+      currentVersion: "1.6.60",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -6430,7 +6430,11 @@
         },
         "elements": {
           "home.questsCard": {
-            "text": "Daily Quests"
+            "text": ""
+          },
+          "home.profileBar": {
+            "border": "1px solid rgba(255, 255, 255, 0.2)",
+            "radiusPx": 16
           }
         }
       },
@@ -6451,7 +6455,7 @@
           "oneTimeClaim": true
         }
       },
-      "customCss": "#daily-quests-card img { content: url('assets/ui-gift-chest.png') !important; transform: scale(1.1); filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.6)); }"
+      "customCss": "#home-xp-ring-arc { display: none !important; } #home-avatar { position: relative !important; left: 0px !important; top: 0px !important; margin: 0 auto !important; display: flex !important; align-items: center !important; justify-content: center !important; transform: none !important; }"
     };
     window.FALCON_STUDIO_CONFIG = FALCON_STUDIO_CONFIG;
 

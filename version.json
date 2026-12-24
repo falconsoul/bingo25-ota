@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.59",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.59/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.59/index.html",
-    "notes":  "Enable automatic strict Firestore Security Rules deployment in publish-ota.ps1",
-    "releasedAt":  "2026-12-24T07:38:47Z"
+    "version":  "1.6.60",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.60/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.60/index.html",
+    "notes":  "AI Live Theme \u0026 UI Studio update",
+    "releasedAt":  "2026-12-24T07:46:58Z"
 }
