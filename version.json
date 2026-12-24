@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.61",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.61/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.61/index.html",
-    "notes":  "AI Live Theme \u0026 UI Studio update",
-    "releasedAt":  "2026-12-24T08:30:38Z"
+    "version":  "1.6.62",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.62/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.62/index.html",
+    "notes":  "Redesigned Studio 01-04 collapsible rail, live Inspect \u0026 Position controls, free-first AI models, and Light/Dark/System theme mode with crisp contrast",
+    "releasedAt":  "2026-12-24T09:45:54Z"
 }

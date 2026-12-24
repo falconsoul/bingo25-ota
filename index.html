@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.61",
+      currentVersion: "1.6.62",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -3708,6 +3708,169 @@
       align-items: center;
       gap: 5px;
     }
+    /* Light (White) / Dark / System Theme Mode Overrides */
+    body.theme-mode-light {
+      --bg-app: #f8fafc;
+      --bg-elevated: #ffffff;
+      --surface-card: #ffffff;
+      --surface-pill: #f1f5f9;
+      --surface-muted: #f1f5f9;
+      --surface-solid: #ffffff;
+      --border-subtle: rgba(15, 23, 42, 0.12);
+      --text-primary: #0f172a;
+      --text-main: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --accent-primary: #d4a243;
+      --accent-secondary: #2563eb;
+      background: #f8fafc !important;
+      color: #0f172a !important;
+    }
+    body.theme-mode-light .mobile-shell,
+    body.theme-mode-light #home-screen {
+      background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%) !important;
+      color: #0f172a !important;
+    }
+    body.theme-mode-light #winter-home-art-bg {
+      opacity: 0.12 !important;
+      filter: brightness(1.35) saturate(0.5);
+    }
+    body.theme-mode-light #falcon-bottom-nav {
+      background: #ffffff !important;
+      border-top: 1.5px solid #e2e8f0 !important;
+      box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.08) !important;
+      animation: none !important;
+    }
+    body.theme-mode-light .falcon-bnav-btn {
+      color: #475569 !important;
+    }
+    body.theme-mode-light .falcon-bnav-btn svg {
+      color: #64748b !important;
+    }
+    body.theme-mode-light .falcon-bnav-btn.is-active {
+      color: #b45309 !important;
+      background: rgba(212, 162, 67, 0.14) !important;
+    }
+    body.theme-mode-light .falcon-bnav-btn.is-active svg {
+      color: #b45309 !important;
+    }
+    body.theme-mode-light .modal-backdrop.full-tab-page.visible {
+      background: #f8fafc !important;
+    }
+    body.theme-mode-light .bottom-sheet {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
+    body.theme-mode-light .lb-row,
+    body.theme-mode-light .icon-btn,
+    body.theme-mode-light .btn-ghost {
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
+    body.theme-mode-light #home-profile-bar {
+      filter: drop-shadow(0 4px 10px rgba(15, 23, 42, 0.16));
+      color: #f8fafc !important;
+      --text-primary: #f8fafc;
+      --text-secondary: #e2e8f0;
+      --text-muted: #cbd5e1;
+    }
+    body.theme-mode-light #home-profile-bar #home-user-name {
+      color: #f8fafc !important;
+    }
+    body.theme-mode-light #daily-quests-card {
+      color: #f8fafc !important;
+      --text-primary: #f8fafc;
+      --text-secondary: #e2e8f0;
+      --text-muted: #cbd5e1;
+    }
+    body.theme-mode-light #daily-quests-card .quest-item {
+      color: #f1f5f9 !important;
+    }
+    body.theme-mode-light .home-join-bar:not(.winter-layer-join) {
+      background: #ffffff !important;
+      border: 1.5px solid #c99a3a !important;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08) !important;
+    }
+    body.theme-mode-light .home-join-bar:not(.winter-layer-join) span {
+      color: #0f172a !important;
+    }
+    body.theme-mode-light .home-join-bar.winter-layer-join,
+    body.theme-mode-light .home-join-bar.winter-layer-join span {
+      color: #f8fafc !important;
+    }
+    body.theme-mode-light .home-join-input {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      border-color: #c99a3a !important;
+    }
+    body.theme-mode-light #home-screen .winter-layer-join {
+      filter: drop-shadow(0 4px 12px rgba(15, 23, 42, 0.14));
+    }
+    body.theme-mode-light #match-setup-screen {
+      background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%) !important;
+      color: #0f172a !important;
+    }
+    body.theme-mode-light #match-setup-screen .setup-card {
+      background: #ffffff !important;
+      border-color: #c99a3a !important;
+      color: #0f172a !important;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08) !important;
+    }
+    body.theme-mode-light #match-setup-screen .setup-card label {
+      color: #92400e !important;
+    }
+    body.theme-mode-light #match-setup-screen .setup-count-btn:not(.active),
+    body.theme-mode-light #match-setup-screen #setup-bot-speed-card .btn-ghost:not(.active),
+    body.theme-mode-light #match-setup-screen .setup-topbar .btn-ghost,
+    body.theme-mode-light #match-setup-screen .setup-mode-tabs {
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
+      border-color: #c99a3a !important;
+    }
+    body.theme-mode-light #match-setup-screen .setup-mode-tab:not(.active) {
+      color: #475569 !important;
+    }
+    body.theme-mode-light #match-setup-screen .setup-slot-card {
+      background: #f8fafc !important;
+      color: #0f172a !important;
+      border-color: rgba(201, 154, 58, 0.55) !important;
+    }
+    body.theme-mode-light #match-setup-screen .setup-slot-name {
+      background: #ffffff !important;
+      color: #0f172a !important;
+    }
+    body.theme-mode-light #match-setup-screen .setup-status-pill {
+      background: #fef9c3 !important;
+      color: #713f12 !important;
+      border-color: #c99a3a !important;
+    }
+    body.theme-mode-light .winter-ev-chip {
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+    }
+    .theme-mode-seg {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .theme-mode-seg button {
+      padding: 8px 6px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-subtle);
+      background: var(--surface-pill);
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+    .theme-mode-seg button.active {
+      background: linear-gradient(180deg, #f1d281 0%, #e6be6a 55%, #d4a243 100%);
+      border-color: #c99a3a;
+      color: #1b1305;
+    }
+
     /* Unified Winter Event Package Controls & Chest Open Animation */
     @keyframes falconChestOpenPop {
       0% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 4px 10px rgba(245,158,11,0.45)); }
@@ -5040,6 +5203,15 @@
         <div class="modal-header">
           <h2 class="modal-title">Themes &amp; Mobile Options</h2>
           <button type="button" onclick="closeSettingsSheet()" class="close-btn">✕</button>
+        </div>
+
+        <label style="font-size:0.72rem; font-weight:900; text-transform:uppercase; color:var(--text-muted); display:block; margin-bottom:6px;">
+          Appearance Mode
+        </label>
+        <div class="theme-mode-seg" id="settings-theme-mode-seg">
+          <button type="button" data-tmode="light" onclick="setAppThemeMode('light')">Light</button>
+          <button type="button" data-tmode="dark" onclick="setAppThemeMode('dark')">Dark</button>
+          <button type="button" data-tmode="system" onclick="setAppThemeMode('system')">System</button>
         </div>
 
         <label style="font-size:0.72rem; font-weight:900; text-transform:uppercase; color:var(--text-muted); display:block; margin-bottom:6px;">
@@ -6455,9 +6627,51 @@
           "oneTimeClaim": true
         }
       },
+      "themeMode": "dark",
       "customCss": "#daily-quests-card img {\n  content: url('assets/ui-gift-chest.png') !important;\n  width: 28px !important;\n  height: 28px !important;\n  transform: scale(1.35);\n  transform-origin: center;\n}"
     };
     window.FALCON_STUDIO_CONFIG = FALCON_STUDIO_CONFIG;
+
+    let _themeModeMqBound = false;
+    function resolveThemeMode(mode) {
+      const m = ['light', 'dark', 'system'].includes(mode) ? mode : 'dark';
+      if (m === 'system') {
+        try {
+          return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+        } catch (e) { return 'dark'; }
+      }
+      return m;
+    }
+    function applyThemeMode(mode) {
+      const norm = ['light', 'dark', 'system'].includes(mode) ? mode : 'dark';
+      FALCON_STUDIO_CONFIG.themeMode = norm;
+      const resolved = resolveThemeMode(norm);
+      document.documentElement.setAttribute('data-theme-mode', norm);
+      document.documentElement.setAttribute('data-resolved-theme', resolved);
+      document.body.classList.toggle('theme-mode-light', resolved === 'light');
+      document.body.classList.toggle('theme-mode-dark', resolved === 'dark');
+      document.querySelectorAll('#settings-theme-mode-seg button').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tmode === norm);
+      });
+      if (!_themeModeMqBound && window.matchMedia) {
+        _themeModeMqBound = true;
+        const mq = window.matchMedia('(prefers-color-scheme: dark)');
+        const onChange = () => {
+          if (FALCON_STUDIO_CONFIG.themeMode === 'system') applyThemeMode('system');
+        };
+        if (typeof mq.addEventListener === 'function') mq.addEventListener('change', onChange);
+        else if (typeof mq.addListener === 'function') mq.addListener(onChange);
+      }
+      return resolved;
+    }
+    function setAppThemeMode(mode) {
+      const norm = ['light', 'dark', 'system'].includes(mode) ? mode : 'dark';
+      try { localStorage.setItem('falcon_theme_mode_v1', norm); } catch (e) {}
+      return applyThemeMode(norm);
+    }
+    window.resolveThemeMode = resolveThemeMode;
+    window.applyThemeMode = applyThemeMode;
+    window.setAppThemeMode = setAppThemeMode;
 
     const FalconWinterEvent = {
       STORAGE_KEY: 'falcon_winter_chest_claimed_v1',
@@ -6853,6 +7067,12 @@
         aiStyleEl.textContent = cssStr;
       } else if (aiStyleEl) {
         aiStyleEl.textContent = '';
+      }
+      if (typeof incoming.themeMode === 'string' && ['light', 'dark', 'system'].includes(incoming.themeMode)) {
+        FALCON_STUDIO_CONFIG.themeMode = incoming.themeMode;
+      }
+      if (typeof applyThemeMode === 'function') {
+        applyThemeMode(FALCON_STUDIO_CONFIG.themeMode || 'dark');
       }
       applyFalconUiOverrides(FALCON_STUDIO_CONFIG);
       if (typeof FalconWinterEvent !== 'undefined' && typeof FalconWinterEvent.apply === 'function') {
