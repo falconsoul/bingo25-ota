@@ -2301,7 +2301,13 @@
       z-index: 4;
       overflow: visible;
     }
-    .ludo-dice-btn:disabled { opacity: 0.5; cursor: default; }
+    .ludo-dice-btn:disabled { opacity: 0.58; cursor: default; }
+    .ludo-dice-btn.is-dice-locked {
+      opacity: 0.72 !important;
+      cursor: not-allowed !important;
+      filter: saturate(0.85);
+      box-shadow: 0 0 0 2px rgba(230, 190, 106, 0.7), inset 0 1px 4px rgba(0, 0, 0, 0.35) !important;
+    }
     .dice-scene {
       width: var(--dice-size);
       height: var(--dice-size);
@@ -3034,50 +3040,112 @@
       color: var(--accent-secondary);
     }
 
+    /* Gold + Dark Navy Theme Across All Game Setups */
     #match-setup-screen {
-      background: transparent;
-      padding: 2px 0;
-      color: var(--text-primary);
+      background: linear-gradient(180deg, #0b1526 0%, #101f36 55%, #091322 100%) !important;
+      padding: 6px 8px 10px !important;
+      color: #f8e5b5 !important;
+      border-radius: 16px;
+    }
+    #match-setup-screen .setup-topbar {
+      color: #f5d88a;
+    }
+    #match-setup-screen .setup-topbar .btn-ghost {
+      background: #0e1c31 !important;
+      border: 1.5px solid #c99a3a !important;
+      color: #f5d88a !important;
     }
     #match-setup-screen .setup-card {
-      background: var(--surface-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 20px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
-      color: var(--text-primary);
+      background: linear-gradient(160deg, #13233b 0%, #0d192b 100%) !important;
+      border: 1.5px solid #c99a3a !important;
+      border-radius: 16px !important;
+      box-shadow: 0 8px 22px rgba(3, 8, 18, 0.55), inset 0 1px 0 rgba(229, 190, 99, 0.28) !important;
+      color: #f8f2df !important;
+    }
+    #match-setup-screen .setup-card label {
+      color: #e5be63 !important;
     }
     #match-setup-screen .setup-count-btn {
-      background: var(--surface-pill);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-primary);
+      background: #0d1a2e !important;
+      border: 1.25px solid #c99a3a !important;
+      color: #f8e5b5 !important;
+      font-weight: 800;
     }
     #match-setup-screen .setup-count-btn.active {
-      background: var(--accent-primary);
-      border-color: var(--accent-secondary);
-      color: #ffffff;
+      background: linear-gradient(180deg, #f1d281 0%, #e6be6a 55%, #d4a243 100%) !important;
+      border-color: #fde8a8 !important;
+      color: #1b1305 !important;
+      box-shadow: 0 2px 10px rgba(212, 162, 67, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
     }
     #match-setup-screen .setup-mode-tabs {
-      background: var(--surface-card);
-      border: 1px solid var(--border-subtle);
+      background: #0a1526 !important;
+      border: 1.5px solid #c99a3a !important;
     }
-    #match-setup-screen .setup-mode-tab { color: var(--text-muted); }
+    #match-setup-screen .setup-mode-tab { color: #cbb27c !important; font-weight: 800; }
     #match-setup-screen .setup-mode-tab.active {
-      background: var(--accent-primary);
-      color: #ffffff;
+      background: linear-gradient(180deg, #f1d281 0%, #e6be6a 55%, #d4a243 100%) !important;
+      color: #1b1305 !important;
+      box-shadow: 0 2px 8px rgba(212, 162, 67, 0.32) !important;
     }
     #match-setup-screen .setup-slot-card {
-      background: var(--surface-pill);
-      border: 1px solid var(--border-subtle);
+      background: #0d1a2e !important;
+      border: 1px solid rgba(201, 154, 58, 0.65) !important;
+      color: #f8f2df !important;
     }
     #match-setup-screen .setup-slot-name {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-primary);
+      background: #081222 !important;
+      border: 1px solid #c99a3a !important;
+      color: #fef3c7 !important;
     }
     #match-setup-screen .setup-status-pill {
-      background: var(--surface-card);
-      border: 1px solid var(--border-subtle);
-      color: var(--accent-secondary);
+      background: #0d1a2e !important;
+      border: 1.25px solid #e5be63 !important;
+      color: #f5d88a !important;
+      font-weight: 800;
+    }
+    #match-setup-screen #setup-bot-speed-card .btn-ghost {
+      background: #0d1a2e !important;
+      border: 1.25px solid #c99a3a !important;
+      color: #f8e5b5 !important;
+    }
+    #match-setup-screen #setup-bot-speed-card .btn-ghost.active,
+    #match-setup-screen #setup-bot-speed-card .btn-primary {
+      background: linear-gradient(180deg, #f1d281 0%, #e6be6a 55%, #d4a243 100%) !important;
+      border-color: #fde8a8 !important;
+      color: #1b1305 !important;
+    }
+    #match-setup-screen #setup-start-match-btn,
+    #match-setup-screen #setup-online-create-box .btn-primary,
+    #match-setup-screen #setup-online-join-box .btn-primary,
+    #match-setup-screen #setup-inline-privacy-btn {
+      background: linear-gradient(180deg, #f1d281 0%, #e6be6a 55%, #d4a243 100%) !important;
+      border: 1.5px solid #fde8a8 !important;
+      color: #1b1305 !important;
+      font-weight: 900 !important;
+      box-shadow: 0 3px 0 #8a641d, 0 6px 14px rgba(212, 162, 67, 0.28) !important;
+    }
+    /* Notifications modal: zero visible scroller */
+    #notifications-modal {
+      padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    #notifications-modal .bottom-sheet {
+      overflow: hidden !important;
+      max-height: calc(84vh - 62px) !important;
+    }
+    #notifications-list {
+      overflow: hidden !important;
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+    }
+    #notifications-list::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+    }
+    .icon-btn[data-muted="true"] {
+      opacity: 0.72;
+      border-color: rgba(248, 113, 113, 0.8) !important;
+      color: #fca5a5 !important;
     }
     .home-sec-btn:active { transform: scale(0.95); }
 
@@ -4393,8 +4461,7 @@
         </div>
         <div class="winter-top-right-col">
           <div class="winter-layer-topbtns">
-            <button type="button" id="home-lang-btn" onclick="event.stopPropagation(); cycleAppLang()" class="icon-btn" title="Language" style="width:32px; height:30px; font-size:0.62rem; font-weight:900; border:1.5px solid rgba(247,201,82,0.82); color:#fde68a; background:rgba(11,33,54,0.92);">EN</button>
-            <button type="button" onclick="event.stopPropagation(); toggleSound()" class="icon-btn" title="Sound" style="width:30px; height:30px; border:1.5px solid rgba(247,201,82,0.82); color:#fde68a; background:rgba(11,33,54,0.92);">
+            <button type="button" id="home-sound-btn" onclick="event.stopPropagation(); toggleSound()" class="icon-btn falcon-sound-toggle-btn" title="Sound" aria-label="Toggle Sound" style="width:30px; height:30px; border:1.5px solid rgba(247,201,82,0.82); color:#fde68a; background:rgba(11,33,54,0.92);">
               <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
             </button>
             <button type="button" id="home-notif-btn" onclick="event.stopPropagation(); FalconNotifications.openCenter()" class="icon-btn" title="Alerts" style="width:30px; height:30px; position:relative; border:1.5px solid rgba(247,201,82,0.82); color:#fde68a; background:rgba(11,33,54,0.92);">
@@ -4696,7 +4763,7 @@
       </div>
 
       <div class="hud-actions">
-        <button type="button" onclick="toggleSound()" class="icon-btn" title="Sound & Haptics">
+        <button type="button" onclick="toggleSound()" class="icon-btn falcon-sound-toggle-btn" title="Sound & Haptics">
           <span id="sound-icon">
             <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
           </span>
@@ -4815,7 +4882,7 @@
         </div>
         <div class="hud-actions">
           <button type="button" id="ludo-music-btn" onclick="LudoMusic.toggle()" class="icon-btn" title="Toggle Ludo Music" style="font-size:0.82rem; font-weight:900;">♪</button>
-          <button type="button" onclick="toggleSound()" class="icon-btn" title="Sound">
+          <button type="button" onclick="toggleSound()" class="icon-btn falcon-sound-toggle-btn" title="Sound">
             <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
           </button>
           <button type="button" onclick="openSettingsSheet()" class="icon-btn" title="Themes">
@@ -4868,7 +4935,7 @@
         </div>
         <div class="hud-actions">
           <button type="button" id="ludo-music-btn" onclick="LudoMusic.toggle()" class="icon-btn" title="Toggle Ludo Music" style="font-size:0.82rem; font-weight:900;">♪</button>
-          <button type="button" onclick="toggleSound()" class="icon-btn" title="Sound">
+          <button type="button" onclick="toggleSound()" class="icon-btn falcon-sound-toggle-btn" title="Sound">
             <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
           </button>
           <button type="button" onclick="openSettingsSheet()" class="icon-btn" title="Themes">
@@ -5318,7 +5385,7 @@
           <button type="button" id="notif-center-test-btn" onclick="FalconNotifications.testLocalAlert()" class="btn btn-primary" style="flex:1; padding:7px; font-size:0.74rem;">Test Local Alert</button>
           <button type="button" onclick="FalconNotifications.markAllRead()" class="btn btn-ghost" style="flex:1; padding:7px; font-size:0.74rem;">Mark All Read</button>
         </div>
-        <div id="notifications-list" style="overflow-y:auto; display:flex; flex-direction:column; gap:7px; padding-bottom:8px;"></div>
+        <div id="notifications-list" style="overflow:hidden; display:flex; flex-direction:column; gap:6px; padding-bottom:4px;"></div>
       </div>
     </div>
 
@@ -6159,16 +6226,59 @@
     }
 
     let audioCtx = null;
+    let masterGainNode = null;
     function getAudioCtx() {
       if (!state.soundEnabled) return null;
+      if (FALCON_STUDIO_CONFIG && FALCON_STUDIO_CONFIG.visualsAudio && FALCON_STUDIO_CONFIG.visualsAudio.soundEnabled === false) return null;
       try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          masterGainNode = audioCtx.createGain();
+          masterGainNode.gain.value = 1;
+          masterGainNode.connect(audioCtx.destination);
+        }
+        if (masterGainNode) masterGainNode.gain.value = 1;
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
         return audioCtx;
       } catch (e) {
         return null;
       }
     }
+    function applyMasterMuteState(muted) {
+      try {
+        if (FALCON_STUDIO_CONFIG && FALCON_STUDIO_CONFIG.visualsAudio) {
+          FALCON_STUDIO_CONFIG.visualsAudio.soundEnabled = !muted;
+        }
+      } catch (e) {}
+      try {
+        if (masterGainNode) masterGainNode.gain.value = muted ? 0 : 1;
+        if (audioCtx) {
+          if (muted && audioCtx.state === 'running') audioCtx.suspend().catch(() => {});
+          else if (!muted && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        }
+      } catch (e) {}
+      try {
+        document.querySelectorAll('audio').forEach(a => {
+          a.muted = muted;
+          if (muted) { try { a.pause(); } catch (e) {} }
+        });
+      } catch (e) {}
+      if (muted && typeof LudoMusic !== 'undefined' && typeof LudoMusic.stop === 'function') {
+        LudoMusic.stop();
+      }
+      const iconSvg = muted
+        ? '<svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>'
+        : '<svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
+      document.querySelectorAll('.falcon-sound-toggle-btn').forEach(btn => {
+        btn.setAttribute('data-muted', muted ? 'true' : 'false');
+        btn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+        btn.title = muted ? 'Sound Muted (Tap to Unmute)' : 'Sound ON (Tap to Mute)';
+        const innerSpan = btn.querySelector('#sound-icon');
+        if (innerSpan) innerSpan.innerHTML = iconSvg;
+        else btn.innerHTML = iconSvg;
+      });
+    }
+    window.applyMasterMuteState = applyMasterMuteState;
 
     const FALCON_STUDIO_CONFIG = {
       "botAI": {
@@ -6339,13 +6449,13 @@
         "title": "Winter Festival",
         "snowEnabled": true,
         "snowCount": 34,
-        "bellsEnabled": true,
+        "bellsEnabled": false,
         "bellsCount": 2,
         "backgroundEnabled": true,
         "framesEnabled": true,
         "chest": {
           "enabled": true,
-          "rewardType": "xp",
+          "rewardType": "coins",
           "rewardAmount": 500,
           "oneTimeClaim": true
         }
@@ -6371,7 +6481,7 @@
           framesEnabled: cfg.framesEnabled !== false,
           chest: {
             enabled: chest.enabled !== false,
-            rewardType: chest.rewardType === 'coins' ? 'coins' : 'xp',
+            rewardType: chest.rewardType === 'xp' ? 'xp' : 'coins',
             rewardAmount: Math.max(0, Math.min(100000, Math.round(Number(chest.rewardAmount ?? 500)))),
             oneTimeClaim: true
           }
@@ -7118,7 +7228,8 @@
     });
 
     function playTone(freq, type = 'sine', duration = 0.12, delay = 0, gainVal = 0.12, slideToFreq = null) {
-      if (FALCON_STUDIO_CONFIG && FALCON_STUDIO_CONFIG.visualsAudio && !FALCON_STUDIO_CONFIG.visualsAudio.soundEnabled) return;
+      if (!state.soundEnabled) return;
+      if (FALCON_STUDIO_CONFIG && FALCON_STUDIO_CONFIG.visualsAudio && FALCON_STUDIO_CONFIG.visualsAudio.soundEnabled === false) return;
       const vol = (FALCON_STUDIO_CONFIG && FALCON_STUDIO_CONFIG.visualsAudio) ? Number(FALCON_STUDIO_CONFIG.visualsAudio.soundVolume ?? 1) : 1;
       if (vol <= 0) return;
       const ctx = getAudioCtx();
@@ -7133,7 +7244,7 @@
         gain.gain.setValueAtTime(Math.max(0.001, gainVal * vol), start);
         gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
         osc.connect(gain);
-        gain.connect(ctx.destination);
+        gain.connect(masterGainNode || ctx.destination);
         osc.start(start);
         osc.stop(start + duration);
       } catch (e) {}
@@ -7270,14 +7381,13 @@
       },
       start() {
         this.syncButton();
-        if (!this.enabled || this._timer) return;
+        if (!this.enabled || !state.soundEnabled || this._timer) return;
         if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
         this._timer = setInterval(() => {
-          if (!this.enabled || (typeof activeScreen !== 'undefined' && activeScreen !== 'ludo') || document.visibilityState === 'hidden') {
+          if (!this.enabled || !state.soundEnabled || (typeof activeScreen !== 'undefined' && activeScreen !== 'ludo') || document.visibilityState === 'hidden') {
             this.stop();
             return;
           }
-          if (typeof soundEnabled !== 'undefined' && !soundEnabled) return;
           const ctx = typeof getAudioCtx === 'function' ? getAudioCtx() : null;
           if (!ctx || ctx.state !== 'running') return;
           const i = this._step % this.MELODY.length;
@@ -7844,15 +7954,14 @@
 
     function toggleSound() {
       state.soundEnabled = !state.soundEnabled;
+      applyMasterMuteState(!state.soundEnabled);
       syncMobileUI();
       saveGameToStorage();
       if (state.soundEnabled) playTone(660, 'sine', 0.1);
     }
 
     function syncMobileUI() {
-      document.getElementById('sound-icon').innerHTML = state.soundEnabled
-        ? '<svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>'
-        : '<svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+      applyMasterMuteState(!state.soundEnabled);
 
       const isOnline = state.playMode === 'online';
       document.getElementById('xp-chip').style.display = isOnline ? 'none' : 'inline-flex';
@@ -11666,11 +11775,16 @@
       state.botSpeed = ms;
       [1050, 650, 300].forEach(s => {
         const el = document.getElementById(`setup-spd-${s}`);
-        if (el) el.style.borderColor = state.botSpeed === s ? '#4f46e5' : 'var(--border-subtle)';
+        if (el) {
+          el.classList.toggle('active', state.botSpeed === s);
+          el.style.borderColor = '';
+          el.style.background = '';
+        }
         const mEl = document.getElementById(`match-spd-${s}`);
         if (mEl) {
-          mEl.style.borderColor = state.botSpeed === s ? '#4f46e5' : 'var(--border-subtle)';
-          mEl.style.background = state.botSpeed === s ? 'rgba(79,70,229,0.12)' : '';
+          mEl.classList.toggle('active', state.botSpeed === s);
+          mEl.style.borderColor = '';
+          mEl.style.background = '';
         }
       });
       if (notify) syncMobileUI();
@@ -12464,6 +12578,7 @@
         this.diceVal = null;
         this.lastDiceVal = this.lastDiceVal || 6;
         this.phase = 'roll';
+        this.diceLocked = false;
         this.sixCount = 0;
         this.gameOver = false;
         this.animating = false;
@@ -12609,15 +12724,24 @@
       },
 
       rollDice(fromAuthority = false) {
-        if (this.gameOver || this.animating || this.phase !== 'roll') return;
+        if (this.gameOver || this.animating || this.phase !== 'roll' || this.diceLocked) return;
         const cur = this.players[this.turnIdx];
         if (!cur) return;
 
         if (this.isOnline && !online.isHost && !fromAuthority) {
           if (cur.slotIdx !== this.mySeat) return;
+          this.diceLocked = true;
+          const myBtn = document.getElementById(`ludo-dice-${cur.houseId}`);
+          if (myBtn) { myBtn.disabled = true; myBtn.classList.add('is-dice-locked'); myBtn.setAttribute('aria-disabled', 'true'); }
           sendOnlineMessage({ type: 'ludo_roll_intent', seat: this.mySeat });
           return;
         }
+
+        // Hard single-roll lock for this turn until a token moves or turn advances
+        this.diceLocked = true;
+        this.phase = 'locked';
+        const lockedBtn = document.getElementById(`ludo-dice-${cur.houseId}`);
+        if (lockedBtn) { lockedBtn.disabled = true; lockedBtn.classList.add('is-dice-locked'); lockedBtn.setAttribute('aria-disabled', 'true'); }
 
         const colorKey = LUDO_HOUSES[cur.houseId]?.name?.toLowerCase() || null;
         const roll = cryptoRandomDie(colorKey);
@@ -12868,8 +12992,9 @@
         this.animating = false;
         if (bonusTurn) {
           this.phase = 'roll';
+          this.diceLocked = false;
           this.diceVal = null;
-        this.lastDiceVal = this.lastDiceVal || 6;
+          this.lastDiceVal = this.lastDiceVal || 6;
           this.setStatus(`${cur.name} gets a BONUS ROLL!`);
           this.render();
           if (this.isOnline && online.isHost) broadcastOnlineStateSync();
@@ -12889,6 +13014,7 @@
           }
         }
         this.phase = 'roll';
+        this.diceLocked = false;
         this.diceVal = null;
         this.lastDiceVal = this.lastDiceVal || 6;
         this.sixCount = 0;
@@ -13111,12 +13237,13 @@
             pod.className = `ludo-pod ${p.rank === 1 ? 'winner-pod' : ''} ${isTurn ? 'active-turn' : ''}`;
             const shownRoll = isTurn ? (this.diceVal || p.lastRoll || this.lastDiceVal || 6) : (p.lastRoll || this.lastDiceVal || 6);
             const diceFace = this.diceSvg(shownRoll);
-            const canRoll = isTurn && !p.isBot && this.phase === 'roll' && canLocalControl;
+            const canRoll = isTurn && !p.isBot && this.phase === 'roll' && !this.diceLocked && canLocalControl;
+            const isLockedWaitingMove = isTurn && (this.diceLocked || this.phase === 'move' || this.phase === 'locked');
             const arrow = canRoll
               ? `<span class="ludo-turn-arrow ${isRightPod ? 'right' : 'left'}" style="font-size:1.35rem; color:#fde047; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.65));">${isRightPod ? '▶' : '◀'}</span>`
               : '';
             const rankLabel = p.rank === 1 ? 'WINNER' : (p.rank === 2 ? '2ND' : '3RD');
-            const diceSocket = `<div class="ludo-dice-socket"><button type="button" id="ludo-dice-${hId}" onclick="LudoEngine.rollDice()" class="ludo-dice-btn" ${canRoll ? '' : 'disabled'}>${diceFace}</button></div>`;
+            const diceSocket = `<div class="ludo-dice-socket"><button type="button" id="ludo-dice-${hId}" onclick="LudoEngine.rollDice()" class="ludo-dice-btn${isLockedWaitingMove ? ' is-dice-locked' : ''}" aria-disabled="${canRoll ? 'false' : 'true'}" ${canRoll ? '' : 'disabled'}>${diceFace}</button></div>`;
             const rightControl = p.rank
               ? `<span class="ludo-winner-badge"><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M3 18h18v2H3v-2zm0-2l2-9 4.5 3.5L12 4l2.5 6.5L19 7l2 9H3z"/></svg>${rankLabel}</span>`
               : (isRightPod
@@ -15645,7 +15772,7 @@
         }
         const listEl = document.getElementById('notifications-list');
         if (!listEl) return;
-        const items = [...this.inbox];
+        const items = [...this.inbox].slice(0, 5);
         if (items.length === 0) {
           listEl.innerHTML = `<div style="text-align:center; padding:18px; font-size:0.78rem; color:var(--text-muted);">No notifications yet. Tap "Test Local Alert" above to verify alerts!</div>`;
           return;
@@ -15656,12 +15783,12 @@
             : n.actionType === 'leaderboard' ? 'Leaderboard'
             : n.actionType === 'chest' ? 'Claim Chest' : '';
           return `
-            <div class="lb-row ${n.read ? '' : 'me'}" style="align-items:flex-start;">
+            <div class="lb-row ${n.read ? '' : 'me'}" style="align-items:flex-start; padding:7px 9px;">
               <div style="min-width:0; flex:1;">
-                <div style="font-size:0.78rem; font-weight:900;">${escapeHtml(n.title || 'Alert')}</div>
-                <div style="font-size:0.7rem; color:var(--text-muted); margin-top:2px;">${escapeHtml(n.body || '')}</div>
+                <div style="font-size:0.74rem; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(n.title || 'Alert')}</div>
+                <div style="font-size:0.66rem; color:var(--text-muted); margin-top:1px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${escapeHtml(n.body || '')}</div>
               </div>
-              ${btnLabel ? `<button type="button" onclick="FalconNotifications.runInboxAction('${n.actionType}', '${n.id}')" class="btn btn-primary" style="padding:5px 9px; font-size:0.68rem; flex-shrink:0;">${btnLabel}</button>` : ''}
+              ${btnLabel ? `<button type="button" onclick="FalconNotifications.runInboxAction('${n.actionType}', '${n.id}')" class="btn btn-primary" style="padding:4px 8px; font-size:0.64rem; flex-shrink:0;">${btnLabel}</button>` : ''}
             </div>
           `;
         }).join('');

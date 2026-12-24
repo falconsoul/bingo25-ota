@@ -2,6 +2,6 @@
     "version":  "1.6.56",
     "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.56/index.html",
     "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.56/index.html",
-    "notes":  "AI Live Theme \u0026 UI Studio update",
-    "releasedAt":  "2026-12-24T02:46:09Z"
+    "notes":  "500 Store Coins chest default, EN button removed + hard mute toggle, non-scrolling notifications, gold game setups, and single-roll Ludo dice lock",
+    "releasedAt":  "2026-12-24T05:50:11Z"
 }
