@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.64",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.64/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.64/index.html",
-    "notes":  "Batch B Studio upgrades (Code Editor \u0026 Symbol Jump, 8-check Smoke Test Suite, Pre-Publish Checklist Gate, Git Checkpoints \u0026 Rollback) plus custom Studio CSS edits",
-    "releasedAt":  "2026-12-24T12:14:05Z"
+    "version":  "1.6.65",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.65/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.65/index.html",
+    "notes":  "Batch C Studio upgrades: Asset Pipeline (PNG auto-trim, usage/unused scanner, delete), Theme Tokens \u0026 named presets, Light/Dark Split and Before/After comparison previews",
+    "releasedAt":  "2026-12-24T14:19:15Z"
 }

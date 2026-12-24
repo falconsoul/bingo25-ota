@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.64",
+      currentVersion: "1.6.65",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -6958,6 +6958,50 @@
     }
     window.applyFalconUiOverrides = applyFalconUiOverrides;
 
+    function applyThemeTokens(tokens) {
+      const t = (tokens && typeof tokens === 'object') ? tokens : {};
+      const cssParts = [];
+      const hexOk = (v) => typeof v === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(v.trim());
+      if (hexOk(t.accentColor)) {
+        cssParts.push(`:root { --accent-primary: ${t.accentColor.trim()} !important; }`);
+      }
+      if (hexOk(t.darkSurface)) {
+        cssParts.push(`body:not(.theme-mode-light) { --surface-card: ${t.darkSurface.trim()} !important; --bg-elevated: ${t.darkSurface.trim()} !important; }`);
+      }
+      if (hexOk(t.lightSurface)) {
+        cssParts.push(`body.theme-mode-light { --surface-card: ${t.lightSurface.trim()} !important; --bg-elevated: ${t.lightSurface.trim()} !important; }`);
+      }
+      if (t.textContrast === 'high') {
+        cssParts.push(`body:not(.theme-mode-light) { --text-secondary: #f1f5f9 !important; --text-muted: #e2e8f0 !important; }`);
+        cssParts.push(`body.theme-mode-light { --text-secondary: #0f172a !important; --text-muted: #334155 !important; }`);
+      }
+      const scale = Number(t.fontScale);
+      if (Number.isFinite(scale) && scale >= 0.85 && scale <= 1.25 && Math.abs(scale - 1) > 0.005) {
+        cssParts.push(`html { font-size: ${(16 * scale).toFixed(2)}px !important; }`);
+      }
+      const fontMap = {
+        system: "'Inter', 'Segoe UI', system-ui, sans-serif",
+        rounded: "'Nunito', 'Quicksand', 'Segoe UI', system-ui, sans-serif",
+        classic: "Georgia, 'Times New Roman', serif",
+        mono: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+      };
+      if (t.fontFamily && fontMap[t.fontFamily]) {
+        cssParts.push(`body { font-family: ${fontMap[t.fontFamily]} !important; }`);
+      }
+      let el = document.getElementById('falcon-theme-tokens-css');
+      if (cssParts.length) {
+        if (!el) {
+          el = document.createElement('style');
+          el.id = 'falcon-theme-tokens-css';
+          document.head.appendChild(el);
+        }
+        el.textContent = cssParts.join('\n');
+      } else if (el) {
+        el.textContent = '';
+      }
+    }
+    window.applyThemeTokens = applyThemeTokens;
+
     function applyStudioConfig(incoming) {
       if (!incoming || typeof incoming !== 'object') return;
       ['botAI', 'bingoBots', 'snakesBots', 'uiText', 'visualsAudio', 'featureFlags', 'notifRules', 'winterEvent'].forEach(sec => {
@@ -7070,6 +7114,12 @@
       }
       if (typeof incoming.themeMode === 'string' && ['light', 'dark', 'system'].includes(incoming.themeMode)) {
         FALCON_STUDIO_CONFIG.themeMode = incoming.themeMode;
+      }
+      FALCON_STUDIO_CONFIG.themeTokens = (incoming.themeTokens && typeof incoming.themeTokens === 'object')
+        ? Object.assign({}, incoming.themeTokens)
+        : {};
+      if (typeof applyThemeTokens === 'function') {
+        applyThemeTokens(FALCON_STUDIO_CONFIG.themeTokens);
       }
       if (typeof applyThemeMode === 'function') {
         applyThemeMode(FALCON_STUDIO_CONFIG.themeMode || 'dark');
