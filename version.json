@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.62",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.62/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.62/index.html",
-    "notes":  "Redesigned Studio 01-04 collapsible rail, live Inspect \u0026 Position controls, free-first AI models, and Light/Dark/System theme mode with crisp contrast",
-    "releasedAt":  "2026-12-24T09:45:54Z"
+    "version":  "1.6.63",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.63/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.63/index.html",
+    "notes":  "Batch A Studio upgrades: Gemini Helium Copy/Paste Patch Bridge, Drag/Nudge/Snap positioning, Screen \u0026 Modal Jumper, Live Console/Server Logs Drawer with Fix This Error, and Red/Green Diff Viewer with Syntax Gate",
+    "releasedAt":  "2026-12-24T11:42:15Z"
 }
