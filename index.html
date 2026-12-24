@@ -6455,7 +6455,7 @@
           "oneTimeClaim": true
         }
       },
-      "customCss": "#home-xp-ring-arc { display: none !important; } #home-avatar { position: relative !important; left: 0px !important; top: 0px !important; margin: 0 auto !important; display: flex !important; align-items: center !important; justify-content: center !important; transform: none !important; }"
+      "customCss": "#home-xp-ring-arc { display: none !important; } #home-avatar { position: relative !important; left: 0px !important; top: 0px !important; margin: 0 auto !important; display: flex !important; align-items: center !important; justify-content: center !important; transform: none !important; }\n/* studio-e2e-ok */"
     };
     window.FALCON_STUDIO_CONFIG = FALCON_STUDIO_CONFIG;
 
@@ -17101,6 +17101,11 @@
       window.FalconFXEngine = FalconFXEngine;
       window.FalconWinterFX = FalconFXEngine;
       FalconFXEngine.init();
+      try {
+        if (typeof applyStudioConfig === 'function' && typeof FALCON_STUDIO_CONFIG === 'object') {
+          applyStudioConfig(FALCON_STUDIO_CONFIG);
+        }
+      } catch (e) {}
       // Global <img> error fallback: try CDN OTA asset first, then clean inline SVG
       (function installImgFallback() {
         const FALLBACK_SVG = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#0f2942"/><path d="M32 12l16 10v16c0 10-7 16-16 18-9-2-16-8-16-18V22l16-10z" fill="none" stroke="#f7c952" stroke-width="3"/><circle cx="32" cy="32" r="6" fill="#f7c952"/></svg>');
