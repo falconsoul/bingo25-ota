@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.57",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.57/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.57/index.html",
-    "notes":  "Fix @username display/persistence, reset friends \u0026 requests, simplify Friends top header, and harden min__max DM threads",
-    "releasedAt":  "2026-12-24T06:25:06Z"
+    "version":  "1.6.58",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.58/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.58/index.html",
+    "notes":  "Bind @username to Google account email/UID, fix self-owned already-taken check, remove top YOUR @USERNAME card from Friends \u0026 Social",
+    "releasedAt":  "2026-12-24T07:11:38Z"
 }

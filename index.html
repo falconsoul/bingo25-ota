@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.57",
+      currentVersion: "1.6.58",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -5527,13 +5527,6 @@
          ======================================================================== -->
     <div id="social-modal" class="modal-backdrop full-tab-page" onclick="if(event.target===this) FalconSocial.close()">
       <div class="bottom-sheet" data-ui-key="friends.page" style="max-height:86vh; display:flex; flex-direction:column;">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--surface-muted); padding:9px 12px; border-radius:12px; border:1px solid var(--border-subtle); margin-bottom:8px;">
-          <div onclick="openHomeProfileAction()" style="min-width:0; flex:1; cursor:pointer;" title="Tap to edit or claim @username">
-            <div style="font-size:0.62rem; font-weight:800; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.04em;">Your @username</div>
-            <div id="social-my-username" style="font-size:0.92rem; font-weight:900; color:var(--accent-secondary); letter-spacing:0.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">@unset</div>
-          </div>
-          <button type="button" onclick="FalconSocial.copyUsername()" class="btn btn-ghost" style="padding:6px 10px; font-size:0.74rem; flex-shrink:0;">Copy @username</button>
-        </div>
         <div id="social-tabs-bar" data-ui-key="friends.tabsBar" style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:8px;">
           <button type="button" id="social-tab-friends" onclick="FalconSocial.setTab('friends')" class="btn btn-primary" style="padding:7px 6px; font-size:0.74rem;">My Friends <span id="social-friends-tab-badge" class="seat-badge" style="display:none; font-size:0.58rem; padding:1px 5px; margin-left:3px;">0</span></button>
           <button type="button" id="social-tab-requests" onclick="FalconSocial.setTab('requests')" class="btn btn-ghost" style="padding:7px 6px; font-size:0.74rem;">Requests <span id="social-req-tab-badge" class="seat-badge live" style="display:none; font-size:0.58rem; padding:1px 5px; margin-left:3px;">0</span></button>
@@ -10430,23 +10423,66 @@
         return { ok: true, clean };
       },
 
+      _normEmail(em) {
+        return String(em || '').trim().toLowerCase();
+      },
+
+      _isSameAccount({ ownerUid = '', ownerEmail = '' } = {}) {
+        const fbAuth = typeof getFirebaseAuth === 'function' ? getFirebaseAuth() : null;
+        const myUids = new Set();
+        if (fbAuth && fbAuth.currentUser && fbAuth.currentUser.uid) myUids.add(String(fbAuth.currentUser.uid));
+        if (this.currentUser && this.currentUser.uid) myUids.add(String(this.currentUser.uid));
+        if (ownerUid && myUids.has(String(ownerUid))) return true;
+        const myEmail = this._normEmail((this.currentUser && this.currentUser.email) || (fbAuth && fbAuth.currentUser && fbAuth.currentUser.email) || '');
+        const oEmail = this._normEmail(ownerEmail);
+        if (myEmail && oEmail && myEmail === oEmail) return true;
+        return false;
+      },
+
       async checkUsernameAvailable(raw) {
         const v = this.validateUsername(raw);
         if (!v.ok) return { available: false, reason: v.error, clean: v.clean };
-        if (this.currentUser && this.currentUser.username === v.clean) {
+        const myResolved = this.getResolvedUsername();
+        if (myResolved && myResolved === v.clean) {
           return { available: true, own: true, clean: v.clean };
         }
+        // Check local account records bound to other accounts vs current account
+        try {
+          const accts = typeof this.getAccounts === 'function' ? this.getAccounts() : [];
+          for (const a of accts) {
+            if (!a || !a.username) continue;
+            if (String(a.username).trim().toLowerCase().replace(/^@+/, '') === v.clean) {
+              if (this._isSameAccount({ ownerUid: a.uid, ownerEmail: a.email })) {
+                return { available: true, own: true, clean: v.clean };
+              }
+              return { available: false, reason: 'Already taken', clean: v.clean };
+            }
+          }
+        } catch (e) {}
         const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
-        if (!db) return { available: false, reason: 'Offline', clean: v.clean };
+        if (!db) return { available: true, clean: v.clean, offline: true };
         try {
           const doc = await db.collection('usernames').doc(v.clean).get();
-          const fbAuth = typeof getFirebaseAuth === 'function' ? getFirebaseAuth() : null;
-          const myUid = (fbAuth && fbAuth.currentUser && fbAuth.currentUser.uid) || (this.currentUser && this.currentUser.uid) || '';
           if (!doc.exists) return { available: true, clean: v.clean };
-          const ownerUid = doc.data() && doc.data().uid;
-          if (ownerUid && ownerUid === myUid) return { available: true, own: true, clean: v.clean };
+          const d = doc.data() || {};
+          const ownerUid = d.uid || '';
+          let ownerEmail = d.email || '';
+          if (this._isSameAccount({ ownerUid, ownerEmail })) {
+            return { available: true, own: true, clean: v.clean };
+          }
+          if (ownerUid) {
+            try {
+              const ownerSnap = await db.collection('users').doc(ownerUid).get();
+              if (!ownerSnap.exists) return { available: true, clean: v.clean };
+              ownerEmail = (ownerSnap.data() && ownerSnap.data().email) || ownerEmail;
+              if (this._isSameAccount({ ownerUid, ownerEmail })) {
+                return { available: true, own: true, clean: v.clean };
+              }
+            } catch (e) {}
+          }
           return { available: false, reason: 'Already taken', clean: v.clean };
         } catch (e) {
+          if (e && e.code === 'resource-exhausted') return { available: true, clean: v.clean, offline: true };
           return { available: false, reason: e.code || 'Check failed', clean: v.clean };
         }
       },
@@ -10494,7 +10530,16 @@
         const cleanCur = String(raw).trim().toLowerCase().replace(/^@+/, '');
         if (cleanCur) return cleanCur;
         try {
-          const uid = this.currentUser && this.currentUser.uid;
+          const fbAuth = typeof getFirebaseAuth === 'function' ? getFirebaseAuth() : null;
+          const email = this._normEmail((this.currentUser && this.currentUser.email) || (fbAuth && fbAuth.currentUser && fbAuth.currentUser.email) || '');
+          if (email) {
+            const byEmail = String(localStorage.getItem(`falcon_username_email_${email}`) || '').trim().toLowerCase().replace(/^@+/, '');
+            if (byEmail) {
+              if (this.currentUser) this.currentUser.username = byEmail;
+              return byEmail;
+            }
+          }
+          const uid = (this.currentUser && this.currentUser.uid) || (fbAuth && fbAuth.currentUser && fbAuth.currentUser.uid) || '';
           if (uid) {
             const perUid = localStorage.getItem(`falcon_username_${uid}`);
             const c1 = String(perUid || '').trim().toLowerCase().replace(/^@+/, '');
@@ -10517,11 +10562,17 @@
         const clean = String(cleanUname || '').trim().toLowerCase().replace(/^@+/, '');
         if (!clean) return;
         try {
+          const fbAuth = typeof getFirebaseAuth === 'function' ? getFirebaseAuth() : null;
           localStorage.setItem('falcon_claimed_username_v1', clean);
-          const uid = this.currentUser && this.currentUser.uid;
+          const email = this._normEmail((this.currentUser && this.currentUser.email) || (fbAuth && fbAuth.currentUser && fbAuth.currentUser.email) || '');
+          if (email) localStorage.setItem(`falcon_username_email_${email}`, clean);
+          const uid = (this.currentUser && this.currentUser.uid) || (fbAuth && fbAuth.currentUser && fbAuth.currentUser.uid) || '';
           if (uid) {
             localStorage.setItem(`falcon_username_${uid}`, clean);
             localStorage.setItem(`falcon_username_dismissed_${uid}`, '1');
+          }
+          if (fbAuth && fbAuth.currentUser && fbAuth.currentUser.uid && fbAuth.currentUser.uid !== uid) {
+            localStorage.setItem(`falcon_username_${fbAuth.currentUser.uid}`, clean);
           }
           if (pendingSync) localStorage.setItem('falcon_username_pending_sync_v1', clean);
           else localStorage.removeItem('falcon_username_pending_sync_v1');
@@ -10562,7 +10613,10 @@
             if (snap.exists && snap.data().uid && snap.data().uid !== uid) {
               const ownerDoc = await tx.get(db.collection('users').doc(snap.data().uid));
               if (ownerDoc.exists) {
-                throw new Error('USERNAME_TAKEN');
+                const ownerEmail = (ownerDoc.data() && ownerDoc.data().email) || snap.data().email || '';
+                if (!this._isSameAccount({ ownerUid: snap.data().uid, ownerEmail })) {
+                  throw new Error('USERNAME_TAKEN');
+                }
               }
             }
             if (oldUname && oldUname !== newUname) {
@@ -10573,7 +10627,9 @@
               }
             }
             tx.set(unameRef, { uid, username: newUname, updatedAt: Date.now() });
+            const myEmail = this._normEmail((this.currentUser && this.currentUser.email) || (fbUser && fbUser.email) || '');
             const uUpdate = { uid, username: newUname, updatedAt: Date.now() };
+            if (myEmail) uUpdate.email = myEmail;
             if (newUname === 'falcon') { uUpdate.isOwner = true; uUpdate.role = 'owner'; }
             tx.set(db.collection('users').doc(uid), uUpdate, { merge: true });
           });
@@ -10649,6 +10705,23 @@
               }
             }
           }
+          // Fallback: resolve claimed @username by authenticated Google email
+          const myEmail = this._normEmail((this.currentUser && this.currentUser.email) || (fbUser && fbUser.email) || '');
+          if (myEmail) {
+            const emSnap = await db.collection('users').where('email', '==', myEmail).limit(5).get();
+            if (emSnap && !emSnap.empty) {
+              for (const doc of emSnap.docs) {
+                const u = doc.data() || {};
+                if (u.username) {
+                  const clean = String(u.username).trim().toLowerCase().replace(/^@+/, '');
+                  if (clean) {
+                    this.persistLocalUsername(clean, false);
+                    return clean;
+                  }
+                }
+              }
+            }
+          }
         } catch (e) {}
         return '';
       },
@@ -10663,11 +10736,9 @@
           const docRef = db.collection('users').doc(fbUser.uid);
           const snap = await docRef.get();
           const cloud = snap.exists ? (snap.data() || {}) : {};
-          const resolvedUname = String(cloud.username || this.currentUser.username || '').trim().toLowerCase();
+          const resolvedUname = String(cloud.username || this.getResolvedUsername() || '').trim().toLowerCase();
           if (resolvedUname) {
-            this.currentUser.username = resolvedUname;
-            this.updateCurrentUserProfile({ username: resolvedUname });
-            try { localStorage.setItem(`falcon_username_dismissed_${this.currentUser.uid}`, '1'); } catch (e) {}
+            this.persistLocalUsername(resolvedUname, false);
           }
           const aw = (offlineStats && offlineStats.arcadeWins) || {};
           const cAw = (cloud.stats && cloud.stats.arcadeWins) || {};
