@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.60",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.60/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.60/index.html",
-    "notes":  "Fix boot-time applyStudioConfig(FALCON_STUDIO_CONFIG) and strict Studio Apply, Sync \u0026 Publish pipeline",
-    "releasedAt":  "2026-12-24T07:52:30Z"
+    "version":  "1.6.61",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.61/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.61/index.html",
+    "notes":  "AI Live Theme \u0026 UI Studio update",
+    "releasedAt":  "2026-12-24T08:30:38Z"
 }
