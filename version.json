@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.58",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.58/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.58/index.html",
-    "notes":  "Bind @username to Google account email/UID, fix self-owned already-taken check, remove top YOUR @USERNAME card from Friends \u0026 Social",
-    "releasedAt":  "2026-12-24T07:11:38Z"
+    "version":  "1.6.59",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.59/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.59/index.html",
+    "notes":  "Enable automatic strict Firestore Security Rules deployment in publish-ota.ps1",
+    "releasedAt":  "2026-12-24T07:38:47Z"
 }
