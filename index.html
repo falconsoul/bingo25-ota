@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.65",
+      currentVersion: "1.6.66",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -2821,24 +2821,36 @@
     .presence-dot.match { background: #f59e0b; box-shadow: 0 0 6px #f59e0b; }
     .live-invite-banner {
       position: fixed;
-      top: calc(env(safe-area-inset-top, 0px) + 10px);
+      top: calc(env(safe-area-inset-top, 0px) + 8px);
       left: 50%;
-      transform: translateX(-50%) translateY(-140%);
-      width: min(350px, calc(100vw - 20px));
-      background: var(--surface-card);
+      transform: translateX(-50%) translateY(-16px);
+      width: min(348px, calc(100vw - 18px));
+      background: linear-gradient(180deg, rgba(13, 30, 52, 0.98), rgba(8, 20, 36, 0.98));
       border: 1.5px solid #fbbf24;
-      border-radius: 16px;
-      padding: 10px 12px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
-      z-index: 95;
-      display: flex;
+      border-radius: 14px;
+      padding: 9px 12px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
+      z-index: 1120;
+      display: none !important;
+      opacity: 0;
+      visibility: hidden;
       flex-direction: column;
-      gap: 8px;
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-      pointer-events: auto;
+      gap: 7px;
+      pointer-events: none;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
     }
     .live-invite-banner.visible {
+      display: flex !important;
+      opacity: 1;
+      visibility: visible;
       transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+    body.theme-mode-light .live-invite-banner {
+      background: rgba(255, 255, 255, 0.98);
+      color: #0f172a;
+      border-color: #d4a243;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
     }
     .home-join-input {
       flex: 1;
@@ -3618,7 +3630,7 @@
     }
     body.theme-winter #home-screen {
       position: relative;
-      padding: calc(7px + env(safe-area-inset-top, 0px)) 10px calc(70px + env(safe-area-inset-bottom, 0px)) 10px !important;
+      padding: calc(4px + env(safe-area-inset-top, 0px)) 10px calc(64px + env(safe-area-inset-bottom, 0px)) 10px !important;
       overflow-y: auto;
       overflow-x: hidden;
       background: #061423;
@@ -3626,10 +3638,26 @@
     body.theme-winter .winter-art-stage {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
       height: auto;
       min-height: 0;
       z-index: 2;
+    }
+    body.theme-winter .winter-layer-quests .quest-list {
+      gap: 4px !important;
+      margin-top: 4px !important;
+    }
+    body.theme-winter .winter-layer-quests .quest-item {
+      padding: 4px 6px !important;
+      font-size: 0.62rem !important;
+      line-height: 1.18 !important;
+    }
+    body.theme-winter .winter-event-pills .winter-ev-chip {
+      padding: 3px 7px !important;
+      font-size: 0.56rem !important;
+    }
+    body.theme-winter .winter-layer-emblem {
+      margin: -2px 0 !important;
     }
     .winter-top-hud-row {
       display: flex;
@@ -3660,7 +3688,7 @@
       width: 196px;
       min-width: 192px;
       max-width: 100%;
-      height: 61px;
+      height: 54px;
       z-index: 5;
       appearance: none;
       -webkit-appearance: none;
@@ -3671,7 +3699,7 @@
       border-radius: 0 !important;
       border: none !important;
       box-shadow: none !important;
-      padding: 5px 10px 5px 59px !important;
+      padding: 4px 10px 4px 55px !important;
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -4037,7 +4065,7 @@
       position: relative !important;
       z-index: 3;
       border-radius: 0 !important;
-      padding: 10px 12px 7px 14px !important;
+      padding: 7px 12px 5px 14px !important;
       justify-content: center !important;
       filter: drop-shadow(0 5px 12px rgba(3, 10, 20, 0.55));
     }
@@ -4049,7 +4077,7 @@
       border: none !important;
       border-radius: 0 !important;
       box-shadow: none !important;
-      padding: 12px 13px 10px 13px !important;
+      padding: 8px 11px 7px 11px !important;
       overflow: visible !important;
       filter: drop-shadow(0 6px 14px rgba(3, 10, 20, 0.55));
     }
@@ -4058,8 +4086,8 @@
     body.theme-winter .winter-layer-card {
       position: relative !important;
       z-index: 3;
-      min-height: 64px;
-      padding: 8px 12px 6px 62px !important;
+      min-height: 54px;
+      padding: 6px 11px 5px 58px !important;
       border-radius: 0 !important;
       justify-content: center !important;
       overflow: visible !important;
@@ -4655,9 +4683,9 @@
         <div class="emblem-lasers" aria-hidden="true">
           <span></span><span></span><span></span><span></span><span></span>
         </div>
-        <img src="assets/falcon-crest.png" data-ui-key="home.emblemLogo" alt="Falcon Games" class="bingo-saga-logo" style="width:min(176px, 49vw); height:auto; position:relative; z-index:2;" />
+        <img src="assets/falcon-crest.png" data-ui-key="home.emblemLogo" alt="Falcon Games" class="bingo-saga-logo" style="width:min(138px, 38vw); height:auto; position:relative; z-index:2;" />
 
-        <button type="button" id="home-resume-btn" onclick="resumeSavedMatchFromHome()" class="btn btn-amber" style="position:relative; z-index:2; display:none; width:100%; margin-top:6px; padding:7px 12px; font-size:0.76rem;">
+        <button type="button" id="home-resume-btn" onclick="resumeSavedMatchFromHome()" class="btn btn-amber" style="position:relative; z-index:2; display:none; width:100%; margin-top:2px; padding:5px 10px; font-size:0.72rem;">
           Resume Saved Match
         </button>
       </div>
@@ -15904,6 +15932,24 @@
         if (ti) ti.textContent = `${invite.fromName || 'Friend'} invited you!`;
         if (sub) sub.textContent = `${gName} • Room ${invite.roomCode}`;
         document.getElementById('live-invite-banner')?.classList.add('visible');
+        // Post native Android notification bar alert for game invite
+        const invTitle = `${invite.fromName || 'Friend'} invited you!`;
+        const invBody = `${gName} • Room ${invite.roomCode}`;
+        const invPayload = JSON.stringify({ actionType: 'roomInvite', category: 'roomInvites', roomCode: invite.roomCode || '', gameType: invite.gameType || 'ludo', id: invite.id || '' });
+        if (window.FalconNativeNotify && typeof window.FalconNativeNotify.post === 'function') {
+          try { window.FalconNativeNotify.post(invTitle, invBody, invPayload); } catch (e) {}
+        } else if (window.Capacitor?.Plugins?.LocalNotifications?.schedule) {
+          try {
+            window.Capacitor.Plugins.LocalNotifications.schedule({
+              notifications: [{
+                id: Math.floor((Date.now() % 2000000000) + Math.floor(Math.random() * 1000)),
+                title: invTitle, body: invBody, channelId: 'falcon_social_invites',
+                extra: { actionType: 'roomInvite', roomCode: invite.roomCode || '', gameType: invite.gameType || 'ludo' },
+                schedule: { at: new Date(Date.now() + 100) }
+              }]
+            }).catch(() => {});
+          } catch (e) {}
+        }
 
         if (this.inviteExpireTimer) clearTimeout(this.inviteExpireTimer);
         this.inviteExpireTimer = setTimeout(() => this.declineInvite(), 60000);
@@ -16763,28 +16809,41 @@
         if (toastEl) {
           toastEl.classList.add('visible');
           if (this._toastTimer) clearTimeout(this._toastTimer);
-          this._toastTimer = setTimeout(() => this.dismissToast(), 6000);
+          this._toastTimer = setTimeout(() => this.dismissToast(), 5500);
         }
-        const localNotif = window.Capacitor?.Plugins?.LocalNotifications;
-        if (localNotif && typeof localNotif.schedule === 'function') {
+        // Native Android Notification Bar bridge (game invites, friend requests/accepts, DMs)
+        const socialCats = new Set(['friendRequests', 'directMessages', 'matchInvites', 'roomInvites']);
+        const shouldPostNative = Boolean(forceNative || socialCats.has(category) || document.visibilityState === 'hidden');
+        if (shouldPostNative && window.FalconNativeNotify && typeof window.FalconNativeNotify.post === 'function') {
           try {
-            localNotif.schedule({
-              notifications: [{
-                id: Math.floor((Date.now() % 2000000000) + Math.floor(Math.random() * 1000)),
-                title,
-                body,
-                channelId: 'falcon_live_alerts',
-                extra: { actionType: actionType || 'alerts', id: id || '' },
-                schedule: { at: new Date(Date.now() + 150) }
-              }]
-            }).catch(() => {});
+            window.FalconNativeNotify.post(
+              String(title || 'Falcon Games'),
+              String(body || ''),
+              JSON.stringify({ actionType: actionType || category || 'alerts', category, id: id || '' })
+            );
           } catch (e) {}
-        } else if (forceNative || document.visibilityState === 'hidden') {
-          try {
-            if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-              new Notification(title, { body });
-            }
-          } catch (e) {}
+        } else {
+          const localNotif = window.Capacitor?.Plugins?.LocalNotifications;
+          if (localNotif && typeof localNotif.schedule === 'function') {
+            try {
+              localNotif.schedule({
+                notifications: [{
+                  id: Math.floor((Date.now() % 2000000000) + Math.floor(Math.random() * 1000)),
+                  title,
+                  body,
+                  channelId: socialCats.has(category) ? 'falcon_social_invites' : 'falcon_live_alerts',
+                  extra: { actionType: actionType || 'alerts', category, id: id || '' },
+                  schedule: { at: new Date(Date.now() + 150) }
+                }]
+              }).catch(() => {});
+            } catch (e) {}
+          } else if (forceNative || document.visibilityState === 'hidden') {
+            try {
+              if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+                new Notification(title, { body });
+              }
+            } catch (e) {}
+          }
         }
         if (persist) {
           try {
@@ -16804,6 +16863,25 @@
         if (this._toastTimer) clearTimeout(this._toastTimer);
         this._pendingAction = null;
         document.getElementById('falcon-notif-toast')?.classList.remove('visible');
+      },
+
+      handleDeepLink(payload) {
+        try {
+          const data = typeof payload === 'string' ? JSON.parse(payload) : (payload || {});
+          const act = String(data.actionType || data.category || '').toLowerCase();
+          if (act.includes('invite') || act.includes('room')) {
+            this.openCenter();
+          } else if (act.includes('dm') || act.includes('message') || act.includes('chat')) {
+            if (typeof FalconNavStack !== 'undefined') FalconNavStack.openTab('friends');
+          } else if (act.includes('friend')) {
+            if (typeof FalconNavStack !== 'undefined') FalconNavStack.openTab('friends');
+            if (typeof FalconSocial !== 'undefined' && typeof FalconSocial.setTab === 'function') FalconSocial.setTab('requests');
+          } else if (act.includes('chest')) {
+            if (typeof showScreen === 'function') showScreen('home');
+          } else {
+            this.openCenter();
+          }
+        } catch (e) {}
       },
 
       checkDailyChestReminder() {

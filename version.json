@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.65",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.65/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.65/index.html",
-    "notes":  "Batch C Studio upgrades: Asset Pipeline (PNG auto-trim, usage/unused scanner, delete), Theme Tokens \u0026 named presets, Light/Dark Split and Before/After comparison previews",
-    "releasedAt":  "2026-12-24T14:19:15Z"
+    "version":  "1.6.66",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.66/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.66/index.html",
+    "notes":  "Fix stuck top Notification bar, tighten Home layout so all 3 game cards + Join Room fit cleanly on 360x800 (even with Resume bar), and add native Android social/invite notification bridge",
+    "releasedAt":  "2026-12-24T15:07:06Z"
 }
