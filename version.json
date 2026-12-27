@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.71",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.71/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.71/index.html",
-    "notes":  "Batch D Studio upgrades: Notifications sender, Live Event controls, Daily Chest \u0026 Quests editor, AI Bot Customization",
-    "releasedAt":  "2026-12-27T19:42:01Z"
+    "version":  "1.6.72",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.72/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.72/index.html",
+    "notes":  "Quick Mini-Games (Carrom Flick \u0026 Tambola Dash) updated to SOON badges with unified Coming Soon modal",
+    "releasedAt":  "2026-12-27T19:55:37Z"
 }

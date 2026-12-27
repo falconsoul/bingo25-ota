@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.71",
+      currentVersion: "1.6.72",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -5599,6 +5599,54 @@
     .sf-mini-ico { width: 42px; height: 32px; border-radius: 8px; object-fit: cover; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.45); }
     .sf-mini-name { flex: 1; min-width: 0; font-family: var(--font-display); font-size: 0.62rem; font-weight: 900; color: #fff; line-height: 1.05; text-shadow: 0 1px 3px rgba(0,0,0,0.4); }
     .sf-mini-play { padding: 4px 6px; border-radius: 999px; background: rgba(255,255,255,0.26); border: 1px solid rgba(255,255,255,0.65); color: #fff; font-size: 0.50rem; font-weight: 900; white-space: nowrap; flex-shrink: 0; }
+    .sf-mini-soon {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 3px 6px; border-radius: 999px;
+      background: rgba(24, 14, 56, 0.72);
+      border: 1px solid #fde68a;
+      color: #fef08a;
+      font-family: var(--font-display);
+      font-size: 0.46rem; font-weight: 900; letter-spacing: 0.05em;
+      white-space: nowrap; flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    .sf-soon-sheet { max-width: 318px !important; text-align: center; padding: 18px 16px 16px !important; }
+    .sf-soon-icon-wrap {
+      width: 84px; height: 84px; margin: 4px auto 10px;
+      border-radius: 18px; padding: 6px;
+      background: linear-gradient(180deg, rgba(246, 198, 92, 0.24), rgba(34, 24, 78, 0.85));
+      border: 2px solid #f7ca63;
+      box-shadow: 0 8px 20px rgba(12, 6, 36, 0.5);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .sf-soon-icon-wrap img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; display: block; }
+    .sf-soon-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 10px; border-radius: 999px; margin-bottom: 6px;
+      background: rgba(24, 14, 56, 0.88);
+      border: 1.25px solid #fde047;
+      color: #fde047;
+      font-family: var(--font-display);
+      font-size: 0.58rem; font-weight: 900; letter-spacing: 0.08em;
+    }
+    .sf-soon-title {
+      font-family: var(--font-display); font-size: 1.18rem; font-weight: 900;
+      color: #fff; margin: 0 0 6px;
+    }
+    .sf-soon-desc {
+      font-size: 0.78rem; line-height: 1.45; color: var(--fg-text-secondary);
+      margin: 0 0 14px; padding: 0 4px;
+    }
+    .sf-soon-actions { display: flex; gap: 8px; justify-content: center; }
+    .sf-soon-actions .sf-soon-notify,
+    .sf-soon-actions .sf-soon-gotit {
+      flex: 1; padding: 9px 10px; font-size: 0.72rem;
+    }
+    .sf-soon-notify.is-saved {
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%) !important;
+      color: #052e16 !important;
+      border-color: #dcfce7 !important;
+    }
 
     /* Join Private Room Bar */
     .sf-join-bar {
@@ -6021,15 +6069,15 @@
         <div class="sf-mini-section" data-ui-key="home.quickMiniGames">
           <div class="sf-mini-heading">⚡ QUICK MINI-GAMES</div>
           <div class="sf-mini-row">
-            <button type="button" id="home-mini-carrom" onclick="MiniGames.openCarrom()" class="sf-mini-pill is-carrom">
+            <button type="button" id="home-mini-carrom" onclick="MiniGames.openComingSoon('carrom')" class="sf-mini-pill is-carrom" aria-label="Carrom Flick — Coming Soon">
               <img src="assets/sunset-carrom-3d.png" alt="Carrom Flick" class="sf-mini-ico" />
               <span class="sf-mini-name">Carrom<br/>Flick</span>
-              <span class="sf-mini-play">PLAY ▶</span>
+              <span class="sf-mini-soon">SOON</span>
             </button>
-            <button type="button" id="home-mini-tambola" onclick="MiniGames.openTambola()" class="sf-mini-pill is-tambola">
+            <button type="button" id="home-mini-tambola" onclick="MiniGames.openComingSoon('tambola')" class="sf-mini-pill is-tambola" aria-label="Tambola Dash — Coming Soon">
               <img src="assets/sunset-tambola-3d.png" alt="Tambola Dash" class="sf-mini-ico" />
               <span class="sf-mini-name">Tambola<br/>Dash</span>
-              <span class="sf-mini-play">PLAY ▶</span>
+              <span class="sf-mini-soon">SOON</span>
             </button>
           </div>
         </div>
@@ -7205,6 +7253,27 @@
         </div>
       </div>
     </div>
+    <!-- ========================================================================
+         QUICK MINI-GAMES: COMING SOON MODAL (#mini-coming-soon-modal)
+         ======================================================================== -->
+    <div id="mini-coming-soon-modal" class="modal-backdrop center-modal" role="dialog" aria-modal="true" aria-labelledby="mini-soon-title" onclick="if(event.target===this) MiniGames.closeComingSoon()">
+      <div class="bottom-sheet sf-soon-sheet">
+        <div style="display:flex; justify-content:flex-end;">
+          <button type="button" onclick="MiniGames.closeComingSoon()" class="close-btn" aria-label="Close">✕</button>
+        </div>
+        <div class="sf-soon-icon-wrap">
+          <img id="mini-soon-img" src="assets/sunset-carrom-3d.png" alt="" />
+        </div>
+        <div class="sf-soon-badge">✨ COMING SOON</div>
+        <h2 id="mini-soon-title" class="sf-soon-title">Carrom Flick</h2>
+        <p id="mini-soon-desc" class="sf-soon-desc">Fast striker flicks, trick shots, and coin-pocketing challenges are launching soon in Falcon Games!</p>
+        <div class="sf-soon-actions">
+          <button type="button" id="mini-soon-notify-btn" class="sf-gold-pill sf-soon-notify" onclick="MiniGames.toggleNotifyComingSoon()">🔔 Notify Me</button>
+          <button type="button" id="mini-soon-gotit-btn" class="btn btn-ghost sf-soon-gotit" onclick="MiniGames.closeComingSoon()">Got It</button>
+        </div>
+      </div>
+    </div>
+
     <div id="rules-sheet" class="modal-backdrop" onclick="if(event.target===this) closeRulesSheet()">
       <div class="bottom-sheet">
         <div class="sheet-handle"></div>
@@ -19048,8 +19117,60 @@
     // QUICK MINI-GAMES: CARROM FLICK & TAMBOLA DASH
     // ==========================================================================
     const MiniGames = {
+      NOTIFY_KEY: 'falcon_mini_notify_v1',
+      _activeSoonKey: 'carrom',
+      COMING_SOON_DATA: {
+        carrom: {
+          title: 'Carrom Flick',
+          img: 'assets/sunset-carrom-3d.png',
+          desc: 'Snap, aim, and flick the striker to pocket queens and coins in rapid 60-second arcade duels. Launching soon!'
+        },
+        tambola: {
+          title: 'Tambola Dash',
+          img: 'assets/sunset-tambola-3d.png',
+          desc: 'Fast-paced 90-ball ticket rushes with Early Five, Corners, and Full House combos. Launching soon!'
+        }
+      },
       carrom: { shots: 5, score: 0, coins: [], striker: null, anim: null },
       tambola: { nums: [], called: new Set(), daubed: new Set(), pool: [], last: null },
+
+      _getNotifyPrefs() {
+        try { return JSON.parse(localStorage.getItem(this.NOTIFY_KEY) || '{}') || {}; } catch (e) { return {}; }
+      },
+      openComingSoon(key) {
+        const k = key === 'tambola' ? 'tambola' : 'carrom';
+        this._activeSoonKey = k;
+        const info = this.COMING_SOON_DATA[k];
+        const imgEl = document.getElementById('mini-soon-img');
+        const titleEl = document.getElementById('mini-soon-title');
+        const descEl = document.getElementById('mini-soon-desc');
+        if (imgEl) { imgEl.src = info.img; imgEl.alt = info.title; }
+        if (titleEl) titleEl.textContent = info.title;
+        if (descEl) descEl.textContent = info.desc;
+        this._syncNotifyBtn();
+        document.getElementById('mini-coming-soon-modal')?.classList.add('visible');
+      },
+      closeComingSoon() {
+        document.getElementById('mini-coming-soon-modal')?.classList.remove('visible');
+      },
+      _syncNotifyBtn() {
+        const btn = document.getElementById('mini-soon-notify-btn');
+        if (!btn) return;
+        const saved = Boolean(this._getNotifyPrefs()[this._activeSoonKey]);
+        btn.classList.toggle('is-saved', saved);
+        btn.textContent = saved ? '✓ Notify Saved' : '🔔 Notify Me';
+      },
+      toggleNotifyComingSoon() {
+        const k = this._activeSoonKey;
+        const prefs = this._getNotifyPrefs();
+        prefs[k] = !prefs[k];
+        try { localStorage.setItem(this.NOTIFY_KEY, JSON.stringify(prefs)); } catch (e) {}
+        this._syncNotifyBtn();
+        const title = (this.COMING_SOON_DATA[k] && this.COMING_SOON_DATA[k].title) || 'Mini-game';
+        if (typeof showToast === 'function') {
+          showToast(prefs[k] ? `We'll notify you when ${title} launches!` : `Notifications turned off for ${title}.`);
+        }
+      },
 
       openCarrom() {
         const el = document.getElementById('mini-carrom-modal');
