@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.67",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.67/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.67/index.html",
-    "notes":  "Central Settings with SFX/Music volume sliders, minimal game top bars, Ludo 1s post-roll pause, AI Bot Power (Easy/Medium/Hard) across all 3 games, removed Privacy Veil/AdMob/Auto-Update/Theme switchers, Studio cleanup.",
-    "releasedAt":  "2026-12-27T06:47:05Z"
+    "version":  "1.6.68",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.68/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.68/index.html",
+    "notes":  "Overhauled Home Screen UI with 7 custom high-res transparent PNG assets (crest, winter bells banner, Weekend Blitz card, golden chest, Bingo/Ludo/Snakes 3D icons), spacious vertical rhythm, live currency pills, and untruncated 360x800 cards.",
+    "releasedAt":  "2026-12-27T07:21:07Z"
 }

@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.67",
+      currentVersion: "1.6.68",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -4456,6 +4456,766 @@
       display: inline-flex;
       align-items: center;
     }
+
+    /* ==========================================================================
+       HOME SCREEN v2 (PREMIUM SPACIOUS WINTER ARCADE OVERHAUL)
+       ========================================================================== */
+    .home-screen,
+    #home-screen.app-screen.active {
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: flex-start !important;
+      align-items: stretch !important;
+      gap: 0 !important;
+      width: 100% !important;
+      max-width: 480px !important;
+      margin: 0 auto !important;
+      height: calc(100vh - 64px) !important;
+      height: calc(100dvh - 64px) !important;
+      max-height: calc(100dvh - 64px) !important;
+      padding: 0 0 14px !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      -webkit-overflow-scrolling: touch;
+      background:
+        radial-gradient(circle at 50% 0%, #15355a 0%, #0b1b32 36%, #071324 100%) !important;
+      position: relative;
+      z-index: 2;
+      scrollbar-width: none;
+    }
+    #home-screen::-webkit-scrollbar { display: none; }
+    #home-screen:not(.active) { display: none !important; }
+
+    /* Top Profile Bar */
+    .hv2-profile-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px;
+      background: linear-gradient(180deg, rgba(8, 21, 39, 0.96) 0%, rgba(11, 29, 52, 0.88) 100%);
+      border-bottom: 1px solid rgba(230, 190, 106, 0.35);
+      position: relative;
+      z-index: 10;
+      flex-shrink: 0;
+    }
+    .hv2-profile-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+      background: transparent;
+      border: none;
+      padding: 0;
+      text-align: left;
+      cursor: pointer;
+    }
+    .hv2-avatar-ring {
+      position: relative;
+      width: 46px;
+      height: 46px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hv2-ring-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+    .hv2-ring-bg {
+      fill: rgba(14, 34, 58, 0.95);
+      stroke: rgba(230, 190, 106, 0.35);
+      stroke-width: 3.5;
+    }
+    .hv2-ring-arc {
+      fill: none;
+      stroke: #fbbf24;
+      stroke-width: 3.5;
+      stroke-linecap: round;
+      stroke-dasharray: 131.95;
+      stroke-dashoffset: 131.95;
+      filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.55));
+    }
+    .hv2-avatar-core {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #1d8a7b 0%, #0d4a4f 100%);
+      border: 1.5px solid #fde68a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      position: relative;
+      z-index: 2;
+      box-shadow: inset 0 1px 4px rgba(255,255,255,0.28);
+    }
+    .hv2-profile-meta {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .hv2-name-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+    .hv2-user-name {
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.1;
+    }
+    .hv2-auth-badge,
+    .hv2-profile-meta .seat-badge {
+      padding: 1px 7px !important;
+      font-size: 0.56rem !important;
+      font-weight: 800 !important;
+      border-radius: 999px !important;
+      background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%) !important;
+      color: #ffffff !important;
+      border: 1px solid rgba(147, 197, 253, 0.72) !important;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .hv2-level-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hv2-xp-level {
+      font-size: 0.68rem;
+      font-weight: 900;
+      color: #fde68a;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .hv2-xp-track {
+      flex: 1;
+      max-width: 96px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(247, 201, 82, 0.45);
+      overflow: hidden;
+    }
+    .hv2-xp-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f59e0b 0%, #fde047 100%);
+      box-shadow: 0 0 6px rgba(253, 224, 71, 0.55);
+      transition: width 260ms ease;
+    }
+    .hv2-streak-sub {
+      font-size: 0.6rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      line-height: 1.1;
+      cursor: pointer;
+    }
+    .hv2-profile-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .hv2-bell-btn {
+      position: relative;
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: transparent;
+      color: #fbbf24;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      filter: drop-shadow(0 2px 5px rgba(251, 191, 36, 0.45));
+    }
+    .hv2-bell-btn svg { width: 20px; height: 20px; }
+    .hv2-notif-dot {
+      position: absolute;
+      top: 0;
+      right: 0;
+      min-width: 13px;
+      height: 13px;
+      padding: 0 3px;
+      border-radius: 999px;
+      background: #ef4444;
+      border: 1.5px solid #0b192f;
+      color: #fff;
+      font-size: 0.48rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .hv2-currency-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .hv2-curr-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(9, 22, 41, 0.88);
+      border: 1px solid rgba(230, 190, 106, 0.4);
+      font-size: 0.62rem;
+      font-weight: 900;
+      color: #ffffff;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .hv2-coin-ico, .hv2-gem-ico { width: 12px; height: 12px; flex-shrink: 0; }
+
+    /* Hero Zone with Pinned Winter Banner Backdrop */
+    .hv2-hero-zone {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 12px 14px;
+      min-height: 158px;
+      flex-shrink: 0;
+      overflow: visible;
+    }
+    .hv2-winter-banner-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      object-position: center top;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.96;
+      -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,1) 66%, rgba(0,0,0,0) 100%);
+      mask-image: linear-gradient(180deg, rgba(0,0,0,1) 66%, rgba(0,0,0,0) 100%);
+    }
+    body.winter-no-bg .hv2-winter-banner-bg,
+    body.winter-event-ended .hv2-winter-banner-bg { display: none; }
+    body.winter-event-ended .hv2-winter-ribbon { display: none; }
+
+    .hv2-winter-ribbon {
+      position: relative;
+      z-index: 3;
+      margin-top: 0;
+      padding: 3px 16px 4px;
+      border-radius: 0 0 12px 12px;
+      background: linear-gradient(180deg, #b91c1c 0%, #881337 100%);
+      border: 1px solid rgba(253, 224, 71, 0.55);
+      border-top: none;
+      box-shadow: 0 4px 12px rgba(136, 19, 55, 0.55);
+      color: #fef3c7;
+      font-family: var(--font-display);
+      font-size: 0.58rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .hv2-crest-wrap {
+      position: relative;
+      z-index: 2;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hv2-crest-glow {
+      position: absolute;
+      width: 140px;
+      height: 110px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.28) 0%, rgba(56, 189, 248, 0.14) 48%, transparent 72%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    #home-screen::before {
+      display: none !important;
+      content: none !important;
+    }
+    body.theme-winter.on-home-screen #winter-home-art-bg,
+    #winter-home-art-bg.hv2-winter-banner-bg {
+      position: absolute !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: auto !important;
+      inset: 0 0 auto 0 !important;
+      width: 100% !important;
+      height: 222px !important;
+      object-fit: 100% 100% !important;
+      object-fit: fill !important;
+      pointer-events: none !important;
+      z-index: 0 !important;
+      opacity: 1 !important;
+      -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,1) 70%, rgba(0,0,0,0) 100%) !important;
+      mask-image: linear-gradient(180deg, rgba(0,0,0,1) 70%, rgba(0,0,0,0) 100%) !important;
+    }
+    body.winter-no-bg #winter-home-art-bg.hv2-winter-banner-bg,
+    body.winter-event-ended #winter-home-art-bg.hv2-winter-banner-bg {
+      display: none !important;
+    }
+    body.theme-winter #home-screen .hv2-profile-bar {
+      position: relative !important;
+      z-index: 25 !important;
+      opacity: 1 !important;
+      background: linear-gradient(180deg, rgba(8, 21, 39, 0.98) 0%, rgba(11, 29, 52, 0.94) 100%) !important;
+    }
+    body.theme-winter #home-live-event-banner {
+      background: transparent !important;
+      border: none !important;
+      border-radius: 14px !important;
+      box-shadow: none !important;
+      padding: 13px 11px 9px 12px !important;
+      min-height: 68px !important;
+      margin-top: 0 !important;
+    }
+    body.theme-winter #home-card-bingo {
+      background: linear-gradient(100deg, #4b1d7a 0%, #6d28b5 54%, #44166e 100%) !important;
+      border: 1.5px solid rgba(230, 190, 106, 0.82) !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), inset 0 0 0 1px rgba(255, 244, 196, 0.14), 0 6px 14px rgba(0, 0, 0, 0.38) !important;
+      padding: 10px 10px !important;
+      border-radius: 14px !important;
+    }
+    body.theme-winter #home-card-ludo {
+      background: linear-gradient(100deg, #0b3c7d 0%, #1560bd 54%, #093268 100%) !important;
+      border: 1.5px solid rgba(230, 190, 106, 0.82) !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), inset 0 0 0 1px rgba(255, 244, 196, 0.14), 0 6px 14px rgba(0, 0, 0, 0.38) !important;
+      padding: 10px 10px !important;
+      border-radius: 14px !important;
+    }
+    body.theme-winter #home-card-snakes {
+      background: linear-gradient(100deg, #094f37 0%, #0e7a52 54%, #073d29 100%) !important;
+      border: 1.5px solid rgba(230, 190, 106, 0.82) !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), inset 0 0 0 1px rgba(255, 244, 196, 0.14), 0 6px 14px rgba(0, 0, 0, 0.38) !important;
+      padding: 10px 10px !important;
+      border-radius: 14px !important;
+    }
+    body.theme-winter #home-screen .hv2-hero-zone {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 12px 16px;
+      min-height: 178px;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .hv2-crest-img {
+      position: relative;
+      z-index: 2;
+      width: min(162px, 44vw);
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.55));
+    }
+    @keyframes hv2Sparkle {
+      0%, 100% { transform: scale(0.5); opacity: 0.2; }
+      50% { transform: scale(1.15); opacity: 0.95; }
+    }
+    .hv2-spark {
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #fef08a;
+      box-shadow: 0 0 8px #fde047;
+      pointer-events: none;
+      z-index: 3;
+      animation: hv2Sparkle 2.4s ease-in-out infinite;
+    }
+    .hv2-spark.s1 { top: 18%; left: 10%; animation-delay: 0s; }
+    .hv2-spark.s2 { top: 26%; right: 8%; animation-delay: 0.8s; }
+    .hv2-spark.s3 { bottom: 20%; left: 18%; animation-delay: 1.5s; }
+
+    .hv2-resume-btn, .hv2-ota-btn {
+      position: relative;
+      z-index: 4;
+      margin-top: 6px;
+      width: 100%;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid #fde68a;
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+      color: #1b1305;
+      font-size: 0.7rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+    }
+
+    /* Main Cards Stack */
+    .hv2-cards-stack {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 0 10px;
+      margin-top: -10px;
+    }
+
+    /* Reusable Premium Golden Pill Button */
+    .hv2-gold-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border-radius: 999px;
+      border: 1.5px solid #fef3c7;
+      background: linear-gradient(180deg, #fde68a 0%, #f5be41 55%, #d9911a 100%);
+      color: #1c1204;
+      font-family: var(--font-display);
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.72), 0 3px 8px rgba(0, 0, 0, 0.38);
+      transition: transform 0.1s ease;
+    }
+    .hv2-gold-pill:active { transform: scale(0.96); }
+
+    /* Weekend Blitz Frosted Ice Banner */
+    .hv2-blitz-card {
+      position: relative;
+      border-radius: 14px;
+      cursor: pointer;
+      padding: 12px 13px 10px;
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+    .hv2-blitz-bg {
+      position: absolute;
+      inset: -4px 0 0;
+      width: 100%;
+      height: calc(100% + 4px);
+      object-fit: fill;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .hv2-blitz-inner {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+    }
+    .hv2-blitz-left {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .hv2-blitz-title-row {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      font-family: var(--font-display);
+      font-size: 0.63rem;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 1px 4px rgba(5, 20, 42, 0.9);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-transform: uppercase;
+      letter-spacing: -0.01em;
+    }
+    .hv2-blitz-dot { color: #fde68a; }
+    .hv2-blitz-rules { font-size: 0.56rem; color: #fef08a; font-weight: 700; }
+    .hv2-blitz-chips {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: nowrap;
+    }
+    .hv2-chip-xp, .hv2-chip-lb {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.54rem;
+      font-weight: 900;
+      white-space: nowrap;
+      border: 1px solid rgba(255,255,255,0.28);
+      text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+    }
+    .hv2-chip-xp { background: linear-gradient(180deg, #166534, #14532d); color: #fde68a; border-color: rgba(134, 239, 172, 0.45); }
+    .hv2-chip-lb { background: linear-gradient(180deg, #713f12, #451a03); color: #fef3c7; border-color: rgba(253, 224, 71, 0.48); cursor: pointer; }
+    .hv2-blitz-actions { display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; }
+    .hv2-play-event-btn { padding: 5px 10px; font-size: 0.61rem; }
+    .hv2-gift-sm { padding: 3px 8px; font-size: 0.56rem; }
+
+    /* Daily Quests & Chest Card */
+    .hv2-quests-card {
+      background: linear-gradient(180deg, rgba(16, 36, 62, 0.92) 0%, rgba(10, 26, 46, 0.95) 100%);
+      border: 1px solid rgba(230, 190, 106, 0.45);
+      border-radius: 14px;
+      padding: 10px 11px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 6px 16px rgba(0,0,0,0.34);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .hv2-quests-top {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .hv2-quest-chest-img {
+      width: 40px;
+      height: 35px;
+      object-fit: contain;
+      flex-shrink: 0;
+      filter: drop-shadow(0 3px 8px rgba(245, 158, 11, 0.35));
+    }
+    .hv2-quest-prog-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .hv2-quest-prog-label {
+      font-family: var(--font-display);
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #ffffff;
+    }
+    .hv2-quest-bar-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(7, 19, 33, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      overflow: hidden;
+    }
+    .hv2-quest-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #fde047);
+      transition: width 260ms ease;
+    }
+    .hv2-open-chest-btn { padding: 6px 11px; font-size: 0.64rem; }
+    .hv2-open-chest-btn.ready { animation: pulseGlow 1.5s ease-in-out infinite; }
+    .hv2-quest-pills {
+      display: grid;
+      grid-template-columns: 0.92fr 1.24fr 0.84fr;
+      gap: 4px;
+    }
+    .hv2-qpill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3px;
+      padding: 5px 5px;
+      border-radius: 999px;
+      background: rgba(7, 20, 36, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      font-size: 0.50rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      min-width: 0;
+    }
+    .hv2-qpill.done {
+      border-color: rgba(74, 222, 128, 0.65);
+      background: rgba(20, 83, 45, 0.42);
+      color: #dcfce7;
+    }
+    .hv2-qpill-lbl {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .hv2-qpill-cnt {
+      font-weight: 900;
+      color: #fde68a;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 3 Spacious Game Cards */
+    .hv2-game-card {
+      width: 100%;
+      border-radius: 14px;
+      padding: 9px 11px;
+      border: 1.5px solid rgba(230, 190, 106, 0.78);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), inset 0 0 0 1px rgba(255, 244, 196, 0.14), 0 6px 14px rgba(0, 0, 0, 0.38);
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+    .hv2-game-card:active { transform: scale(0.985); filter: brightness(1.06); }
+    .hv2-game-card.is-bingo {
+      background: linear-gradient(100deg, #4b1d7a 0%, #6d28b5 54%, #44166e 100%);
+    }
+    .hv2-game-card.is-ludo {
+      background: linear-gradient(100deg, #0b3c7d 0%, #1560bd 54%, #093268 100%);
+    }
+    .hv2-game-card.is-snakes {
+      background: linear-gradient(100deg, #094f37 0%, #0e7a52 54%, #073d29 100%);
+    }
+    .hv2-game-card-inner {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      position: relative;
+      z-index: 2;
+    }
+    .hv2-game-ico {
+      width: 48px;
+      height: 43px;
+      object-fit: contain;
+      flex-shrink: 0;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
+    }
+    .hv2-game-copy {
+      flex: 1;
+      min-width: 0;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .hv2-game-title {
+      font-family: var(--font-display);
+      font-size: 0.96rem;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.08;
+      letter-spacing: 0.01em;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+      white-space: nowrap;
+    }
+    .hv2-game-card.is-snakes .hv2-game-title { font-size: 0.86rem; }
+    .hv2-game-sub {
+      font-size: 0.49rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: rgba(241, 245, 249, 0.94);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hv2-play-now-btn {
+      padding: 5px 8px;
+      font-size: 0.59rem;
+    }
+
+    /* Join Room Bar */
+    .hv2-join-bar {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 8px 6px 12px;
+      border-radius: 999px;
+      background: rgba(12, 26, 46, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 4px 12px rgba(0,0,0,0.3);
+      flex-shrink: 0;
+    }
+    .hv2-join-label {
+      font-family: var(--font-display);
+      font-size: 0.65rem;
+      font-weight: 900;
+      color: #f8fafc;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .hv2-join-input-wrap {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(6, 15, 28, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+    }
+    .hv2-key-ico {
+      width: 13px;
+      height: 13px;
+      color: #fbbf24;
+      flex-shrink: 0;
+    }
+    .hv2-join-input {
+      width: 100%;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: #f8fafc;
+      font-size: 0.64rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      outline: none;
+      padding: 0;
+    }
+    .hv2-join-input::placeholder { color: #94a3b8; font-weight: 700; }
+    .hv2-join-btn { padding: 5px 14px; font-size: 0.66rem; }
+
+    /* Polished Bottom Navigation Dock */
+    #falcon-bottom-nav {
+      height: 64px !important;
+      background: rgba(11, 21, 37, 0.96) !important;
+      backdrop-filter: blur(12px) !important;
+      border-top: 1px solid rgba(230, 190, 106, 0.34) !important;
+      padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px)) !important;
+      box-shadow: 0 -8px 22px rgba(0, 0, 0, 0.45) !important;
+    }
+    #falcon-bottom-nav .falcon-bnav-btn.is-active {
+      background: linear-gradient(180deg, rgba(245, 190, 65, 0.22) 0%, rgba(217, 145, 26, 0.06) 100%) !important;
+      border-top: 2px solid #fde68a !important;
+      color: #fde68a !important;
+      border-radius: 10px 10px 0 0 !important;
+    }
+    @media (max-height: 760px) {
+      .hv2-crest-img { width: min(124px, 34vw); }
+      .hv2-hero-zone { min-height: 132px; padding-bottom: 10px; }
+      .hv2-cards-stack { gap: 6px; }
+      .hv2-game-card { padding: 7px 10px; }
+      .hv2-game-ico { width: 48px; height: 42px; }
+    }
   </style>
 </head>
 <body>
@@ -4466,178 +5226,150 @@
     <!-- ========================================================================
          HOME SCREEN / MAIN MENU (#home-screen)
          ======================================================================== -->
-    <section id="home-screen" class="app-screen active" aria-label="Home Menu">
-      <img id="winter-home-art-bg" src="assets/winter-home-exact.png" alt="" aria-hidden="true" />
-      <div class="winter-art-stage">
-      <div class="winter-aurora" aria-hidden="true"></div>
-      <div class="saga-sparkles" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
-      <!-- Top Floating Glass Capsule + Top-Right Controls & Claim Gift Chest -->
-      <div class="winter-top-hud-row">
-        <div class="winter-top-left-col">
-          <button type="button" id="home-profile-bar" data-ui-key="home.profileBar" class="home-profile-bar winter-layer-profile" onclick="openHomeProfileAction()" aria-label="Open Player Profile">
-            <div style="display:flex; align-items:center; gap:7px; min-width:0; width:100%;">
-              <div class="xp-ring-wrap">
-                <svg class="xp-ring-svg" viewBox="0 0 44 44" aria-hidden="true">
-                  <circle class="xp-ring-bg" cx="22" cy="22" r="19"></circle>
-                  <circle id="home-xp-ring-arc" class="xp-ring-arc" cx="22" cy="22" r="19"></circle>
-                </svg>
-                <div id="home-avatar" class="home-avatar-badge">
-                  <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                </div>
-              </div>
-              <div style="min-width:0; flex:1;">
-                <div style="display:flex; align-items:center; gap:4px;">
-                  <span id="home-user-name" style="font-family:var(--font-display); font-size:0.84rem; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--text-primary);">Player 1</span>
-                  <span id="home-auth-badge" class="seat-badge" style="background:rgba(37,99,235,0.55); color:#dbeafe; border-color:rgba(96,165,250,0.7);">Guest</span>
-                </div>
-                <div style="display:flex; align-items:center; gap:5px; margin-top:2px;">
-                  <span id="home-xp-level" style="font-size:0.62rem; font-weight:900; color:#fde68a;">Lv.1</span>
-                  <div class="xp-track" style="flex:1; max-width:74px; height:5px; background:rgba(15,23,42,0.88); border:1px solid rgba(247,201,82,0.55);"><div id="home-xp-fill" class="xp-fill" style="width:0%; background:linear-gradient(90deg,#f59e0b,#fde047);"></div></div>
-                </div>
-                <span id="home-win-streak" role="link" tabindex="0" onclick="event.stopPropagation(); openStatsSheet()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();openStatsSheet();}" title="Trophies & All-Game Stats" style="display:inline-flex; align-items:center; gap:3px; font-size:0.6rem; font-weight:800; color:#e2e8f0; background:transparent; border:none; padding:0; margin-top:2px; cursor:pointer;">0 Streak • 0 Wins</span>
-              </div>
-            </div>
-          </button>
-          <div id="home-event-status-pill" data-ui-key="home.eventStatusPill" class="winter-live-pill winter-layer-livepill">● LIVE EVENT • ACTIVE</div>
-        </div>
-        <div class="winter-top-right-col">
-          <div class="winter-layer-topbtns">
-            <button type="button" id="home-notif-btn" onclick="event.stopPropagation(); FalconNotifications.openCenter()" class="icon-btn" title="Alerts" style="width:30px; height:30px; position:relative; border:1.5px solid rgba(247,201,82,0.82); color:#fde68a; background:rgba(11,33,54,0.92);">
-              <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-              <span id="home-notif-badge" class="seat-badge live" style="display:none; position:absolute; top:-4px; right:-4px; font-size:0.55rem; padding:1px 4px;">0</span>
-            </button>
+    <section id="home-screen" class="app-screen active home-screen" aria-label="Home Menu">
+      <!-- Top Profile Bar -->
+      <div class="hv2-profile-bar" data-ui-key="home.profileBar">
+        <button type="button" id="home-profile-bar" class="hv2-profile-left" onclick="openHomeProfileAction()" aria-label="Open Player Profile">
+          <div class="hv2-avatar-ring">
+            <svg class="hv2-ring-svg" viewBox="0 0 48 48" aria-hidden="true">
+              <circle class="hv2-ring-bg" cx="24" cy="24" r="21"></circle>
+              <circle id="home-xp-ring-arc" class="hv2-ring-arc" cx="24" cy="24" r="21"></circle>
+            </svg>
+            <div id="home-avatar" class="hv2-avatar-core">🚀</div>
           </div>
-          <button type="button" id="home-hero-gift-btn" data-ui-key="home.heroGiftBtn" class="winter-gift-hero winter-layer-gift" onclick="FalconWinterEvent.claimChest()" title="Open Winter Gift Chest" aria-label="Open Winter Gift Chest">
-            <span class="winter-chest-glint g1" aria-hidden="true"></span>
-            <span class="winter-chest-glint g2" aria-hidden="true"></span>
-            <img src="assets/ui-gift-chest.png" alt="Winter Gift Chest" class="winter-gift-chest-img" onerror="this.onerror=null;this.src='assets/gift-chest.png';" />
+          <div class="hv2-profile-meta">
+            <div class="hv2-name-row">
+              <span id="home-user-name" class="hv2-user-name">Player 1</span>
+              <span id="home-auth-badge" class="hv2-auth-badge">Guest</span>
+            </div>
+            <div class="hv2-level-row">
+              <span id="home-xp-level" class="hv2-xp-level">Lv.1</span>
+              <div class="hv2-xp-track"><div id="home-xp-fill" class="hv2-xp-fill" style="width:0%"></div></div>
+            </div>
+            <span id="home-win-streak" role="link" tabindex="0" onclick="event.stopPropagation(); openStatsSheet()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();openStatsSheet();}" class="hv2-streak-sub">0 Streak • 0 Wins</span>
+          </div>
+        </button>
+
+        <div class="hv2-profile-right">
+          <button type="button" id="home-notif-btn" class="hv2-bell-btn" onclick="event.stopPropagation(); FalconNotifications.openCenter()" title="Notifications" aria-label="Notifications">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 22a2.2 2.2 0 0 0 2.2-2h-4.4A2.2 2.2 0 0 0 12 22zm7-6v-5a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2z"/></svg>
+            <span id="home-notif-badge" class="hv2-notif-dot" style="display:none;">0</span>
           </button>
+          <div class="hv2-currency-row">
+            <div class="hv2-curr-pill" title="Store Coins" onclick="FalconNavStack.openTab('store')">
+              <svg viewBox="0 0 24 24" class="hv2-coin-ico" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f59e0b" stroke="#fde68a" stroke-width="2"/><text x="12" y="16" text-anchor="middle" font-size="11" font-weight="900" fill="#78350f">¢</text></svg>
+              <span id="home-coins-val">0</span>
+            </div>
+            <div class="hv2-curr-pill" title="Gems" onclick="FalconNavStack.openTab('store')">
+              <svg viewBox="0 0 24 24" class="hv2-gem-ico" aria-hidden="true"><polygon points="12 2 21 9 12 22 3 9" fill="#c084fc" stroke="#f3e8ff" stroke-width="1.4"/><polygon points="12 2 16 9 12 22 8 9" fill="#a855f7" opacity="0.7"/></svg>
+              <span id="home-gems-val">0</span>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- Glossy 3D FALCON GAMES Emblem + Golden Eagle Crest + Interactive Swinging Bell & Garland Images -->
-      <div class="bingo-emblem-card winter-layer-emblem" data-ui-key="home.emblemCard" style="padding:0 8px; overflow:visible;">
-        <div class="winter-sway-garland" aria-hidden="true" style="height:24px; top:-6px; left:22px; right:22px;">
-          <img src="assets/ui-pine-garland.png" alt="" class="winter-garland-img" />
+      <!-- Festive Header Backdrop + Winter Festival Ribbon + Hero Crest -->
+      <div class="hv2-hero-zone" data-ui-key="home.emblemCard">
+        <img id="winter-home-art-bg" src="assets/banner-winter-bells.png" alt="" aria-hidden="true" class="hv2-winter-banner-bg" />
+        <div id="home-event-status-pill" data-ui-key="home.eventStatusPill" class="hv2-winter-ribbon">❄ WINTER FESTIVAL • ACTIVE ❄</div>
+        <div class="hv2-crest-wrap">
+          <div class="hv2-crest-glow" aria-hidden="true"></div>
+          <span class="hv2-spark s1" aria-hidden="true"></span>
+          <span class="hv2-spark s2" aria-hidden="true"></span>
+          <span class="hv2-spark s3" aria-hidden="true"></span>
+          <img src="assets/hero-falcon-crest.png" data-ui-key="home.emblemLogo" alt="Falcon Games" class="hv2-crest-img" />
         </div>
-        <button type="button" class="winter-bell-btn left" onclick="ringWinterBell(this)" aria-label="Ring Holiday Bell" title="Ring Bell">
-          <img src="assets/ui-bell.png" alt="" class="winter-bell-img" />
-        </button>
-        <button type="button" class="winter-bell-btn right" onclick="ringWinterBell(this)" aria-label="Ring Holiday Bell" title="Ring Bell">
-          <img src="assets/ui-bell.png" alt="" class="winter-bell-img" />
-        </button>
-        <div class="emblem-lasers" aria-hidden="true">
-          <span></span><span></span><span></span><span></span><span></span>
-        </div>
-        <img src="assets/falcon-crest.png" data-ui-key="home.emblemLogo" alt="Falcon Games" class="bingo-saga-logo" style="width:min(138px, 38vw); height:auto; position:relative; z-index:2;" />
-
-        <button type="button" id="home-resume-btn" onclick="resumeSavedMatchFromHome()" class="btn btn-amber" style="position:relative; z-index:2; display:none; width:100%; margin-top:2px; padding:5px 10px; font-size:0.72rem;">
+        <button type="button" id="home-resume-btn" onclick="resumeSavedMatchFromHome()" class="hv2-resume-btn" style="display:none;">
           Resume Saved Match
         </button>
+        <button type="button" id="home-ota-banner" onclick="BingoOtaUpdater.applyPendingUpdate()" class="hv2-ota-btn" style="display:none;">
+          <span id="home-ota-banner-text">Update ready — Tap to reload</span>
+          <span>↻</span>
+        </button>
       </div>
 
-      <button type="button" id="home-ota-banner" onclick="BingoOtaUpdater.applyPendingUpdate()" class="btn btn-primary" style="display:none; width:100%; margin:0; box-sizing:border-box; padding:6px 12px; font-size:0.74rem; justify-content:space-between; border-radius:999px;">
-        <span id="home-ota-banner-text">Update ready — Tap to reload</span>
-        <span>↻</span>
-      </button>
-
-      <!-- Crystalline Ice-Blue Live Event Banner + Highlight Chips -->
-      <div id="home-live-event-banner" data-ui-key="home.liveEventBanner" class="winter-layer-event" style="display:flex; flex-direction:column; align-items:stretch; gap:3px; position:relative;" onclick="FalconNotifications.openActiveEvent()">
-        <span class="winter-snow-cap" aria-hidden="true"></span>
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-          <div style="min-width:0; text-align:left; flex:1;">
-            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; display:none;">
-              <span id="home-event-badge" class="seat-badge live" style="font-size:0.54rem;">LIVE EVENT</span>
-              <span id="home-event-mult" style="font-size:0.62rem; font-weight:900; color:#fbbf24;">+2x XP BOOST</span>
+      <!-- Main Spacious Cards Stack -->
+      <div class="hv2-cards-stack">
+        <!-- Weekend Blitz Live Event Banner -->
+        <div id="home-live-event-banner" data-ui-key="home.liveEventBanner" class="hv2-blitz-card" onclick="FalconNotifications.openActiveEvent()">
+          <img src="assets/card-weekend-blitz.png" alt="" aria-hidden="true" class="hv2-blitz-bg" />
+          <div class="hv2-blitz-inner">
+            <div class="hv2-blitz-left">
+              <div class="hv2-blitz-title-row">
+                <span id="home-event-title">WEEKEND BLITZ</span>
+                <span class="hv2-blitz-dot">•</span>
+                <span id="home-event-sub">LUDO LIVE NOW</span>
+              </div>
+              <div id="home-event-rules" style="display:none;" class="hv2-blitz-rules"></div>
+              <div class="hv2-blitz-chips">
+                <span class="hv2-chip-xp">★ <span id="home-event-mult">+2x XP</span></span>
+                <span class="hv2-chip-lb" onclick="event.stopPropagation(); FalconNavStack.openTab('leaderboard');">🏆 LIVE LEADERBOARD</span>
+              </div>
+              <span id="home-event-badge" style="display:none;">LIVE EVENT</span>
             </div>
-            <div id="home-event-title" style="font-size:0.86rem; font-weight:900; color:#ffffff; text-shadow:0 1px 2px rgba(7,23,43,0.65); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">WEEKEND BLITZ • LIVE EVENT</div>
-            <div id="home-event-sub" style="font-size:0.64rem; color:#e0f2fe; font-weight:700;">Ludo • Live Now</div>
-            <div id="home-event-rules" style="display:none; font-size:0.58rem; color:#fef08a; margin-top:1px;"></div>
-          </div>
-          <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;" onclick="event.stopPropagation();">
-            <button type="button" id="home-event-gift-btn" onclick="FalconNotifications.claimActiveEventGift()" class="btn btn-amber" style="display:none; padding:4px 8px; font-size:0.62rem;">Claim Gift</button>
-            <button type="button" id="home-event-play-btn" onclick="FalconNotifications.openActiveEvent()" class="btn btn-primary" style="padding:5px 12px; font-size:0.74rem; border-radius:999px;">Play Event</button>
-          </div>
-        </div>
-      </div>
-      <div class="winter-event-pills" style="margin-top:0;">
-        <span class="winter-ev-chip chip-xp" style="display:inline-flex; align-items:center; gap:4px;"><img src="assets/ui-xp-star.png" alt="" class="winter-chip-ico" />+2x XP BOOST</span>
-        <span class="winter-ev-chip chip-gift" style="display:inline-flex; align-items:center; gap:4px;"><img src="assets/ui-gift-badge.png" alt="" class="winter-chip-ico" />SPECIAL GIFTS</span>
-        <span class="winter-ev-chip chip-lb" style="display:inline-flex; align-items:center; gap:4px;"><img src="assets/ui-trophy-badge.png" alt="" class="winter-chip-ico" />LIVE LEADERBOARD</span>
-      </div>
-
-      <!-- Daily Quests & Mystery Chest -->
-      <div class="daily-bingo-card winter-layer-quests" id="daily-quests-card" data-ui-key="home.questsCard">
-        <span class="winter-snow-cap" aria-hidden="true"></span>
-        <img src="assets/ui-holly.png" alt="" class="winter-holly-corner" aria-hidden="true" />
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-          <div style="display:flex; align-items:center; gap:6px;">
-            <img src="assets/gift-chest.png" alt="Daily Chest" style="width:18px; height:18px; border-radius:4px; object-fit:cover;" />
-            <span style="font-size:0.68rem; font-weight:900; letter-spacing:0.05em; color:var(--text-primary);">DAILY QUESTS &amp; CHEST</span>
-            <span id="daily-quest-count" style="font-size:0.62rem; font-weight:800; color:var(--accent-primary);">0/3</span>
-          </div>
-          <button type="button" id="daily-claim-btn" onclick="FalconDailyQuests.claimChest()" class="daily-claim-btn">OPEN CHEST</button>
-        </div>
-        <div class="chest-bar-track"><div id="daily-chest-fill" class="chest-bar-fill" style="width:0%"></div></div>
-        <div id="daily-quests-list" class="quest-list"></div>
-      </div>
-
-      <!-- 3 Unified Winter Festival Game Launch Cards + Join Room -->
-      <button type="button" id="home-card-bingo" data-ui-key="home.cardBingo" onclick="openMatchSetup('local', 'bingo')" class="game-select-card primary-game winter-showcase winter-layer-card">
-        <span class="winter-snow-cap" aria-hidden="true"></span>
-        <img src="assets/ui-holly.png" alt="" class="winter-holly-corner" aria-hidden="true" />
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0;">
-          <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-            <img src="assets/board-bingo25.png" alt="Bingo 25" class="winter-card-legacy-thumb" style="width:68px; height:51px; border-radius:10px; flex-shrink:0; object-fit:cover;" />
-            <div style="text-align:left; min-width:0;">
-              <div id="home-card-bingo-title" style="font-family:var(--font-display); font-size:0.92rem; font-weight:900; color:#ffffff; white-space:nowrap;">BINGO 25</div>
-              <div id="home-card-bingo-sub" style="font-size:0.56rem; color:#e9d5ff; font-weight:700;">5×5 Indian Strategy • 2–5 Players</div>
+            <div class="hv2-blitz-actions" onclick="event.stopPropagation();">
+              <button type="button" id="home-event-gift-btn" onclick="FalconNotifications.claimActiveEventGift()" class="hv2-gold-pill hv2-gift-sm" style="display:none;">Claim Gift</button>
+              <button type="button" id="home-event-play-btn" onclick="FalconNotifications.openActiveEvent()" class="hv2-gold-pill hv2-play-event-btn">▶ PLAY EVENT</button>
             </div>
           </div>
-          <span class="winter-play-pill">PLAY NOW →</span>
         </div>
-      </button>
 
-      <button type="button" onclick="openMatchSetup('local', 'ludo')" class="game-select-card winter-showcase winter-layer-card" id="home-card-ludo" data-ui-key="home.cardLudo">
-        <span class="winter-snow-cap" aria-hidden="true"></span>
-        <img src="assets/ui-holly.png" alt="" class="winter-holly-corner" aria-hidden="true" />
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0;">
-          <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-            <img src="assets/board-ludo.png" alt="Ludo" class="winter-card-legacy-thumb" style="width:68px; height:51px; border-radius:10px; flex-shrink:0; object-fit:cover;" />
-            <div style="text-align:left; min-width:0;">
-              <div id="home-card-ludo-title" style="font-family:var(--font-display); font-size:0.92rem; font-weight:900; color:#ffffff; white-space:nowrap;">LUDO</div>
-              <div id="home-card-ludo-sub" style="font-size:0.56rem; color:#dbeafe; font-weight:700;">4-House Classic Battle • 2–4 Players</div>
+        <!-- Daily Quests & Golden Chest -->
+        <div class="hv2-quests-card" id="daily-quests-card" data-ui-key="home.questsCard">
+          <div class="hv2-quests-top">
+            <img src="assets/chest-golden.png" alt="Daily Quest Chest" class="hv2-quest-chest-img" />
+            <div class="hv2-quest-prog-col">
+              <div class="hv2-quest-prog-label"><span id="daily-quest-count">0/3</span> Quests Done</div>
+              <div class="hv2-quest-bar-track"><div id="daily-chest-fill" class="hv2-quest-bar-fill" style="width:0%"></div></div>
             </div>
+            <button type="button" id="daily-claim-btn" onclick="FalconDailyQuests.claimChest()" class="hv2-gold-pill hv2-open-chest-btn">OPEN CHEST</button>
           </div>
-          <span class="winter-play-pill">PLAY NOW →</span>
+          <div id="daily-quests-list" class="hv2-quest-pills"></div>
         </div>
-      </button>
 
-      <button type="button" onclick="openMatchSetup('local', 'snakes')" class="game-select-card winter-showcase winter-layer-card" id="home-card-snakes" data-ui-key="home.cardSnakes">
-        <span class="winter-snow-cap" aria-hidden="true"></span>
-        <img src="assets/ui-holly.png" alt="" class="winter-holly-corner" aria-hidden="true" />
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0;">
-          <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-            <img src="assets/board-snakes.png" alt="Snakes & Ladders" class="winter-card-legacy-thumb" style="width:68px; height:51px; border-radius:10px; flex-shrink:0; object-fit:cover;" />
-            <div style="text-align:left; min-width:0;">
-              <div id="home-card-snakes-title" style="font-family:var(--font-display); font-size:0.78rem; line-height:1.12; font-weight:900; color:#ffffff; white-space:nowrap;">SNAKES &amp; LADDERS</div>
-              <div id="home-card-snakes-sub" style="font-size:0.56rem; color:#d1fae5; font-weight:700;">1–100 Climb &amp; Slide • 2–4 Players</div>
+        <!-- 3 Premium Game Cards -->
+        <button type="button" id="home-card-bingo" data-ui-key="home.cardBingo" onclick="openMatchSetup('local', 'bingo')" class="hv2-game-card is-bingo">
+          <div class="hv2-game-card-inner">
+            <img src="assets/icon-bingo-3d.png" alt="Bingo 25" class="hv2-game-ico" />
+            <div class="hv2-game-copy">
+              <div id="home-card-bingo-title" class="hv2-game-title">BINGO 25</div>
+              <div id="home-card-bingo-sub" class="hv2-game-sub">5×5 Indian Strategy Arcade • 2–5 Players</div>
             </div>
+            <span class="hv2-gold-pill hv2-play-now-btn">PLAY NOW →</span>
           </div>
-          <span class="winter-play-pill">PLAY NOW →</span>
-        </div>
-      </button>
+        </button>
 
-      <div class="home-join-bar winter-layer-join" data-ui-key="home.joinBar" style="justify-content:space-between;">
-        <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
-          <img src="assets/ui-key-badge.png" alt="" style="width:18px; height:18px; object-fit:contain; flex-shrink:0;" />
-          <span style="font-family:var(--font-display); font-size:0.65rem; font-weight:900; color:#f8fafc; letter-spacing:0.02em; white-space:nowrap;">JOIN ROOM (6-CHAR CODE)</span>
+        <button type="button" id="home-card-ludo" data-ui-key="home.cardLudo" onclick="openMatchSetup('local', 'ludo')" class="hv2-game-card is-ludo">
+          <div class="hv2-game-card-inner">
+            <img src="assets/icon-ludo-3d.png" alt="Ludo" class="hv2-game-ico" />
+            <div class="hv2-game-copy">
+              <div id="home-card-ludo-title" class="hv2-game-title">LUDO</div>
+              <div id="home-card-ludo-sub" class="hv2-game-sub">Classic 4-House Battle • 2–4 Players</div>
+            </div>
+            <span class="hv2-gold-pill hv2-play-now-btn">PLAY NOW →</span>
+          </div>
+        </button>
+
+        <button type="button" id="home-card-snakes" data-ui-key="home.cardSnakes" onclick="openMatchSetup('local', 'snakes')" class="hv2-game-card is-snakes">
+          <div class="hv2-game-card-inner">
+            <img src="assets/icon-snakes-3d.png" alt="Snakes & Ladders" class="hv2-game-ico" />
+            <div class="hv2-game-copy">
+              <div id="home-card-snakes-title" class="hv2-game-title">SNAKES &amp; LADDERS</div>
+              <div id="home-card-snakes-sub" class="hv2-game-sub">1–100 Climb &amp; Slide Race • 2–4 Players</div>
+            </div>
+            <span class="hv2-gold-pill hv2-play-now-btn">PLAY NOW →</span>
+          </div>
+        </button>
+
+        <!-- Join Room Bar -->
+        <div class="hv2-join-bar" data-ui-key="home.joinBar">
+          <span class="hv2-join-label">JOIN ROOM</span>
+          <div class="hv2-join-input-wrap">
+            <svg class="hv2-key-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M10.85 12.15 19 4m-2 2 2 2m-4 0 2 2"/></svg>
+            <input type="text" id="home-join-code-input" class="hv2-join-input" maxlength="8" placeholder="ENTER 6-CHAR CODE" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')" onkeydown="if(event.key==='Enter') joinOnlineFromHome()" />
+          </div>
+          <button type="button" onclick="joinOnlineFromHome()" class="hv2-gold-pill hv2-join-btn">JOIN</button>
         </div>
-        <div style="display:flex; align-items:center; gap:5px; min-width:0; flex:1; justify-content:flex-end;">
-          <input type="text" id="home-join-code-input" class="home-join-input" maxlength="8" placeholder="CODE" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')" onkeydown="if(event.key==='Enter') joinOnlineFromHome()" style="max-width:72px; text-align:center; background:rgba(7,19,33,0.88); border:1px solid rgba(247,201,82,0.55); border-radius:8px; padding:4px 5px; font-size:0.7rem;" />
-          <button type="button" onclick="joinOnlineFromHome()" class="btn btn-primary" style="padding:4px 12px; font-size:0.7rem; border-radius:999px;">Join</button>
-        </div>
-      </div>
       </div>
     </section>
 
@@ -6205,7 +6937,7 @@
         "bingoTitle": "BINGO 25",
         "bingoSubtitle": "5×5 Indian Strategy Arcade • 2–5 Players",
         "ludoTitle": "LUDO",
-        "ludoSubtitle": "4-House Classic Board Battle • 2–4 Players",
+        "ludoSubtitle": "Classic 4-House Battle • 2–4 Players",
         "snakesTitle": "SNAKES & LADDERS",
         "snakesSubtitle": "1–100 Climb & Slide Race • 2–4 Players",
         "calloutWin": "WINNER!",
@@ -6298,10 +7030,7 @@
           "home.questsCard": {
             "text": ""
           },
-          "home.profileBar": {
-            "border": "1px solid rgba(255, 255, 255, 0.2)",
-            "radiusPx": 16
-          }
+          "home.profileBar": {}
         }
       },
       "winterEvent": {
@@ -6321,7 +7050,7 @@
           "oneTimeClaim": true
         }
       },
-      "customCss": "#daily-quests-card img {\n  content: url('assets/ui-gift-chest.png') !important;\n  width: 28px !important;\n  height: 28px !important;\n  transform: scale(1.35);\n  transform-origin: center;\n}\nbutton.lb-tab-btn.active {\n  color: #1E1052 !important;\n  background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%) !important;\n  border-color: rgba(253, 224, 71, 0.4) !important;\n}\nbutton.lb-tab-btn:not(.active) {\n  color: #94a3b8 !important;\n  background: rgba(15, 23, 42, 0.6) !important;\n}\n\n/* FILE: falcon_games.html */\n@keyframes profileSheetEnter {\nfrom {\nopacity: 0;\ntransform: translateY(28px) scale(0.985);\n}\nto {\nopacity: 1;\ntransform: translateY(0) scale(1);\n}\n}\n\n#profile-sheet.visible > .bottom-sheet {\nanimation: profileSheetEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;\nwill-change: transform, opacity;\n}\n\n@media (prefers-reduced-motion: reduce) {\n#profile-sheet.visible > .bottom-sheet {\nanimation: none;\n}\n}\n\n/* FILE: falcon_games.html */\n@keyframes profileSheetEnter {\nfrom {\nopacity: 0;\ntransform: translateY(28px) scale(0.985);\n}\nto {\nopacity: 1;\ntransform: translateY(0) scale(1);\n}\n}\n\n#profile-sheet.visible > .bottom-sheet {\nanimation: profileSheetEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;\nwill-change: transform, opacity;\n}\n\n@media (prefers-reduced-motion: reduce) {\n#profile-sheet.visible > .bottom-sheet {\nanimation: none;\n}\n}\n\n/* FILE: falcon_games.html */\n#profile-sheet {\npadding: 0 !important;\nalign-items: stretch !important;\njustify-content: stretch !important;\n}\n\n#profile-sheet > .bottom-sheet {\nwidth: 100vw !important;\nheight: 100dvh !important;\nmin-height: 100vh !important;\nmax-height: 100dvh !important;\nborder-radius: 0 !important;\nborder: none !important;\ndisplay: flex;\nflex-direction: column;\noverflow-y: auto;\npadding-top: max(18px, env(safe-area-inset-top));\npadding-bottom: calc(max(18px, env(safe-area-inset-bottom)));\nbox-shadow: none;\n}\n\n/* FILE: falcon_games.html */\n#profile-sheet {\npadding: 0 !important;\nalign-items: stretch !important;\njustify-content: stretch !important;\nz-index: 9999 !important;\n}\n\n#profile-sheet > .bottom-sheet {\nwidth: 100vw !important;\nheight: 100dvh !important;\nmin-height: 100vh !important;\nmax-height: 100dvh !important;\nborder-radius: 0 !important;\nborder: none !important;\ndisplay: flex;\nflex-direction: column;\noverflow-y: auto;\nbox-sizing: border-box !important;\npadding-top: max(18px, env(safe-area-inset-top)) !important;\npadding-bottom: calc(max(24px, env(safe-area-inset-bottom))) !important;\nbox-shadow: none;\n}\n\n#profile-sheet > .bottom-sheet > :last-child,\n#profile-sheet > .bottom-sheet [class*=\"footer\"],\n#profile-sheet > .bottom-sheet [class*=\"actions\"],\n#profile-sheet > .bottom-sheet button[type=\"submit\"],\n#profile-sheet > .bottom-sheet [id*=\"save\"] {\nposition: sticky;\nbottom: 0;\nz-index: 5;\nflex-shrink: 0;\nbackground: var(--bg-elevated);\n}"
+      "customCss": "button.lb-tab-btn.active {\n  color: #1E1052 !important;\n  background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%) !important;\n  border-color: rgba(253, 224, 71, 0.4) !important;\n}\nbutton.lb-tab-btn:not(.active) {\n  color: #94a3b8 !important;\n  background: rgba(15, 23, 42, 0.6) !important;\n}\n\n/* FILE: falcon_games.html */\n@keyframes profileSheetEnter {\nfrom {\nopacity: 0;\ntransform: translateY(28px) scale(0.985);\n}\nto {\nopacity: 1;\ntransform: translateY(0) scale(1);\n}\n}\n\n#profile-sheet.visible > .bottom-sheet {\nanimation: profileSheetEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;\nwill-change: transform, opacity;\n}\n\n@media (prefers-reduced-motion: reduce) {\n#profile-sheet.visible > .bottom-sheet {\nanimation: none;\n}\n}\n\n/* FILE: falcon_games.html */\n@keyframes profileSheetEnter {\nfrom {\nopacity: 0;\ntransform: translateY(28px) scale(0.985);\n}\nto {\nopacity: 1;\ntransform: translateY(0) scale(1);\n}\n}\n\n#profile-sheet.visible > .bottom-sheet {\nanimation: profileSheetEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;\nwill-change: transform, opacity;\n}\n\n@media (prefers-reduced-motion: reduce) {\n#profile-sheet.visible > .bottom-sheet {\nanimation: none;\n}\n}\n\n/* FILE: falcon_games.html */\n#profile-sheet {\npadding: 0 !important;\nalign-items: stretch !important;\njustify-content: stretch !important;\n}\n\n#profile-sheet > .bottom-sheet {\nwidth: 100vw !important;\nheight: 100dvh !important;\nmin-height: 100vh !important;\nmax-height: 100dvh !important;\nborder-radius: 0 !important;\nborder: none !important;\ndisplay: flex;\nflex-direction: column;\noverflow-y: auto;\npadding-top: max(18px, env(safe-area-inset-top));\npadding-bottom: calc(max(18px, env(safe-area-inset-bottom)));\nbox-shadow: none;\n}\n\n/* FILE: falcon_games.html */\n#profile-sheet {\npadding: 0 !important;\nalign-items: stretch !important;\njustify-content: stretch !important;\nz-index: 9999 !important;\n}\n\n#profile-sheet > .bottom-sheet {\nwidth: 100vw !important;\nheight: 100dvh !important;\nmin-height: 100vh !important;\nmax-height: 100dvh !important;\nborder-radius: 0 !important;\nborder: none !important;\ndisplay: flex;\nflex-direction: column;\noverflow-y: auto;\nbox-sizing: border-box !important;\npadding-top: max(18px, env(safe-area-inset-top)) !important;\npadding-bottom: calc(max(24px, env(safe-area-inset-bottom))) !important;\nbox-shadow: none;\n}\n\n#profile-sheet > .bottom-sheet > :last-child,\n#profile-sheet > .bottom-sheet [class*=\"footer\"],\n#profile-sheet > .bottom-sheet [class*=\"actions\"],\n#profile-sheet > .bottom-sheet button[type=\"submit\"],\n#profile-sheet > .bottom-sheet [id*=\"save\"] {\nposition: sticky;\nbottom: 0;\nz-index: 5;\nflex-shrink: 0;\nbackground: var(--bg-elevated);\n}"
     };
     window.FALCON_STUDIO_CONFIG = FALCON_STUDIO_CONFIG;
 
@@ -6422,7 +7151,7 @@
 
         // Sync live event title & restore banner display when live
         const evStatus = document.getElementById('home-event-status-pill');
-        if (evStatus) evStatus.textContent = live ? `● ${we.title.toUpperCase()} • ACTIVE` : '';
+        if (evStatus) evStatus.textContent = live ? `❄ ${we.title.toUpperCase()} • ACTIVE ❄` : '';
         const evBanner = document.getElementById('home-live-event-banner');
         if (evBanner) {
           if (live && (!FALCON_STUDIO_CONFIG.featureFlags || FALCON_STUDIO_CONFIG.featureFlags.eventsBannerEnabled !== false)) {
@@ -6705,7 +7434,7 @@
       else root.style.removeProperty('--bg-app');
       const homeArtBg = document.getElementById('winter-home-art-bg');
       if (homeArtBg) {
-        if (!homeArtBg.dataset.origSrc) homeArtBg.dataset.origSrc = homeArtBg.getAttribute('src') || 'assets/winter-home-exact.png';
+        if (!homeArtBg.dataset.origSrc) homeArtBg.dataset.origSrc = homeArtBg.getAttribute('src') || 'assets/banner-winter-bells.png';
         const nextBg = (typeof va.homeBgImage === 'string' && va.homeBgImage.trim()) ? va.homeBgImage.trim() : homeArtBg.dataset.origSrc;
         if (homeArtBg.getAttribute('src') !== nextBg) homeArtBg.setAttribute('src', nextBg);
       }
@@ -7733,12 +8462,16 @@
       if (homeLv) homeLv.textContent = `Lv.${level}`;
       if (homeFill) homeFill.style.width = `${progressPct}%`;
       if (homeRing) {
-        const circumference = 119.38;
+        const circumference = 131.95;
         homeRing.style.strokeDashoffset = String(circumference - (circumference * progressPct) / 100);
       }
-      if (homeWs) homeWs.textContent = `${offlineStats.bestStreak} Streak · ${offlineStats.wins[0] || 0} Wins`;
+      if (homeWs) homeWs.textContent = `${offlineStats.bestStreak} Streak • ${offlineStats.wins[0] || 0} Wins`;
       const coinsEl = document.getElementById('store-coins-balance');
       if (coinsEl) coinsEl.textContent = String(offlineStats.coins || 0);
+      const homeCoinsEl = document.getElementById('home-coins-val');
+      if (homeCoinsEl) homeCoinsEl.textContent = Number(offlineStats.coins || 0).toLocaleString();
+      const homeGemsEl = document.getElementById('home-gems-val');
+      if (homeGemsEl) homeGemsEl.textContent = Number(offlineStats.gems || 0).toLocaleString();
     }
 
     function downloadOfflineFile() {
@@ -11646,12 +12379,15 @@
         const data = this.load();
         let doneCount = 0;
         const listEl = document.getElementById('daily-quests-list');
+        const shortLabels = { win1: 'Win Match', action1: 'Capture/Climb', play2: '2 Matches' };
         if (listEl) {
           listEl.innerHTML = this.QUEST_DEFS.map(q => {
             const cur = Math.min(q.target, data.progress[q.id] || 0);
             const isDone = cur >= q.target;
             if (isDone) doneCount++;
-            return `<div class="quest-item ${isDone ? 'done' : ''}"><span>${q.label}</span><span class="quest-item-count">${isDone ? `(${cur}/${q.target}) ✓` : `${cur}/${q.target}`}</span></div>`;
+            const ico = isDone ? '✓' : '◯';
+            const lbl = shortLabels[q.id] || q.label;
+            return `<div class="hv2-qpill ${isDone ? 'done' : ''}" title="${escapeHtml(q.label)}"><span class="hv2-qpill-lbl"><span>${ico}</span><span>${escapeHtml(lbl)}</span></span><span class="hv2-qpill-cnt">${cur}/${q.target}</span></div>`;
           }).join('');
         }
         const countEl = document.getElementById('daily-quest-count');
@@ -16730,9 +17466,9 @@
         const rulesEl = document.getElementById('home-event-rules');
         const giftBtn = document.getElementById('home-event-gift-btn');
         if (badge) badge.textContent = valid.badge || 'LIVE EVENT';
-        if (mult) mult.textContent = valid.multiplier ? `${valid.multiplier}x XP` : 'FEATURED';
+        if (mult) mult.textContent = valid.multiplier ? `+${valid.multiplier}x XP` : 'FEATURED';
         if (title) title.textContent = valid.name || 'Special Event';
-        if (sub) sub.textContent = `${valid.gameMode || 'All Games'} • Live Now`;
+        if (sub) sub.textContent = `${(valid.gameMode || 'All Games').toUpperCase()} LIVE NOW`;
         if (rulesEl) {
           const mods = [];
           if (valid.modifiers && valid.modifiers.fastPace) mods.push('Fast Pace');
