@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.69",
+      currentVersion: "1.6.70",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -5749,6 +5749,140 @@
       .sf-crest-img { width: min(210px, 56vw); }
       .sf-game-card { min-height: 164px !important; }
     }
+
+    /* ============ STUDIO-ONLY SEASONAL SKIN: WINTER FESTIVAL ============ */
+    .sf-winter-blitz-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.96;
+    }
+    #home-live-event-banner.sf-blitz-card {
+      position: relative;
+      overflow: hidden;
+    }
+    #home-live-event-banner.sf-blitz-card > .sf-blitz-left,
+    #home-live-event-banner.sf-blitz-card > .sf-blitz-actions {
+      position: relative;
+      z-index: 2;
+    }
+    body.seasonal-winter {
+      --fg-bg-top: #091a2c;
+      --fg-bg-mid: #102d4a;
+      --fg-bg-bottom: #071321;
+      --fg-surface: rgba(13, 36, 62, 0.92);
+      --fg-gold-border: rgba(246, 201, 82, 0.72);
+      --fg-text-secondary: #bae6fd;
+      --text-muted: #93c5fd;
+    }
+    body.seasonal-winter:not(.winter-event-ended),
+    body.seasonal-winter:not(.winter-event-ended) .mobile-shell {
+      background: linear-gradient(180deg, #091a2c 0%, #102d4a 44%, #071321 100%) !important;
+    }
+    body.seasonal-winter:not(.winter-event-ended) #home-screen.sf-home.active {
+      background: linear-gradient(180deg, #091a2c 0%, #102d4a 42%, #071321 100%) !important;
+    }
+    body.seasonal-winter:not(.winter-event-ended) .sf-profile-bar {
+      background: linear-gradient(180deg, rgba(9, 26, 44, 0.92) 0%, rgba(14, 41, 68, 0.62) 100%) !important;
+    }
+    body.seasonal-winter:not(.winter-event-ended) .sf-profile-left {
+      background: rgba(10, 29, 50, 0.84) !important;
+      border-color: rgba(246, 201, 82, 0.78) !important;
+    }
+    body.seasonal-winter:not(.winter-event-ended) .sf-hero-bg {
+      height: 186px;
+      object-position: center top;
+      opacity: 0.95;
+      -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,1) 62%, rgba(0,0,0,0) 100%);
+      mask-image: linear-gradient(180deg, rgba(0,0,0,1) 62%, rgba(0,0,0,0) 100%);
+    }
+    body.seasonal-winter:not(.winter-event-ended) #home-event-status-pill {
+      position: relative;
+      z-index: 3;
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      margin-bottom: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+      border: 1px solid #fde68a;
+      color: #fff;
+      font-family: var(--font-display);
+      font-size: 0.56rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.42);
+      white-space: nowrap;
+    }
+    body.seasonal-winter:not(.winter-event-ended) .sf-crest-img {
+      filter: drop-shadow(0 6px 16px rgba(56, 189, 248, 0.35)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
+    }
+    body.seasonal-winter:not(.winter-event-ended) #home-live-event-banner.sf-blitz-card {
+      background: linear-gradient(110deg, #0b4a6f 0%, #1d6fa3 55%, #0e3a5c 100%) !important;
+      border: 1.5px solid #bae6fd !important;
+      box-shadow: 0 6px 18px rgba(3, 12, 24, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.55) !important;
+    }
+    body.seasonal-winter:not(.winter-event-ended) #sf-winter-blitz-bg {
+      display: block !important;
+    }
+    body.seasonal-winter:not(.winter-event-ended) .sf-blitz-title-row {
+      text-shadow: 0 1px 4px rgba(3, 12, 28, 0.9);
+    }
+    body.seasonal-winter:not(.winter-event-ended) .sf-chip-xp,
+    body.seasonal-winter:not(.winter-event-ended) .sf-chip-lb {
+      background: rgba(7, 25, 45, 0.82);
+      border-color: rgba(186, 230, 253, 0.65);
+    }
+    body.seasonal-winter:not(.winter-event-ended) .sf-quests-card {
+      background: linear-gradient(180deg, rgba(13, 40, 68, 0.95) 0%, rgba(8, 25, 45, 0.98) 100%) !important;
+      border: 2px solid #f6c952 !important;
+    }
+    body.seasonal-winter:not(.winter-event-ended) .sf-qpill {
+      background: rgba(7, 23, 42, 0.9);
+      border-color: rgba(125, 211, 252, 0.35);
+      color: #e0f2fe;
+    }
+    body.seasonal-winter:not(.winter-event-ended) #home-card-bingo.sf-game-card {
+      background: linear-gradient(180deg, #5b21b6 0%, #3b1475 62%, #200b47 100%) !important;
+      border-color: #f6c952 !important;
+    }
+    body.seasonal-winter:not(.winter-event-ended) #home-card-ludo.sf-game-card {
+      background: linear-gradient(180deg, #075985 0%, #0d3a68 62%, #08203f 100%) !important;
+      border-color: #f6c952 !important;
+    }
+    body.seasonal-winter:not(.winter-event-ended) #home-card-snakes.sf-game-card {
+      background: linear-gradient(180deg, #047857 0%, #0b4a3d 62%, #052822 100%) !important;
+      border-color: #f6c952 !important;
+    }
+    body.seasonal-winter:not(.winter-event-ended) .sf-join-bar {
+      background: rgba(10, 30, 52, 0.94) !important;
+      border-color: rgba(246, 201, 82, 0.65) !important;
+    }
+    body.seasonal-winter:not(.winter-event-ended) .sf-mini-pill.is-carrom,
+    body.seasonal-winter:not(.winter-event-ended) .sf-mini-pill.is-tambola {
+      border-color: rgba(186, 230, 253, 0.55) !important;
+    }
+    body.seasonal-winter:not(.winter-event-ended) #falcon-bottom-nav {
+      background: linear-gradient(180deg, rgba(10, 31, 54, 0.98) 0%, rgba(5, 16, 30, 0.99) 100%) !important;
+      border-top: 1.5px solid rgba(246, 201, 82, 0.62) !important;
+      box-shadow: 0 -8px 24px rgba(2, 8, 18, 0.62) !important;
+    }
+    body.seasonal-winter:not(.winter-event-ended) #falcon-bottom-nav .falcon-bnav-btn:not(.is-active) {
+      color: #bae6fd !important;
+    }
+    body.seasonal-winter:not(.winter-event-ended):not(.winter-no-snow) #falcon-winter-fx {
+      display: block !important;
+      opacity: 1 !important;
+    }
+    body.seasonal-winter:not(.winter-event-ended) .modal-backdrop > .bottom-sheet {
+      background: linear-gradient(180deg, rgba(14, 42, 70, 0.98) 0%, rgba(7, 21, 38, 0.99) 100%) !important;
+    }
   </style>
 </head>
 <body>
@@ -5825,6 +5959,7 @@
       <div class="sf-stack">
         <!-- Weekend Blitz Live Event Banner -->
         <div id="home-live-event-banner" data-ui-key="home.liveEventBanner" class="sf-blitz-card" onclick="FalconNotifications.openActiveEvent()">
+          <img id="sf-winter-blitz-bg" src="assets/card-weekend-blitz.png" alt="" aria-hidden="true" class="sf-winter-blitz-bg" style="display:none;" />
           <div class="sf-blitz-left">
             <div class="sf-blitz-title-row">
               <span id="home-event-title">WEEKEND BLITZ</span>
@@ -7620,6 +7755,7 @@
           "home.profileBar": {}
         }
       },
+      "seasonalTheme": "sunset",
       "winterEvent": {
         "id": "winter_festival_2026",
         "status": "live",
@@ -7954,6 +8090,9 @@
           Object.assign(FALCON_STUDIO_CONFIG[sec], rest);
         }
       });
+      if (incoming.seasonalTheme === 'winter' || incoming.seasonalTheme === 'sunset') {
+        FALCON_STUDIO_CONFIG.seasonalTheme = incoming.seasonalTheme;
+      }
       if (Array.isArray(incoming.activeEvents)) {
         FALCON_STUDIO_CONFIG.activeEvents = incoming.activeEvents;
         if (typeof FalconNotifications !== 'undefined' && FalconNotifications.renderHomeEventBanner) {
@@ -8046,8 +8185,96 @@
       if (typeof FalconWinterEvent !== 'undefined' && typeof FalconWinterEvent.apply === 'function') {
         FalconWinterEvent.apply();
       }
+      if (typeof applySeasonalTheme === 'function') {
+        applySeasonalTheme(FALCON_STUDIO_CONFIG.seasonalTheme === 'winter' ? 'winter' : 'sunset');
+      }
     }
     window.applyStudioConfig = applyStudioConfig;
+
+    function applySeasonalTheme(mode) {
+      const target = (mode === 'winter') ? 'winter' : 'sunset';
+      const we = (typeof FalconWinterEvent !== 'undefined' && typeof FalconWinterEvent.getConfig === 'function')
+        ? FalconWinterEvent.getConfig()
+        : { status: 'live', title: 'Winter Festival', snowEnabled: true, snowCount: 34 };
+      const winterEnded = we.status === 'ended';
+      const isWinter = (target === 'winter') && !winterEnded;
+      const html = document.documentElement;
+      const body = document.body;
+      if (!body) return;
+
+      const setImg = (el, src) => {
+        if (!el || !src) return;
+        if (el.getAttribute('src') !== src) el.setAttribute('src', src);
+      };
+
+      const heroBg = document.getElementById('sunset-home-art-bg');
+      const crestImg = document.querySelector('.sf-crest-img');
+      const blitzBg = document.getElementById('sf-winter-blitz-bg');
+      const chestImg = document.querySelector('.sf-quest-chest-img');
+      const bingoIco = document.querySelector('#home-card-bingo .sf-game-ico');
+      const ludoIco = document.querySelector('#home-card-ludo .sf-game-ico');
+      const snakesIco = document.querySelector('#home-card-snakes .sf-game-ico');
+      const evPill = document.getElementById('home-event-status-pill');
+      const fxCanvas = document.getElementById('falcon-winter-fx');
+
+      if (isWinter) {
+        html.classList.add('theme-winter');
+        html.classList.remove('theme-sunset');
+        body.classList.add('seasonal-winter', 'theme-winter');
+        body.classList.remove('theme-sunset', 'winter-no-bg', 'winter-no-frames', 'winter-no-bells', 'winter-no-snow', 'fx-no-snow');
+        body.dataset.seasonalTheme = 'winter';
+        setImg(heroBg, 'assets/banner-winter-bells.png');
+        setImg(crestImg, 'assets/hero-falcon-crest.png');
+        if (blitzBg) {
+          setImg(blitzBg, 'assets/card-weekend-blitz.png');
+          blitzBg.style.display = 'block';
+        }
+        setImg(chestImg, 'assets/chest-golden.png');
+        setImg(bingoIco, 'assets/icon-bingo-3d.png');
+        setImg(ludoIco, 'assets/icon-ludo-3d.png');
+        setImg(snakesIco, 'assets/icon-snakes-3d.png');
+        if (evPill) {
+          const titleUpper = (we.title && we.title !== 'Sunset Arcade') ? we.title.toUpperCase() : 'WINTER FESTIVAL';
+          evPill.textContent = `❄ ${titleUpper} • ACTIVE ❄`;
+          evPill.style.display = 'inline-flex';
+        }
+        const desiredSnow = we.snowEnabled ? Math.max(18, we.snowCount || 34) : 0;
+        body.classList.toggle('winter-no-snow', desiredSnow <= 0);
+        if (fxCanvas) fxCanvas.style.display = desiredSnow > 0 ? 'block' : 'none';
+        if (window.FalconFXEngine) {
+          if (typeof window.FalconFXEngine.syncSnowCount === 'function') window.FalconFXEngine.syncSnowCount(desiredSnow);
+          if (desiredSnow > 0 && typeof window.FalconFXEngine.ensureRunning === 'function') {
+            window.FalconFXEngine.ensureRunning();
+          } else if (desiredSnow <= 0 && typeof window.FalconFXEngine.stopAndClear === 'function') {
+            window.FalconFXEngine.stopAndClear();
+          }
+        }
+      } else {
+        html.classList.remove('theme-winter');
+        html.classList.add('theme-sunset');
+        body.classList.remove('seasonal-winter', 'theme-winter');
+        body.classList.add('theme-sunset', 'winter-no-bg', 'winter-no-frames', 'winter-no-bells', 'winter-no-snow');
+        body.dataset.seasonalTheme = 'sunset';
+        setImg(heroBg, 'assets/sunset-hero-bg.png');
+        setImg(crestImg, 'assets/sunset-falcon-crest.png');
+        if (blitzBg) blitzBg.style.display = 'none';
+        setImg(chestImg, 'assets/sunset-chest.png');
+        setImg(bingoIco, 'assets/sunset-bingo-3d.png');
+        setImg(ludoIco, 'assets/sunset-ludo-3d.png');
+        setImg(snakesIco, 'assets/sunset-snakes-3d.png');
+        if (evPill) {
+          evPill.textContent = '';
+          evPill.style.display = 'none';
+        }
+        if (fxCanvas) fxCanvas.style.display = 'none';
+        if (window.FalconFXEngine) {
+          if (typeof window.FalconFXEngine.syncSnowCount === 'function') window.FalconFXEngine.syncSnowCount(0);
+          if (typeof window.FalconFXEngine.stopAndClear === 'function') window.FalconFXEngine.stopAndClear();
+        }
+      }
+      if (typeof state !== 'undefined' && state) state.theme = isWinter ? 'winter' : 'sunset';
+    }
+    window.applySeasonalTheme = applySeasonalTheme;
 
     // ========================================================================
     // ADAPTIVE DIFFICULTY & ENGAGEMENT BOT DIRECTOR (FalconPlayerStore + FalconBotDirector)
@@ -9290,22 +9517,15 @@
     }
 
     function applyThemeClass() {
-      const winterLive = (typeof FalconWinterEvent === 'undefined') ? true : FalconWinterEvent.isLive();
-      const activeTheme = winterLive ? 'winter' : 'saga';
-      state.theme = activeTheme;
-      document.documentElement.setAttribute('data-theme', 'sunset');
-      document.documentElement.classList.toggle('theme-winter', winterLive);
-      document.body.classList.toggle('theme-winter', winterLive);
-      document.documentElement.classList.add('theme-sunset');
-      document.body.classList.add('theme-sunset');
-      const statusBarHex = '#4b3178';
-      const themeColorMeta = document.querySelector('meta[name="theme-color"]');
-      if (themeColorMeta) themeColorMeta.setAttribute('content', statusBarHex);
+      const theme = (typeof FALCON_STUDIO_CONFIG !== 'undefined' && FALCON_STUDIO_CONFIG.seasonalTheme === 'winter') ? 'winter' : 'sunset';
+      state.theme = theme;
+      if (typeof applySeasonalTheme === 'function') {
+        applySeasonalTheme(theme);
+      }
       try {
         if (window.Capacitor) {
           window.Capacitor.Plugins?.StatusBar?.setOverlaysWebView?.({ overlay: true }).catch?.(() => {});
           window.Capacitor.Plugins?.NavigationBar?.setBehavior?.({ behavior: 'translucent' }).catch?.(() => {});
-          window.Capacitor.Plugins?.StatusBar?.setBackgroundColor?.({ color: statusBarHex }).catch?.(() => {});
           window.Capacitor.Plugins?.StatusBar?.setStyle?.({ style: 'DARK' }).catch?.(() => {});
         }
       } catch (e) {}

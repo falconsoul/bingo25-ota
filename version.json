@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.69",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.69/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.69/index.html",
-    "notes":  "Applied Sunset Family Arcade (Option 2) default Home Screen and unified CSS token theme across all screens, added 8 sunset assets, playable Carrom Flick \u0026 Tambola Dash quick mini-games, razor-sharp bottom-nav contrast, and Studio preview guard.",
-    "releasedAt":  "2026-12-27T08:11:34Z"
+    "version":  "1.6.70",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.70/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.70/index.html",
+    "notes":  "Studio-only Seasonal Theme Switch (Sunset Family Arcade default + reversible Winter Festival skin)",
+    "releasedAt":  "2026-12-27T09:01:04Z"
 }
