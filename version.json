@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.66",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.66/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.66/index.html",
-    "notes":  "Fix stuck top Notification bar, tighten Home layout so all 3 game cards + Join Room fit cleanly on 360x800 (even with Resume bar), and add native Android social/invite notification bridge",
-    "releasedAt":  "2026-12-24T15:07:06Z"
+    "version":  "1.6.67",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.67/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.67/index.html",
+    "notes":  "Central Settings with SFX/Music volume sliders, minimal game top bars, Ludo 1s post-roll pause, AI Bot Power (Easy/Medium/Hard) across all 3 games, removed Privacy Veil/AdMob/Auto-Update/Theme switchers, Studio cleanup.",
+    "releasedAt":  "2026-12-27T06:47:05Z"
 }

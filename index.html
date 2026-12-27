@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.66",
+      currentVersion: "1.6.67",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -118,7 +118,6 @@
        NATIVE MOBILE PORTRAIT APP SHELL & DESIGN TOKENS (OFFLINE + ONLINE READY)
        ========================================================================== */
     :root {
-      --admob-banner-height: 0px;
       --font-display: ui-rounded, 'Trebuchet MS', 'Segoe UI', system-ui, -apple-system, sans-serif;
       --font-body: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       /* Default Theme: Royal Bingo Saga */
@@ -472,27 +471,6 @@
       100% { transform: translate3d(var(--drift, 18px), 104vh, 0) rotate(180deg); opacity: 0; }
     }
 
-    body.theme-daylight,
-    :root.theme-daylight,
-    html[data-theme="daylight"] {
-      --bg-app: linear-gradient(180deg, #F0F4F2 0%, #E3ECE9 100%);
-      --bg-elevated: #FFFFFF;
-      --surface-card: #FFFFFF;
-      --surface-pill: #F1F5F9;
-      --border-subtle: #CBD5E1;
-      --accent-primary: #0F766E;
-      --accent-secondary: #D97706;
-      --text-primary: #0F172A;
-      --text-secondary: #334155;
-      --text-muted: #475569;
-      --tile-bg: #FFFFFF;
-      --tile-marked: #0F766E;
-      --status-bar-hex: #F0F4F2;
-      --outer-bg: #E3ECE9;
-      --tile-border: #CBD5E1;
-      --tile-shadow: #94A3B8;
-      --tile-hover-bg: #CCFBF1;
-    }
 
     *, *::before, *::after {
       box-sizing: border-box;
@@ -536,7 +514,7 @@
       flex-direction: column;
       justify-content: space-between;
       padding-top: max(10px, env(safe-area-inset-top));
-      padding-bottom: calc(max(10px, env(safe-area-inset-bottom)) + var(--admob-banner-height));
+      padding-bottom: calc(max(10px, env(safe-area-inset-bottom)));
       padding-left: max(12px, env(safe-area-inset-left));
       padding-right: max(12px, env(safe-area-inset-right));
       position: relative;
@@ -558,11 +536,11 @@
         border-radius: 32px;
         border: 1px solid var(--border-subtle);
         box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
-        padding: 12px 14px calc(14px + var(--admob-banner-height));
+        padding: 12px 14px calc(14px);
       }
       .mobile-shell:has(#ludo-screen.active) {
         max-width: 640px;
-        padding: 8px 10px calc(10px + var(--admob-banner-height));
+        padding: 8px 10px calc(10px);
       }
     }
 
@@ -1344,7 +1322,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px 24px calc(24px + var(--admob-banner-height));
+      padding: 24px 24px calc(24px);
       text-align: center;
       color: #f8fafc;
     }
@@ -1364,7 +1342,7 @@
 
     .modal-backdrop.center-modal {
       align-items: center;
-      padding: 14px 14px calc(14px + var(--admob-banner-height));
+      padding: 14px 14px calc(14px);
     }
 
     .modal-backdrop.visible { display: flex; }
@@ -1375,7 +1353,7 @@
       width: 100%;
       border-top-left-radius: 26px;
       border-top-right-radius: 26px;
-      padding: 18px 18px calc(max(18px, env(safe-area-inset-bottom)) + var(--admob-banner-height));
+      padding: 18px 18px calc(max(18px, env(safe-area-inset-bottom)));
       box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.45);
       border-top: 1px solid var(--border-subtle);
       max-height: 88%;
@@ -1568,7 +1546,7 @@
     /* Toast */
     .toast {
       position: absolute;
-      bottom: calc(74px + var(--admob-banner-height));
+      bottom: calc(74px);
       left: 50%;
       transform: translateX(-50%) translateY(20px);
       background: rgba(15, 23, 42, 0.95);
@@ -1598,7 +1576,7 @@
       border: 1px solid #fde047;
     }
 
-    /* Online Room HUD, Mode Cards, Lobby & AdMob Hook Styles */
+    /* Online Room HUD, Mode Cards & Lobby Styles */
     .room-hud-pill {
       display: none;
       align-items: center;
@@ -1729,7 +1707,7 @@
     .seat-badge.you { background: #e0e7ff; color: #3730a3; border-color: #a5b4fc; }
     .seat-badge.live { background: #dcfce7; color: #166534; border-color: #86efac; }
 
-    .admob-status-box {
+    .settings-card-box {
       margin-top: 12px;
       background: var(--surface-muted);
       padding: 10px 12px;
@@ -1863,24 +1841,6 @@
       flex-shrink: 0;
       overflow: hidden;
       box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
-    }
-    .emblem-rules-btn {
-      position: absolute;
-      top: 9px;
-      right: 9px;
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      border: 1.5px solid var(--border-subtle);
-      background: var(--surface-pill);
-      color: var(--text-primary);
-      font-weight: 900;
-      font-size: 0.82rem;
-      cursor: pointer;
-      z-index: 3;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
     .emblem-lasers {
       position: absolute;
@@ -2105,12 +2065,6 @@
       border-color: #FDE68A;
       box-shadow: 0 4px 0 #92400E, 0 10px 22px rgba(0, 0, 0, 0.26);
     }
-    html[data-theme="daylight"] .game-select-card.primary-game {
-      background: linear-gradient(180deg, #0f766e 0%, #065f46 100%);
-      color: #ffffff;
-      border-color: #14b8a6;
-      box-shadow: 0 4px 0 #042f2e, 0 8px 18px rgba(6, 95, 70, 0.22);
-    }
     .game-card-ico {
       width: 38px;
       height: 38px;
@@ -2121,11 +2075,6 @@
       flex-shrink: 0;
       background: rgba(255, 255, 255, 0.16);
       border: 1px solid rgba(255, 255, 255, 0.25);
-    }
-    html[data-theme="daylight"] .game-select-card:not(.primary-game) .game-card-ico {
-      background: #f1f5f9;
-      border-color: #cbd5e1;
-      color: #0f766e;
     }
 
     /* LUDO KING-INSPIRED ARCADE STYLES */
@@ -2846,12 +2795,6 @@
       transform: translateX(-50%) translateY(0);
       pointer-events: auto;
     }
-    body.theme-mode-light .live-invite-banner {
-      background: rgba(255, 255, 255, 0.98);
-      color: #0f172a;
-      border-color: #d4a243;
-      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
-    }
     .home-join-input {
       flex: 1;
       min-width: 0;
@@ -2991,12 +2934,6 @@
       transform: translateY(3px);
       box-shadow: 0 2px 0 #92400E, 0 6px 12px rgba(0, 0, 0, 0.3);
     }
-    html[data-theme="daylight"] .home-play-3d {
-      background: linear-gradient(180deg, #0f766e 0%, #065f46 100%);
-      color: #ffffff;
-      border-color: #14b8a6;
-      box-shadow: 0 5px 0 #042f2e, 0 10px 22px rgba(6, 95, 70, 0.25);
-    }
     .home-dual-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -3115,21 +3052,9 @@
       color: #f5d88a !important;
       font-weight: 800;
     }
-    #match-setup-screen #setup-bot-speed-card .btn-ghost {
-      background: #0d1a2e !important;
-      border: 1.25px solid #c99a3a !important;
-      color: #f8e5b5 !important;
-    }
-    #match-setup-screen #setup-bot-speed-card .btn-ghost.active,
-    #match-setup-screen #setup-bot-speed-card .btn-primary {
-      background: linear-gradient(180deg, #f1d281 0%, #e6be6a 55%, #d4a243 100%) !important;
-      border-color: #fde8a8 !important;
-      color: #1b1305 !important;
-    }
     #match-setup-screen #setup-start-match-btn,
     #match-setup-screen #setup-online-create-box .btn-primary,
-    #match-setup-screen #setup-online-join-box .btn-primary,
-    #match-setup-screen #setup-inline-privacy-btn {
+    #match-setup-screen #setup-online-join-box .btn-primary {
       background: linear-gradient(180deg, #f1d281 0%, #e6be6a 55%, #d4a243 100%) !important;
       border: 1.5px solid #fde8a8 !important;
       color: #1b1305 !important;
@@ -3260,7 +3185,7 @@
     #match-setup-screen {
       justify-content: flex-start;
       overflow-y: auto;
-      padding-bottom: calc(10px + var(--admob-banner-height, 0px));
+      padding-bottom: calc(10px);
       gap: 9px;
     }
     .setup-topbar {
@@ -3736,169 +3661,6 @@
       align-items: center;
       gap: 5px;
     }
-    /* Light (White) / Dark / System Theme Mode Overrides */
-    body.theme-mode-light {
-      --bg-app: #f8fafc;
-      --bg-elevated: #ffffff;
-      --surface-card: #ffffff;
-      --surface-pill: #f1f5f9;
-      --surface-muted: #f1f5f9;
-      --surface-solid: #ffffff;
-      --border-subtle: rgba(15, 23, 42, 0.12);
-      --text-primary: #0f172a;
-      --text-main: #0f172a;
-      --text-secondary: #334155;
-      --text-muted: #64748b;
-      --accent-primary: #d4a243;
-      --accent-secondary: #2563eb;
-      background: #f8fafc !important;
-      color: #0f172a !important;
-    }
-    body.theme-mode-light .mobile-shell,
-    body.theme-mode-light #home-screen {
-      background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%) !important;
-      color: #0f172a !important;
-    }
-    body.theme-mode-light #winter-home-art-bg {
-      opacity: 0.12 !important;
-      filter: brightness(1.35) saturate(0.5);
-    }
-    body.theme-mode-light #falcon-bottom-nav {
-      background: #ffffff !important;
-      border-top: 1.5px solid #e2e8f0 !important;
-      box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.08) !important;
-      animation: none !important;
-    }
-    body.theme-mode-light .falcon-bnav-btn {
-      color: #475569 !important;
-    }
-    body.theme-mode-light .falcon-bnav-btn svg {
-      color: #64748b !important;
-    }
-    body.theme-mode-light .falcon-bnav-btn.is-active {
-      color: #b45309 !important;
-      background: rgba(212, 162, 67, 0.14) !important;
-    }
-    body.theme-mode-light .falcon-bnav-btn.is-active svg {
-      color: #b45309 !important;
-    }
-    body.theme-mode-light .modal-backdrop.full-tab-page.visible {
-      background: #f8fafc !important;
-    }
-    body.theme-mode-light .bottom-sheet {
-      background: #ffffff !important;
-      color: #0f172a !important;
-      border-color: #cbd5e1 !important;
-    }
-    body.theme-mode-light .lb-row,
-    body.theme-mode-light .icon-btn,
-    body.theme-mode-light .btn-ghost {
-      background: #f1f5f9 !important;
-      color: #0f172a !important;
-      border-color: #cbd5e1 !important;
-    }
-    body.theme-mode-light #home-profile-bar {
-      filter: drop-shadow(0 4px 10px rgba(15, 23, 42, 0.16));
-      color: #f8fafc !important;
-      --text-primary: #f8fafc;
-      --text-secondary: #e2e8f0;
-      --text-muted: #cbd5e1;
-    }
-    body.theme-mode-light #home-profile-bar #home-user-name {
-      color: #f8fafc !important;
-    }
-    body.theme-mode-light #daily-quests-card {
-      color: #f8fafc !important;
-      --text-primary: #f8fafc;
-      --text-secondary: #e2e8f0;
-      --text-muted: #cbd5e1;
-    }
-    body.theme-mode-light #daily-quests-card .quest-item {
-      color: #f1f5f9 !important;
-    }
-    body.theme-mode-light .home-join-bar:not(.winter-layer-join) {
-      background: #ffffff !important;
-      border: 1.5px solid #c99a3a !important;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08) !important;
-    }
-    body.theme-mode-light .home-join-bar:not(.winter-layer-join) span {
-      color: #0f172a !important;
-    }
-    body.theme-mode-light .home-join-bar.winter-layer-join,
-    body.theme-mode-light .home-join-bar.winter-layer-join span {
-      color: #f8fafc !important;
-    }
-    body.theme-mode-light .home-join-input {
-      background: #ffffff !important;
-      color: #0f172a !important;
-      border-color: #c99a3a !important;
-    }
-    body.theme-mode-light #home-screen .winter-layer-join {
-      filter: drop-shadow(0 4px 12px rgba(15, 23, 42, 0.14));
-    }
-    body.theme-mode-light #match-setup-screen {
-      background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%) !important;
-      color: #0f172a !important;
-    }
-    body.theme-mode-light #match-setup-screen .setup-card {
-      background: #ffffff !important;
-      border-color: #c99a3a !important;
-      color: #0f172a !important;
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08) !important;
-    }
-    body.theme-mode-light #match-setup-screen .setup-card label {
-      color: #92400e !important;
-    }
-    body.theme-mode-light #match-setup-screen .setup-count-btn:not(.active),
-    body.theme-mode-light #match-setup-screen #setup-bot-speed-card .btn-ghost:not(.active),
-    body.theme-mode-light #match-setup-screen .setup-topbar .btn-ghost,
-    body.theme-mode-light #match-setup-screen .setup-mode-tabs {
-      background: #f1f5f9 !important;
-      color: #0f172a !important;
-      border-color: #c99a3a !important;
-    }
-    body.theme-mode-light #match-setup-screen .setup-mode-tab:not(.active) {
-      color: #475569 !important;
-    }
-    body.theme-mode-light #match-setup-screen .setup-slot-card {
-      background: #f8fafc !important;
-      color: #0f172a !important;
-      border-color: rgba(201, 154, 58, 0.55) !important;
-    }
-    body.theme-mode-light #match-setup-screen .setup-slot-name {
-      background: #ffffff !important;
-      color: #0f172a !important;
-    }
-    body.theme-mode-light #match-setup-screen .setup-status-pill {
-      background: #fef9c3 !important;
-      color: #713f12 !important;
-      border-color: #c99a3a !important;
-    }
-    body.theme-mode-light .winter-ev-chip {
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
-    }
-    .theme-mode-seg {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-    .theme-mode-seg button {
-      padding: 8px 6px;
-      font-size: 0.75rem;
-      font-weight: 800;
-      border-radius: 10px;
-      border: 1.5px solid var(--border-subtle);
-      background: var(--surface-pill);
-      color: var(--text-primary);
-      cursor: pointer;
-    }
-    .theme-mode-seg button.active {
-      background: linear-gradient(180deg, #f1d281 0%, #e6be6a 55%, #d4a243 100%);
-      border-color: #c99a3a;
-      color: #1b1305;
-    }
-
     /* Unified Winter Event Package Controls & Chest Open Animation */
     @keyframes falconChestOpenPop {
       0% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 4px 10px rgba(245,158,11,0.45)); }
@@ -4606,6 +4368,94 @@
     body[data-event-theme="christmas"] .mobile-shell { box-shadow: inset 0 3px 0 #ef4444, inset 0 -3px 0 #22c55e; }
     body[data-event-theme="golden"] .mobile-shell { box-shadow: inset 0 3px 0 #f59e0b; }
     body[data-event-theme="neon"] .mobile-shell { box-shadow: inset 0 3px 0 #22d3ee; }
+
+    /* Central Audio Sliders & AI Bot Power Segmented Controls */
+    .settings-audio-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .settings-audio-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    .settings-audio-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .settings-vol-slider {
+      flex: 1;
+      min-width: 0;
+      accent-color: #f59e0b;
+      height: 6px;
+      cursor: pointer;
+    }
+    .settings-vol-pct {
+      min-width: 34px;
+      text-align: right;
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+    .settings-mute-btn {
+      padding: 4px 10px !important;
+      font-size: 0.68rem !important;
+      min-width: 58px;
+      flex-shrink: 0;
+    }
+    .settings-seg-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .settings-seg-3 button {
+      padding: 8px 6px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-subtle);
+      background: var(--surface-pill);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .settings-seg-3 button.active {
+      background: linear-gradient(180deg, #f1d281 0%, #e6be6a 55%, #d4a243 100%);
+      border-color: #fde8a8;
+      color: #1b1305;
+    }
+    .settings-nav-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
+      gap: 7px;
+      margin-top: 6px;
+    }
+    .settings-nav-grid .btn {
+      padding: 8px 10px;
+      font-size: 0.74rem;
+      justify-content: center;
+    }
+    .minimal-game-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .minimal-game-hud .mini-logo {
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+    }
   </style>
 </head>
 <body>
@@ -4652,9 +4502,6 @@
         </div>
         <div class="winter-top-right-col">
           <div class="winter-layer-topbtns">
-            <button type="button" id="home-sound-btn" onclick="event.stopPropagation(); toggleSound()" class="icon-btn falcon-sound-toggle-btn" title="Sound" aria-label="Toggle Sound" style="width:30px; height:30px; border:1.5px solid rgba(247,201,82,0.82); color:#fde68a; background:rgba(11,33,54,0.92);">
-              <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-            </button>
             <button type="button" id="home-notif-btn" onclick="event.stopPropagation(); FalconNotifications.openCenter()" class="icon-btn" title="Alerts" style="width:30px; height:30px; position:relative; border:1.5px solid rgba(247,201,82,0.82); color:#fde68a; background:rgba(11,33,54,0.92);">
               <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
               <span id="home-notif-badge" class="seat-badge live" style="display:none; position:absolute; top:-4px; right:-4px; font-size:0.55rem; padding:1px 4px;">0</span>
@@ -4679,7 +4526,6 @@
         <button type="button" class="winter-bell-btn right" onclick="ringWinterBell(this)" aria-label="Ring Holiday Bell" title="Ring Bell">
           <img src="assets/ui-bell.png" alt="" class="winter-bell-img" />
         </button>
-        <button type="button" onclick="openRulesSheet()" class="emblem-rules-btn" title="How to Play" aria-label="How to Play" style="z-index:4;">?</button>
         <div class="emblem-lasers" aria-hidden="true">
           <span></span><span></span><span></span><span></span><span></span>
         </div>
@@ -4824,13 +4670,21 @@
          PRE-BOARD MATCH SETUP SCREEN (#match-setup-screen)
          ======================================================================== -->
     <section id="match-setup-screen" class="app-screen" aria-label="Match Setup">
-      <div class="setup-topbar">
-        <button type="button" onclick="showScreen('home')" class="btn btn-ghost" style="padding:7px 12px; font-size:0.78rem;">
-          ← Back
+      <header class="mobile-hud minimal-game-hud" data-game-topbar="setup">
+        <button type="button" onclick="showScreen('home')" class="mini-logo" title="Falcon Games Home" aria-label="Falcon Games Home">
+          <svg class="bingo-saga-logo-mini" viewBox="0 0 170 44" aria-hidden="true">
+              <text x="64" y="28" text-anchor="middle" font-family="ui-rounded, sans-serif" font-size="22" font-weight="900" letter-spacing="1" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">FALCON</text>
+              <text x="64" y="30" text-anchor="middle" font-family="ui-rounded, sans-serif" font-size="22" font-weight="900" letter-spacing="1" fill="#2E1065" stroke="#2E1065" stroke-width="2">FALCON</text>
+              <text x="64" y="28" text-anchor="middle" font-family="ui-rounded, sans-serif" font-size="22" font-weight="900" letter-spacing="1" fill="#FBBF24" stroke="#78350F" stroke-width="0.8">FALCON</text>
+              <rect x="112" y="10" width="54" height="22" rx="11" fill="#5B21B6" stroke="#FFFFFF" stroke-width="2"/>
+              <text x="139" y="25" text-anchor="middle" font-family="ui-rounded, sans-serif" font-size="10" font-weight="900" fill="#FDE047">GAMES</text>
+            </svg>
         </button>
-        <div id="setup-screen-title" style="font-family:var(--font-display); font-size:0.98rem; font-weight:900;">Match Setup</div>
-        <div style="width:62px;"></div>
-      </div>
+        <button type="button" onclick="openSettingsSheet()" class="icon-btn" title="Settings" aria-label="Open Settings">
+          <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </header>
+      <div id="setup-screen-title" style="font-family:var(--font-display); font-size:0.95rem; font-weight:900; text-align:center; letter-spacing:0.01em; margin:0;">Match Setup</div>
 
       <div class="setup-mode-tabs">
         <button type="button" id="setup-tab-local" onclick="MatchSetup.setModeTab('local')" class="setup-mode-tab active">Local Device</button>
@@ -4859,27 +4713,6 @@
             Player Slots (Seats 1–5)
           </label>
           <div id="setup-slot-list" class="setup-slot-list"></div>
-        </div>
-
-        <div class="setup-card" id="setup-privacy-row" style="display:none; padding:9px 12px;">
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-            <div>
-              <div style="font-size:0.76rem; font-weight:900;">Privacy Veil</div>
-              <div style="font-size:0.66rem; color:var(--text-muted);">Hide boards between human turns</div>
-            </div>
-            <button type="button" id="setup-inline-privacy-btn" onclick="MatchSetup.togglePrivacyVeil()" class="btn btn-primary" style="padding:5px 12px; font-size:0.74rem;">ON</button>
-          </div>
-        </div>
-
-        <div class="setup-card" id="setup-bot-speed-card" style="padding:9px 12px;">
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-            <span style="font-size:0.72rem; font-weight:900; text-transform:uppercase; color:var(--text-muted);">AI Speed</span>
-            <div style="display:flex; gap:5px;">
-              <button type="button" onclick="selectSetupBotSpeed(1050, true)" class="btn btn-ghost" id="match-spd-1050" style="padding:5px 8px; font-size:0.7rem;">Relaxed</button>
-              <button type="button" onclick="selectSetupBotSpeed(650, true)" class="btn btn-ghost" id="match-spd-650" style="padding:5px 8px; font-size:0.7rem;">Normal</button>
-              <button type="button" onclick="selectSetupBotSpeed(300, true)" class="btn btn-ghost" id="match-spd-300" style="padding:5px 8px; font-size:0.7rem;">Turbo</button>
-            </div>
-          </div>
         </div>
 
         <button type="button" onclick="MatchSetup.startMatch()" id="setup-start-match-btn" class="btn btn-primary" style="width:100%; padding:13px; font-size:0.96rem; flex-shrink:0;">
@@ -4931,44 +4764,19 @@
          ======================================================================== -->
     <section id="game-screen" class="app-screen" aria-label="Game Board">
     <!-- 1. TOP COMPACT MOBILE HUD BAR -->
-    <header class="mobile-hud">
-      <div class="hud-brand">
-        <button type="button" id="hud-home-logo" onclick="confirmReturnHome()" class="mini-logo" title="Return to Falcon Games Menu" aria-label="Return to Falcon Games Menu">
-          <svg class="bingo-saga-logo-mini" viewBox="0 0 170 44" aria-hidden="true">
-            <text x="64" y="28" text-anchor="middle" font-family="ui-rounded, sans-serif" font-size="22" font-weight="900" letter-spacing="1" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">FALCON</text>
-            <text x="64" y="30" text-anchor="middle" font-family="ui-rounded, sans-serif" font-size="22" font-weight="900" letter-spacing="1" fill="#2E1065" stroke="#2E1065" stroke-width="2">FALCON</text>
-            <text x="64" y="28" text-anchor="middle" font-family="ui-rounded, sans-serif" font-size="22" font-weight="900" letter-spacing="1" fill="#FBBF24" stroke="#78350F" stroke-width="0.8">FALCON</text>
-            <rect x="112" y="10" width="54" height="22" rx="11" fill="#5B21B6" stroke="#FFFFFF" stroke-width="2"/>
-            <text x="139" y="25" text-anchor="middle" font-family="ui-rounded, sans-serif" font-size="10" font-weight="900" fill="#FDE047">GAMES</text>
-          </svg>
-        </button>
-        <div id="xp-chip" class="xp-chip">
-          <span id="xp-level-label">Lv.1</span>
-          <div class="xp-track"><div id="xp-bar-fill" class="xp-fill" style="width:0%"></div></div>
-        </div>
-        <button type="button" id="room-hud-pill" onclick="openOnlineSheet()" class="room-hud-pill" title="Online Room Lobby">
-          <span id="room-status-dot" class="room-status-dot"></span>
-          <span id="room-hud-label">ROOM</span>
-        </button>
-        <button type="button" id="bingo-invite-btn" onclick="FalconSocial.openInvitePicker()" class="btn btn-amber" style="display:none; padding:4px 9px; font-size:0.68rem;">Invite</button>
-      </div>
-
-      <div class="hud-actions">
-        <button type="button" onclick="toggleSound()" class="icon-btn falcon-sound-toggle-btn" title="Sound & Haptics">
-          <span id="sound-icon">
-            <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-          </span>
-        </button>
-        <button type="button" onclick="openSettingsSheet()" class="icon-btn" title="Themes & Settings">
-          <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        </button>
-        <button type="button" onclick="openStatsSheet()" class="icon-btn" title="Trophies & Stats">
-          <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4a2 2 0 0 1-2-2V5h4M18 9h2a2 2 0 0 0 2-2V5h-4M6 4h12v6a6 6 0 0 1-12 0V4zM12 16v4M8 20h8"/></svg>
-        </button>
-        <button type="button" onclick="openRulesSheet()" class="icon-btn" title="How to Play">
-          <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-        </button>
-      </div>
+    <header class="mobile-hud minimal-game-hud" data-game-topbar="bingo">
+      <button type="button" id="hud-home-logo" onclick="confirmReturnHome()" class="mini-logo" title="Return to Falcon Games Menu" aria-label="Return to Falcon Games Menu">
+        <svg class="bingo-saga-logo-mini" viewBox="0 0 170 44" aria-hidden="true">
+              <text x="64" y="28" text-anchor="middle" font-family="ui-rounded, sans-serif" font-size="22" font-weight="900" letter-spacing="1" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">FALCON</text>
+              <text x="64" y="30" text-anchor="middle" font-family="ui-rounded, sans-serif" font-size="22" font-weight="900" letter-spacing="1" fill="#2E1065" stroke="#2E1065" stroke-width="2">FALCON</text>
+              <text x="64" y="28" text-anchor="middle" font-family="ui-rounded, sans-serif" font-size="22" font-weight="900" letter-spacing="1" fill="#FBBF24" stroke="#78350F" stroke-width="0.8">FALCON</text>
+              <rect x="112" y="10" width="54" height="22" rx="11" fill="#5B21B6" stroke="#FFFFFF" stroke-width="2"/>
+              <text x="139" y="25" text-anchor="middle" font-family="ui-rounded, sans-serif" font-size="10" font-weight="900" fill="#FDE047">GAMES</text>
+            </svg>
+      </button>
+      <button type="button" onclick="openSettingsSheet()" class="icon-btn" title="Settings" aria-label="Open Settings">
+        <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
     </header>
 
     <!-- 2. LIVE 4-PLAYER RIVAL STRIP (TOP DOCK) -->
@@ -5057,31 +4865,19 @@
          LUDO GAME SCREEN (#ludo-screen)
          ======================================================================== -->
     <section id="ludo-screen" class="app-screen" aria-label="Ludo Board">
-      <header class="mobile-hud">
-        <div class="hud-brand">
-          <button type="button" onclick="LudoEngine.exitToHome()" class="mini-logo" title="Return to Falcon Games Menu">
-            <svg class="bingo-saga-logo-mini" viewBox="0 0 170 44" aria-hidden="true">
+      <header class="mobile-hud minimal-game-hud" data-game-topbar="ludo">
+        <button type="button" onclick="LudoEngine.exitToHome()" class="mini-logo" title="Return to Falcon Games Menu" aria-label="Return to Falcon Games Menu">
+          <svg class="bingo-saga-logo-mini" viewBox="0 0 170 44" aria-hidden="true">
               <text x="64" y="28" text-anchor="middle" font-family="ui-rounded, sans-serif" font-size="22" font-weight="900" letter-spacing="1" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">FALCON</text>
               <text x="64" y="30" text-anchor="middle" font-family="ui-rounded, sans-serif" font-size="22" font-weight="900" letter-spacing="1" fill="#2E1065" stroke="#2E1065" stroke-width="2">FALCON</text>
               <text x="64" y="28" text-anchor="middle" font-family="ui-rounded, sans-serif" font-size="22" font-weight="900" letter-spacing="1" fill="#FBBF24" stroke="#78350F" stroke-width="0.8">FALCON</text>
               <rect x="112" y="10" width="54" height="22" rx="11" fill="#5B21B6" stroke="#FFFFFF" stroke-width="2"/>
               <text x="139" y="25" text-anchor="middle" font-family="ui-rounded, sans-serif" font-size="10" font-weight="900" fill="#FDE047">GAMES</text>
             </svg>
-          </button>
-          <span class="seat-badge live" style="font-size:0.65rem;">LUDO</span>
-          <button type="button" id="ludo-invite-btn" onclick="FalconSocial.openInvitePicker()" class="btn btn-amber" style="display:none; padding:4px 9px; font-size:0.68rem;">Invite</button>
-        </div>
-        <div class="hud-actions">
-          <button type="button" id="ludo-music-btn" onclick="LudoMusic.toggle()" class="icon-btn" title="Toggle Ludo Music" style="font-size:0.82rem; font-weight:900;">♪</button>
-          <button type="button" onclick="toggleSound()" class="icon-btn falcon-sound-toggle-btn" title="Sound">
-            <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-          </button>
-          <button type="button" onclick="openSettingsSheet()" class="icon-btn" title="Themes">
-            <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          </button>
-          <button type="button" onclick="openRulesSheet()" class="icon-btn" title="Rules">?</button>
-          <button type="button" onclick="LudoEngine.exitToHome()" class="icon-btn" title="Exit">✕</button>
-        </div>
+        </button>
+        <button type="button" onclick="openSettingsSheet()" class="icon-btn" title="Settings" aria-label="Open Settings">
+          <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
       </header>
 
       <div class="ludo-arena">
@@ -5110,31 +4906,19 @@
          SNAKES & LADDERS SCREEN (#snakes-screen)
          ======================================================================== -->
     <section id="snakes-screen" class="app-screen" aria-label="Snakes and Ladders Board">
-      <header class="mobile-hud">
-        <div class="hud-brand">
-          <button type="button" onclick="SnakesEngine.exitToHome()" class="mini-logo" title="Return to Falcon Games Menu">
-            <svg class="bingo-saga-logo-mini" viewBox="0 0 170 44" aria-hidden="true">
+      <header class="mobile-hud minimal-game-hud" data-game-topbar="snakes">
+        <button type="button" onclick="SnakesEngine.exitToHome()" class="mini-logo" title="Return to Falcon Games Menu" aria-label="Return to Falcon Games Menu">
+          <svg class="bingo-saga-logo-mini" viewBox="0 0 170 44" aria-hidden="true">
               <text x="64" y="28" text-anchor="middle" font-family="ui-rounded, sans-serif" font-size="22" font-weight="900" letter-spacing="1" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">FALCON</text>
               <text x="64" y="30" text-anchor="middle" font-family="ui-rounded, sans-serif" font-size="22" font-weight="900" letter-spacing="1" fill="#2E1065" stroke="#2E1065" stroke-width="2">FALCON</text>
               <text x="64" y="28" text-anchor="middle" font-family="ui-rounded, sans-serif" font-size="22" font-weight="900" letter-spacing="1" fill="#FBBF24" stroke="#78350F" stroke-width="0.8">FALCON</text>
               <rect x="112" y="10" width="54" height="22" rx="11" fill="#5B21B6" stroke="#FFFFFF" stroke-width="2"/>
               <text x="139" y="25" text-anchor="middle" font-family="ui-rounded, sans-serif" font-size="10" font-weight="900" fill="#FDE047">GAMES</text>
             </svg>
-          </button>
-          <span class="seat-badge live" style="font-size:0.65rem;">SNAKES</span>
-          <button type="button" id="snakes-invite-btn" onclick="FalconSocial.openInvitePicker()" class="btn btn-amber" style="display:none; padding:4px 9px; font-size:0.68rem;">Invite</button>
-        </div>
-        <div class="hud-actions">
-          <button type="button" id="ludo-music-btn" onclick="LudoMusic.toggle()" class="icon-btn" title="Toggle Ludo Music" style="font-size:0.82rem; font-weight:900;">♪</button>
-          <button type="button" onclick="toggleSound()" class="icon-btn falcon-sound-toggle-btn" title="Sound">
-            <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-          </button>
-          <button type="button" onclick="openSettingsSheet()" class="icon-btn" title="Themes">
-            <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          </button>
-          <button type="button" onclick="openRulesSheet()" class="icon-btn" title="Rules">?</button>
-          <button type="button" onclick="SnakesEngine.exitToHome()" class="icon-btn" title="Exit">✕</button>
-        </div>
+        </button>
+        <button type="button" onclick="openSettingsSheet()" class="icon-btn" title="Settings" aria-label="Open Settings">
+          <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
       </header>
 
       <div id="snakes-players-row" class="ludo-pods-row" style="grid-template-columns:repeat(4, 1fr);"></div>
@@ -5152,7 +4936,7 @@
           <div id="snakes-turn-label" style="font-family:var(--font-display); font-size:0.86rem; font-weight:900;">Player 1's Turn</div>
           <div id="snakes-status-sub" style="font-size:0.7rem; color:var(--text-secondary);">Tap dice to roll (1–6)</div>
         </div>
-        <button type="button" id="snakes-dice-btn" onclick="SnakesEngine.rollDice()" class="ludo-dice-btn" style="width:48px; height:46px; font-size:0.86rem; letter-spacing:0.04em;">ROLL</button>
+        <button type="button" id="snakes-dice-btn" onclick="SnakesEngine.rollDice()" class="btn btn-amber" style="min-width:64px; height:44px; font-size:0.88rem; font-weight:900; letter-spacing:0.05em; border-radius:12px; color:#1b1305; flex-shrink:0;">ROLL</button>
       </div>
     </section>
 
@@ -5229,77 +5013,74 @@
       <div class="bottom-sheet">
         <div class="sheet-handle"></div>
         <div class="modal-header">
-          <h2 class="modal-title">Themes &amp; Mobile Options</h2>
+          <h2 class="modal-title">Settings</h2>
           <button type="button" onclick="closeSettingsSheet()" class="close-btn">✕</button>
         </div>
 
-        <label style="font-size:0.72rem; font-weight:900; text-transform:uppercase; color:var(--text-muted); display:block; margin-bottom:6px;">
-          Appearance Mode
-        </label>
-        <div class="theme-mode-seg" id="settings-theme-mode-seg">
-          <button type="button" data-tmode="light" onclick="setAppThemeMode('light')">Light</button>
-          <button type="button" data-tmode="dark" onclick="setAppThemeMode('dark')">Dark</button>
-          <button type="button" data-tmode="system" onclick="setAppThemeMode('system')">System</button>
-        </div>
-
-        <label style="font-size:0.72rem; font-weight:900; text-transform:uppercase; color:var(--text-muted); display:block; margin-bottom:6px;">
-          Arcade Board Theme
-        </label>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px;">
-          <button type="button" onclick="setBoardTheme('winter')" class="btn btn-ghost" id="thm-winter" style="grid-column:1 / -1;">Winter Festival (Default)</button>
-          <button type="button" onclick="setBoardTheme('saga')" class="btn btn-ghost" id="thm-saga">Royal Bingo Saga</button>
-          <button type="button" onclick="setBoardTheme('emerald')" class="btn btn-ghost" id="thm-emerald">Midnight Emerald</button>
-          <button type="button" onclick="setBoardTheme('obsidian')" class="btn btn-ghost" id="thm-obsidian">Royal Obsidian</button>
-          <button type="button" onclick="setBoardTheme('neon')" class="btn btn-ghost" id="thm-neon">Cyber Neon</button>
-          <button type="button" onclick="setBoardTheme('daylight')" class="btn btn-ghost" id="thm-daylight">Clean Daylight</button>
-        </div>
-
-        <label style="font-size:0.72rem; font-weight:900; text-transform:uppercase; color:var(--text-muted); display:block; margin-bottom:6px;">
-          AI Bot Speed (Solo Mode)
-        </label>
-        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px;">
-          <button type="button" onclick="changeBotSpeed(1050)" class="btn btn-ghost" id="spd-1050">Relaxed</button>
-          <button type="button" onclick="changeBotSpeed(650)" class="btn btn-ghost" id="spd-650">Normal</button>
-          <button type="button" onclick="changeBotSpeed(300)" class="btn btn-ghost" id="spd-300">Turbo</button>
-        </div>
-
-        <div style="display:flex; align-items:center; justify-content:space-between; background:var(--surface-muted); padding:10px 12px; border-radius:14px; border:1px solid var(--border-subtle);">
-          <div>
-            <div style="font-size:0.84rem; font-weight:800;">Pass &amp; Play Privacy Veil</div>
-            <div style="font-size:0.7rem; color:var(--text-muted);">Hide boards between turns on 1 phone</div>
+        <div class="settings-card-box" id="settings-nav-card" style="margin-top:0; flex-direction:column; align-items:stretch; gap:6px;">
+          <div style="font-size:0.72rem; font-weight:900; text-transform:uppercase; color:var(--text-muted);">Navigation &amp; Match</div>
+          <div class="settings-nav-grid">
+            <button type="button" id="settings-nav-home-btn" onclick="settingsReturnHome()" class="btn btn-ghost">Home</button>
+            <button type="button" id="settings-nav-restart-btn" onclick="settingsRestartMatch()" class="btn btn-amber" style="display:none;">Restart Match</button>
+            <button type="button" id="settings-nav-exit-btn" onclick="settingsExitMatch()" class="btn btn-ghost" style="display:none;">Exit Match</button>
+            <button type="button" id="settings-nav-room-btn" onclick="closeSettingsSheet(); openOnlineSheet();" class="btn btn-primary" style="display:none;">Room Lobby</button>
+            <button type="button" id="settings-nav-invite-btn" onclick="closeSettingsSheet(); FalconSocial.openInvitePicker();" class="btn btn-amber" style="display:none;">Invite Friends</button>
+            <button type="button" onclick="closeSettingsSheet(); openStatsSheet();" class="btn btn-ghost">Trophies &amp; Stats</button>
+            <button type="button" onclick="closeSettingsSheet(); openRulesSheet();" class="btn btn-ghost">How to Play</button>
           </div>
-          <button type="button" onclick="togglePrivacyMode()" id="settings-privacy-btn" class="btn btn-primary" style="padding:7px 12px;">ON</button>
         </div>
 
-        <div class="admob-status-box">
-          <div>
-            <div style="font-size:0.84rem; font-weight:800;">📢 Capacitor AdMob Hooks</div>
-            <div id="admob-settings-sub" style="font-size:0.7rem; color:var(--text-muted);">Detecting runtime...</div>
+        <div class="settings-card-box" style="flex-direction:column; align-items:stretch; gap:10px;">
+          <div style="font-size:0.72rem; font-weight:900; text-transform:uppercase; color:var(--text-muted);">Audio</div>
+          <div class="settings-audio-row">
+            <div class="settings-audio-head">
+              <span>SFX Volume</span>
+              <span id="settings-sfx-pct" class="settings-vol-pct">100%</span>
+            </div>
+            <div class="settings-audio-controls">
+              <input type="range" id="settings-sfx-slider" class="settings-vol-slider" min="0" max="100" step="1" value="100" aria-label="SFX Volume" oninput="setAudioVolume('sfx', this.value)" />
+              <button type="button" id="settings-sfx-mute-btn" class="btn btn-primary settings-mute-btn" onclick="toggleAudioMute('sfx')">ON</button>
+            </div>
           </div>
-          <button type="button" onclick="toggleAdMobBannerFromSettings()" id="settings-admob-btn" class="btn btn-ghost" style="padding:7px 11px; font-size:0.74rem;">Banner</button>
+          <div class="settings-audio-row" style="padding-top:8px; border-top:1px solid var(--border-subtle);">
+            <div class="settings-audio-head">
+              <span>Music Volume</span>
+              <span id="settings-music-pct" class="settings-vol-pct">80%</span>
+            </div>
+            <div class="settings-audio-controls">
+              <input type="range" id="settings-music-slider" class="settings-vol-slider" min="0" max="100" step="1" value="80" aria-label="Music Volume" oninput="setAudioVolume('music', this.value)" />
+              <button type="button" id="settings-music-mute-btn" class="btn btn-primary settings-mute-btn" onclick="toggleAudioMute('music')">ON</button>
+            </div>
+          </div>
         </div>
 
-        <div class="admob-status-box" style="flex-direction:column; align-items:stretch; gap:8px;">
+        <div class="settings-card-box" style="flex-direction:column; align-items:stretch; gap:4px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <span style="font-size:0.72rem; font-weight:900; text-transform:uppercase; color:var(--text-muted);">AI Bot Power</span>
+            <span id="settings-bot-power-badge" style="font-size:0.7rem; font-weight:900; color:#fde68a;">Medium</span>
+          </div>
+          <div class="settings-seg-3" id="settings-bot-power-seg">
+            <button type="button" data-bpower="easy" onclick="setBotPower('easy')">Easy</button>
+            <button type="button" data-bpower="medium" onclick="setBotPower('medium')">Medium</button>
+            <button type="button" data-bpower="hard" onclick="setBotPower('hard')">Hard</button>
+          </div>
+          <div id="settings-bot-power-desc" style="font-size:0.68rem; color:var(--text-muted); margin-top:2px;">Balanced tactics with light variance across all 3 games.</div>
+        </div>
+
+        <div class="settings-card-box" style="flex-direction:column; align-items:stretch; gap:8px;">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
             <div style="min-width:0; flex:1;">
-              <div style="font-size:0.84rem; font-weight:800;">🚀 Live OTA Updates</div>
-              <div id="ota-settings-sub" style="font-size:0.7rem; color:var(--text-muted); word-break:break-word;">Version v1.1.2</div>
+              <div style="font-size:0.84rem; font-weight:800;">Live OTA Updates</div>
+              <div id="ota-settings-sub" style="font-size:0.7rem; color:var(--text-muted); word-break:break-word;">Checking...</div>
             </div>
             <div style="display:flex; gap:6px; flex-shrink:0;">
               <button type="button" onclick="BingoOtaUpdater.applyPendingUpdate()" id="ota-install-btn" class="btn btn-primary" style="display:none; padding:7px 10px; font-size:0.74rem;">Install Now</button>
               <button type="button" onclick="BingoOtaUpdater.checkForUpdates(true)" id="ota-check-btn" class="btn btn-ghost" style="padding:7px 11px; font-size:0.74rem;">Check for Updates</button>
             </div>
           </div>
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:6px; border-top:1px solid var(--border-subtle);">
-            <div>
-              <div style="font-size:0.76rem; font-weight:700;">Auto-Update in Background</div>
-              <div style="font-size:0.68rem; color:var(--text-muted);">Silently download &amp; stage updates</div>
-            </div>
-            <button type="button" onclick="BingoOtaUpdater.toggleAutoUpdate()" id="ota-auto-toggle-btn" class="btn btn-primary" style="padding:5px 12px; font-size:0.72rem;">ON</button>
-          </div>
         </div>
 
-        <div class="admob-status-box" style="flex-direction:column; align-items:stretch; gap:8px; margin-top:10px;">
+        <div class="settings-card-box" style="flex-direction:column; align-items:stretch; gap:8px; margin-top:10px;">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
             <div>
               <div style="font-size:0.84rem; font-weight:800;">Notifications &amp; Push Alerts</div>
@@ -5371,8 +5152,8 @@
           <p>Player profiles, avatars, match statistics, and preferences are stored locally on your device (and synced if cloud account features such as Firebase Auth are enabled). You are responsible for maintaining access to your device and login credentials.</p>
         </div>
         <div class="terms-section">
-          <h3>6. Advertisements &amp; Third-Party Services</h3>
-          <p>Bingo 25 integrates third-party services—including <strong>Google AdMob</strong> for banner/interstitial advertisements, <strong>Firebase / Google Sign-In</strong> (where configured), and <strong>MQTT</strong> relay services for online rooms—which may process standard device or network identifiers in accordance with their respective privacy policies.</p>
+          <h3>6. Online &amp; Third-Party Services</h3>
+          <p>Falcon Games integrates third-party services—including <strong>Firebase / Google Sign-In</strong> (where configured) and <strong>MQTT</strong> relay services for online rooms—which may process standard device or network identifiers in accordance with their respective privacy policies.</p>
         </div>
         <div class="terms-section">
           <h3>7. Over-The-Air (OTA) Live Updates</h3>
@@ -5661,16 +5442,6 @@
             </div>
             <button type="button" onclick="FalconDailyQuests.claimChest()" class="btn btn-primary" style="padding:7px 12px; font-size:0.74rem; flex-shrink:0;">Open Chest</button>
           </div>
-          <div style="padding:12px; border-radius:14px; background:var(--surface-card); border:1px solid var(--border-subtle);">
-            <div style="font-size:0.8rem; font-weight:900; margin-bottom:8px;">App Themes</div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-              <button type="button" id="store-winter-theme-btn" onclick="setBoardTheme('winter')" class="btn btn-primary" style="padding:8px; font-size:0.74rem; grid-column:1 / -1;">Winter Festival (Active)</button>
-              <button type="button" onclick="setBoardTheme('saga')" class="btn btn-ghost" style="padding:7px; font-size:0.72rem;">Royal Saga</button>
-              <button type="button" onclick="setBoardTheme('emerald')" class="btn btn-ghost" style="padding:7px; font-size:0.72rem;">Midnight Emerald</button>
-              <button type="button" onclick="setBoardTheme('obsidian')" class="btn btn-ghost" style="padding:7px; font-size:0.72rem;">Royal Obsidian</button>
-              <button type="button" onclick="setBoardTheme('neon')" class="btn btn-ghost" style="padding:7px; font-size:0.72rem;">Cyber Neon</button>
-            </div>
-          </div>
         </div>
       </div>
     </div>
@@ -5909,14 +5680,6 @@
           <h2 class="modal-title">🤖 Solo vs Smart AI</h2>
           <button type="button" onclick="closeSoloSetupSheet()" class="close-btn">✕</button>
         </div>
-        <label style="font-size:0.72rem; font-weight:900; text-transform:uppercase; color:var(--text-muted); display:block; margin-bottom:6px;">
-          AI Bot Speed &amp; Pace
-        </label>
-        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px;">
-          <button type="button" onclick="selectSetupBotSpeed(1050)" class="btn btn-ghost" id="setup-spd-1050">🐢 Relaxed</button>
-          <button type="button" onclick="selectSetupBotSpeed(650)" class="btn btn-ghost" id="setup-spd-650">⚡ Normal</button>
-          <button type="button" onclick="selectSetupBotSpeed(300)" class="btn btn-ghost" id="setup-spd-300">🚀 Turbo</button>
-        </div>
         <button type="button" onclick="launchSoloMatch(false)" class="btn btn-primary" style="width:100%; padding:13px; font-size:0.94rem;">
           ⚡ Start Solo Match
         </button>
@@ -5940,13 +5703,6 @@
           <button type="button" onclick="selectPassPlayCount(2)" class="btn btn-ghost" id="pp-cnt-2">2 Humans</button>
           <button type="button" onclick="selectPassPlayCount(3)" class="btn btn-ghost" id="pp-cnt-3">3 Humans</button>
           <button type="button" onclick="selectPassPlayCount(4)" class="btn btn-ghost" id="pp-cnt-4">4 Humans</button>
-        </div>
-        <div style="display:flex; align-items:center; justify-content:space-between; background:var(--surface-muted); padding:10px 12px; border-radius:14px; border:1px solid var(--border-subtle); margin-bottom:14px;">
-          <div>
-            <div style="font-size:0.84rem; font-weight:800;">Privacy Veil Between Turns</div>
-            <div style="font-size:0.7rem; color:var(--text-muted);">Hides boards while passing the phone</div>
-          </div>
-          <button type="button" onclick="togglePrivacyMode(); syncPassPlaySetupUI();" id="setup-privacy-btn" class="btn btn-primary" style="padding:7px 12px;">ON</button>
         </div>
         <button type="button" onclick="launchPassPlayMatch()" class="btn btn-primary" style="width:100%; padding:13px; font-size:0.94rem;">
           📱 Start Pass &amp; Play
@@ -6128,8 +5884,7 @@
 
     let state = {
       playMode: 'solo', // 'solo' | 'passplay' | 'online'
-      theme: 'saga',
-      botSpeed: 650,
+      theme: 'winter',
       players: [],
       calledNumbers: [],
       calledSet: new Set(),
@@ -6146,244 +5901,6 @@
       turnEffects: {}
     };
 
-    // ==========================================================================
-    // BUILT-IN CAPACITOR ADMOB BANNER & POST-GAME INTERSTITIAL HOOKS
-    // ==========================================================================
-    const ADMOB_CONFIG = {
-      enabled: true,
-      isTesting: true, // Set false in production builds with your real Ad Unit IDs
-      showBannerOnLaunch: true,
-      interstitialEveryNGames: 1,
-      interstitialTimeoutMs: 3500,
-      android: {
-        bannerAdId: 'ca-app-pub-3940256099942544/6300978111',
-        interstitialAdId: 'ca-app-pub-3940256099942544/1033173712'
-      },
-      ios: {
-        bannerAdId: 'ca-app-pub-3940256099942544/2934735716',
-        interstitialAdId: 'ca-app-pub-3940256099942544/4411468910'
-      },
-      ...(window.BINGO_ADMOB_CONFIG || {})
-    };
-
-    const BingoAdMob = {
-      initialized: false,
-      nativeAvailable: false,
-      bannerVisible: false,
-      interstitialReady: false,
-      interstitialPreparing: false,
-      interstitialPendingForMatch: false,
-      completedMatches: 0,
-      _pendingTransitionResolve: null,
-
-      getPlugin() {
-        const cap = window.Capacitor;
-        if (!cap) return null;
-        if (typeof cap.isNativePlatform === 'function' && !cap.isNativePlatform()) return null;
-        return cap.Plugins && cap.Plugins.AdMob ? cap.Plugins.AdMob : null;
-      },
-
-      getPlatformIds() {
-        const cap = window.Capacitor;
-        const plat = cap && typeof cap.getPlatform === 'function' ? cap.getPlatform() : 'android';
-        return plat === 'ios' ? ADMOB_CONFIG.ios : ADMOB_CONFIG.android;
-      },
-
-      async init() {
-        if (this.initialized) return;
-        this.initialized = true;
-        const plugin = this.getPlugin();
-        this.nativeAvailable = Boolean(plugin);
-
-        if (!plugin || !ADMOB_CONFIG.enabled) {
-          this.updateSettingsUI();
-          return;
-        }
-
-        try {
-          if (typeof plugin.addListener === 'function') {
-            plugin.addListener('bannerAdSizeChanged', (info) => {
-              const rawH = info && typeof info.height === 'number' ? Math.round(info.height) : 0;
-              const h = this.bannerVisible ? Math.max(60, rawH) : 0;
-              document.documentElement.style.setProperty('--admob-banner-height', `${h}px`);
-            });
-            plugin.addListener('interstitialAdLoaded', () => {
-              this.interstitialReady = true;
-              this.interstitialPreparing = false;
-              this.updateSettingsUI();
-            });
-            plugin.addListener('interstitialAdFailedToLoad', () => {
-              this.interstitialReady = false;
-              this.interstitialPreparing = false;
-            });
-            plugin.addListener('interstitialAdDismissed', () => {
-              this.interstitialReady = false;
-              this._resolveTransition();
-              this.prepareInterstitial();
-            });
-            plugin.addListener('interstitialAdFailedToShow', () => {
-              this.interstitialReady = false;
-              this._resolveTransition();
-              this.prepareInterstitial();
-            });
-          }
-
-          await plugin.initialize({
-            initializeForTesting: Boolean(ADMOB_CONFIG.isTesting)
-          });
-
-          if (false && ADMOB_CONFIG.showBannerOnLaunch) {
-            await this.showBanner();
-          }
-          await this.hideBanner();
-          await this.prepareInterstitial();
-        } catch (err) {
-          // Graceful fallback if AdMob native module is not bundled yet
-        }
-        this.updateSettingsUI();
-      },
-
-      _resolveTransition() {
-        if (this._pendingTransitionResolve) {
-          const fn = this._pendingTransitionResolve;
-          this._pendingTransitionResolve = null;
-          fn();
-        }
-      },
-
-      async showBanner() {
-        this.bannerVisible = false;
-        document.documentElement.style.setProperty('--admob-banner-height', '0px');
-        this.updateSettingsUI();
-        return false;
-      },
-
-      async hideBanner() {
-        const plugin = this.getPlugin();
-        this.bannerVisible = false;
-        document.documentElement.style.setProperty('--admob-banner-height', '0px');
-        if (!plugin) {
-          this.updateSettingsUI();
-          return false;
-        }
-        try {
-          await plugin.hideBanner();
-          this.updateSettingsUI();
-          return true;
-        } catch (e) {
-          return false;
-        }
-      },
-
-      async toggleBanner() {
-        if (this.bannerVisible) return this.hideBanner();
-        return this.showBanner();
-      },
-
-      async prepareInterstitial() {
-        const plugin = this.getPlugin();
-        if (!plugin || !ADMOB_CONFIG.enabled || this.interstitialReady || this.interstitialPreparing) return false;
-        this.interstitialPreparing = true;
-        try {
-          const ids = this.getPlatformIds();
-          await plugin.prepareInterstitial({
-            adId: ids.interstitialAdId,
-            isTesting: Boolean(ADMOB_CONFIG.isTesting)
-          });
-          this.interstitialReady = true;
-          this.interstitialPreparing = false;
-          this.updateSettingsUI();
-          return true;
-        } catch (e) {
-          this.interstitialReady = false;
-          this.interstitialPreparing = false;
-          return false;
-        }
-      },
-
-      onGameCompleted(details = {}) {
-        this.completedMatches += 1;
-        this.interstitialPendingForMatch = true;
-        try {
-          window.dispatchEvent(new CustomEvent('bingo:postgame', {
-            detail: { matchNumber: this.completedMatches, ...details }
-          }));
-          if (typeof window.onBingoPostGameAd === 'function') {
-            window.onBingoPostGameAd({ phase: 'match_completed', matchNumber: this.completedMatches, ...details });
-          }
-        } catch (e) {}
-        this.prepareInterstitial();
-      },
-
-      async runPostGameTransition(nextAction) {
-        const shouldTrigger =
-          ADMOB_CONFIG.enabled &&
-          this.interstitialPendingForMatch &&
-          (this.completedMatches % Math.max(1, ADMOB_CONFIG.interstitialEveryNGames) === 0);
-
-        this.interstitialPendingForMatch = false;
-
-        if (!shouldTrigger) {
-          nextAction();
-          return;
-        }
-
-        try {
-          window.dispatchEvent(new CustomEvent('bingo:admob', {
-            detail: { hook: 'post_game_interstitial', native: this.nativeAvailable, ready: this.interstitialReady }
-          }));
-          if (typeof window.onBingoPostGameAd === 'function') {
-            window.onBingoPostGameAd({ phase: 'interstitial_trigger', native: this.nativeAvailable, ready: this.interstitialReady });
-          }
-        } catch (e) {}
-
-        const plugin = this.getPlugin();
-        if (!plugin || !this.interstitialReady) {
-          if (plugin && !this.interstitialReady) this.prepareInterstitial();
-          nextAction();
-          return;
-        }
-
-        let finished = false;
-        const done = () => {
-          if (finished) return;
-          finished = true;
-          this._pendingTransitionResolve = null;
-          nextAction();
-        };
-
-        const timer = setTimeout(done, ADMOB_CONFIG.interstitialTimeoutMs);
-        this._pendingTransitionResolve = () => {
-          clearTimeout(timer);
-          done();
-        };
-
-        try {
-          await plugin.showInterstitial();
-        } catch (e) {
-          clearTimeout(timer);
-          this.interstitialReady = false;
-          done();
-          this.prepareInterstitial();
-        }
-      },
-
-      updateSettingsUI() {
-        const subEl = document.getElementById('admob-settings-sub');
-        const btnEl = document.getElementById('settings-admob-btn');
-        if (!subEl || !btnEl) return;
-        if (this.nativeAvailable) {
-          subEl.textContent = `Native Active • Banner ${this.bannerVisible ? 'ON' : 'OFF'} • Interstitial ${this.interstitialReady ? 'Ready' : 'Loading'}`;
-          btnEl.textContent = this.bannerVisible ? 'Hide Banner' : 'Show Banner';
-          btnEl.disabled = false;
-        } else {
-          subEl.textContent = 'Capacitor hooks ready (Web Preview — no native ads)';
-          btnEl.textContent = 'Native Only';
-          btnEl.disabled = false;
-        }
-      }
-    };
-    window.BingoAdMob = BingoAdMob;
 
     let offlineStats = {
       wins: [0, 0, 0, 0],
@@ -6407,8 +5924,52 @@
     // ==========================================================================
     // HAPTICS (WEB VIBRATION API) & PROCEDURAL WEB AUDIO ENGINE
     // ==========================================================================
+    const STORAGE_KEY_AUDIO = 'falcon_audio_v1';
+    const STORAGE_KEY_BOT_POWER = 'falcon_bot_power_v1';
+    const BOT_POWER_DESC = {
+      easy: 'Relaxed opponents with frequent random choices.',
+      medium: 'Balanced tactics with light variance across all 3 games.',
+      hard: 'Aggressive, optimal strategy across Bingo 25, Ludo & Snakes.'
+    };
+
+    function loadAudioPrefs() {
+      const defaults = { sfxVolume: 1, sfxMuted: false, musicVolume: 0.8, musicMuted: false };
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_AUDIO);
+        if (!raw) return defaults;
+        const p = JSON.parse(raw) || {};
+        return {
+          sfxVolume: Math.max(0, Math.min(1, Number(p.sfxVolume ?? 1))),
+          sfxMuted: Boolean(p.sfxMuted),
+          musicVolume: Math.max(0, Math.min(1, Number(p.musicVolume ?? 0.8))),
+          musicMuted: Boolean(p.musicMuted)
+        };
+      } catch (e) {
+        return defaults;
+      }
+    }
+    const FalconAudio = loadAudioPrefs();
+    window.FalconAudio = FalconAudio;
+
+    function saveAudioPrefs() {
+      try { localStorage.setItem(STORAGE_KEY_AUDIO, JSON.stringify(FalconAudio)); } catch (e) {}
+      try {
+        if (typeof FALCON_STUDIO_CONFIG !== 'undefined' && FALCON_STUDIO_CONFIG.visualsAudio) {
+          FALCON_STUDIO_CONFIG.visualsAudio.sfxVolume = FalconAudio.sfxVolume;
+          FALCON_STUDIO_CONFIG.visualsAudio.sfxMuted = FalconAudio.sfxMuted;
+          FALCON_STUDIO_CONFIG.visualsAudio.musicVolume = FalconAudio.musicVolume;
+          FALCON_STUDIO_CONFIG.visualsAudio.musicMuted = FalconAudio.musicMuted;
+          FALCON_STUDIO_CONFIG.visualsAudio.soundVolume = FalconAudio.sfxMuted ? 0 : FalconAudio.sfxVolume;
+          FALCON_STUDIO_CONFIG.visualsAudio.soundEnabled = !FalconAudio.sfxMuted || !FalconAudio.musicMuted;
+        }
+      } catch (e) {}
+      if (typeof state !== 'undefined') {
+        state.soundEnabled = !(FalconAudio.sfxMuted && FalconAudio.musicMuted);
+      }
+    }
+
     function triggerHaptic(pattern) {
-      if (!state.soundEnabled) return;
+      if (FalconAudio.sfxMuted || FalconAudio.sfxVolume <= 0) return;
       try {
         if (navigator && typeof navigator.vibrate === 'function') {
           navigator.vibrate(pattern);
@@ -6418,61 +5979,162 @@
 
     let audioCtx = null;
     let masterGainNode = null;
-    function getAudioCtx() {
-      if (!state.soundEnabled) return null;
-      if (FALCON_STUDIO_CONFIG && FALCON_STUDIO_CONFIG.visualsAudio && FALCON_STUDIO_CONFIG.visualsAudio.soundEnabled === false) return null;
+    let sfxGainNode = null;
+    let musicGainNode = null;
+
+    function ensureAudioNodes() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        masterGainNode = audioCtx.createGain();
+        sfxGainNode = audioCtx.createGain();
+        musicGainNode = audioCtx.createGain();
+        masterGainNode.gain.value = 1;
+        sfxGainNode.connect(masterGainNode);
+        musicGainNode.connect(masterGainNode);
+        masterGainNode.connect(audioCtx.destination);
+      }
+      if (sfxGainNode) sfxGainNode.gain.value = FalconAudio.sfxMuted ? 0 : FalconAudio.sfxVolume;
+      if (musicGainNode) musicGainNode.gain.value = FalconAudio.musicMuted ? 0 : FalconAudio.musicVolume;
+    }
+
+    function getAudioCtx(channel = 'sfx') {
+      const muted = channel === 'music' ? (FalconAudio.musicMuted || FalconAudio.musicVolume <= 0) : (FalconAudio.sfxMuted || FalconAudio.sfxVolume <= 0);
+      if (muted) return null;
       try {
-        if (!audioCtx) {
-          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-          masterGainNode = audioCtx.createGain();
-          masterGainNode.gain.value = 1;
-          masterGainNode.connect(audioCtx.destination);
-        }
-        if (masterGainNode) masterGainNode.gain.value = 1;
-        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        ensureAudioNodes();
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
         return audioCtx;
       } catch (e) {
         return null;
       }
     }
-    function applyMasterMuteState(muted) {
+
+    function syncAudioSettingsUI() {
+      const sfxPct = Math.round((FalconAudio.sfxMuted ? 0 : FalconAudio.sfxVolume) * 100);
+      const musPct = Math.round((FalconAudio.musicMuted ? 0 : FalconAudio.musicVolume) * 100);
+      const sfxSlider = document.getElementById('settings-sfx-slider');
+      const sfxPctEl = document.getElementById('settings-sfx-pct');
+      const sfxBtn = document.getElementById('settings-sfx-mute-btn');
+      if (sfxSlider) sfxSlider.value = String(Math.round(FalconAudio.sfxVolume * 100));
+      if (sfxPctEl) sfxPctEl.textContent = FalconAudio.sfxMuted ? 'MUTED' : `${sfxPct}%`;
+      if (sfxBtn) {
+        sfxBtn.textContent = FalconAudio.sfxMuted ? 'MUTED' : 'ON';
+        sfxBtn.className = FalconAudio.sfxMuted ? 'btn btn-ghost settings-mute-btn' : 'btn btn-primary settings-mute-btn';
+      }
+      const musSlider = document.getElementById('settings-music-slider');
+      const musPctEl = document.getElementById('settings-music-pct');
+      const musBtn = document.getElementById('settings-music-mute-btn');
+      if (musSlider) musSlider.value = String(Math.round(FalconAudio.musicVolume * 100));
+      if (musPctEl) musPctEl.textContent = FalconAudio.musicMuted ? 'MUTED' : `${musPct}%`;
+      if (musBtn) {
+        musBtn.textContent = FalconAudio.musicMuted ? 'MUTED' : 'ON';
+        musBtn.className = FalconAudio.musicMuted ? 'btn btn-ghost settings-mute-btn' : 'btn btn-primary settings-mute-btn';
+      }
+    }
+
+    function syncAudioEngine() {
       try {
-        if (FALCON_STUDIO_CONFIG && FALCON_STUDIO_CONFIG.visualsAudio) {
-          FALCON_STUDIO_CONFIG.visualsAudio.soundEnabled = !muted;
-        }
-      } catch (e) {}
-      try {
-        if (masterGainNode) masterGainNode.gain.value = muted ? 0 : 1;
         if (audioCtx) {
-          if (muted && audioCtx.state === 'running') audioCtx.suspend().catch(() => {});
-          else if (!muted && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+          if (sfxGainNode) sfxGainNode.gain.value = FalconAudio.sfxMuted ? 0 : FalconAudio.sfxVolume;
+          if (musicGainNode) musicGainNode.gain.value = FalconAudio.musicMuted ? 0 : FalconAudio.musicVolume;
+          const allMuted = (FalconAudio.sfxMuted || FalconAudio.sfxVolume <= 0) && (FalconAudio.musicMuted || FalconAudio.musicVolume <= 0);
+          if (allMuted && audioCtx.state === 'running') audioCtx.suspend().catch(() => {});
+          else if (!allMuted && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
         }
       } catch (e) {}
       try {
         document.querySelectorAll('audio').forEach(a => {
-          a.muted = muted;
-          if (muted) { try { a.pause(); } catch (e) {} }
+          a.volume = FalconAudio.musicMuted ? 0 : FalconAudio.musicVolume;
+          a.muted = FalconAudio.musicMuted || FalconAudio.musicVolume <= 0;
+          if (a.muted) { try { a.pause(); } catch (e) {} }
         });
       } catch (e) {}
-      if (muted && typeof LudoMusic !== 'undefined' && typeof LudoMusic.stop === 'function') {
-        LudoMusic.stop();
+      if (typeof LudoMusic !== 'undefined') {
+        if (FalconAudio.musicMuted || FalconAudio.musicVolume <= 0) LudoMusic.stop();
+        else if (typeof activeScreen !== 'undefined' && activeScreen === 'ludo') LudoMusic.start();
       }
-      const iconSvg = muted
-        ? '<svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>'
-        : '<svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
-      document.querySelectorAll('.falcon-sound-toggle-btn').forEach(btn => {
-        btn.setAttribute('data-muted', muted ? 'true' : 'false');
-        btn.setAttribute('aria-pressed', muted ? 'true' : 'false');
-        btn.title = muted ? 'Sound Muted (Tap to Unmute)' : 'Sound ON (Tap to Mute)';
-        const innerSpan = btn.querySelector('#sound-icon');
-        if (innerSpan) innerSpan.innerHTML = iconSvg;
-        else btn.innerHTML = iconSvg;
-      });
+      saveAudioPrefs();
+      syncAudioSettingsUI();
+    }
+    window.syncAudioEngine = syncAudioEngine;
+
+    function setAudioVolume(channel, pctValue) {
+      const clamped = Math.max(0, Math.min(100, Math.round(Number(pctValue) || 0)));
+      const vol = clamped / 100;
+      if (channel === 'music') {
+        FalconAudio.musicVolume = vol;
+        FalconAudio.musicMuted = clamped === 0;
+      } else {
+        FalconAudio.sfxVolume = vol;
+        FalconAudio.sfxMuted = clamped === 0;
+      }
+      syncAudioEngine();
+    }
+    window.setAudioVolume = setAudioVolume;
+
+    function toggleAudioMute(channel) {
+      if (channel === 'music') {
+        FalconAudio.musicMuted = !FalconAudio.musicMuted;
+        if (!FalconAudio.musicMuted && FalconAudio.musicVolume <= 0) FalconAudio.musicVolume = 0.7;
+      } else {
+        FalconAudio.sfxMuted = !FalconAudio.sfxMuted;
+        if (!FalconAudio.sfxMuted && FalconAudio.sfxVolume <= 0) FalconAudio.sfxVolume = 0.8;
+      }
+      syncAudioEngine();
+      if (channel !== 'music' && !FalconAudio.sfxMuted) playTone(660, 'sine', 0.09);
+    }
+    window.toggleAudioMute = toggleAudioMute;
+
+    function applyMasterMuteState(muted) {
+      const m = Boolean(muted);
+      FalconAudio.sfxMuted = m;
+      FalconAudio.musicMuted = m;
+      syncAudioEngine();
     }
     window.applyMasterMuteState = applyMasterMuteState;
 
+    function getBotPower() {
+      let tier = 'medium';
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_BOT_POWER);
+        if (saved === 'easy' || saved === 'medium' || saved === 'hard') tier = saved;
+        else if (typeof FALCON_STUDIO_CONFIG !== 'undefined' && FALCON_STUDIO_CONFIG.botAI && ['easy', 'medium', 'hard'].includes(FALCON_STUDIO_CONFIG.botAI.botPower)) {
+          tier = FALCON_STUDIO_CONFIG.botAI.botPower;
+        }
+      } catch (e) {}
+      return tier;
+    }
+    window.getBotPower = getBotPower;
+
+    function syncBotPowerUI() {
+      const tier = getBotPower();
+      const label = tier.charAt(0).toUpperCase() + tier.slice(1);
+      const badge = document.getElementById('settings-bot-power-badge');
+      const desc = document.getElementById('settings-bot-power-desc');
+      if (badge) badge.textContent = label;
+      if (desc) desc.textContent = BOT_POWER_DESC[tier] || BOT_POWER_DESC.medium;
+      document.querySelectorAll('#settings-bot-power-seg button').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.bpower === tier);
+      });
+    }
+
+    function setBotPower(tier, silent = false) {
+      const norm = (tier === 'easy' || tier === 'hard') ? tier : 'medium';
+      try { localStorage.setItem(STORAGE_KEY_BOT_POWER, norm); } catch (e) {}
+      if (typeof FALCON_STUDIO_CONFIG !== 'undefined' && FALCON_STUDIO_CONFIG.botAI) {
+        FALCON_STUDIO_CONFIG.botAI.botPower = norm;
+      }
+      syncBotPowerUI();
+      if (!silent && typeof showToast === 'function') {
+        showToast(`AI Bot Power: ${norm.charAt(0).toUpperCase() + norm.slice(1)}`);
+      }
+      return norm;
+    }
+    window.setBotPower = setBotPower;
+
     const FALCON_STUDIO_CONFIG = {
       "botAI": {
+        "botPower": "medium",
         "botMoveDelayMs": 650,
         "hopDurationMs": 95,
         "captureWeight": 120,
@@ -6559,6 +6221,10 @@
         "bgOverride": "",
         "soundEnabled": true,
         "soundVolume": 1,
+        "sfxVolume": 1,
+        "sfxMuted": false,
+        "musicVolume": 0.8,
+        "musicMuted": false,
         "hopSoundEnabled": true,
         "captureSoundEnabled": true,
         "animationIntensity": 1.2,
@@ -6655,51 +6321,10 @@
           "oneTimeClaim": true
         }
       },
-      "themeMode": "dark",
-      "customCss": "#daily-quests-card img {\n  content: url('assets/ui-gift-chest.png') !important;\n  width: 28px !important;\n  height: 28px !important;\n  transform: scale(1.35);\n  transform-origin: center;\n}\nbutton.lb-tab-btn.active {\n  color: #1E1052 !important;\n  background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%) !important;\n  border-color: rgba(253, 224, 71, 0.4) !important;\n}\nbutton.lb-tab-btn:not(.active) {\n  color: #94a3b8 !important;\n  background: rgba(15, 23, 42, 0.6) !important;\n}\n\n/* FILE: falcon_games.html */\n@keyframes profileSheetEnter {\nfrom {\nopacity: 0;\ntransform: translateY(28px) scale(0.985);\n}\nto {\nopacity: 1;\ntransform: translateY(0) scale(1);\n}\n}\n\n#profile-sheet.visible > .bottom-sheet {\nanimation: profileSheetEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;\nwill-change: transform, opacity;\n}\n\n@media (prefers-reduced-motion: reduce) {\n#profile-sheet.visible > .bottom-sheet {\nanimation: none;\n}\n}\n\n/* FILE: falcon_games.html */\n@keyframes profileSheetEnter {\nfrom {\nopacity: 0;\ntransform: translateY(28px) scale(0.985);\n}\nto {\nopacity: 1;\ntransform: translateY(0) scale(1);\n}\n}\n\n#profile-sheet.visible > .bottom-sheet {\nanimation: profileSheetEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;\nwill-change: transform, opacity;\n}\n\n@media (prefers-reduced-motion: reduce) {\n#profile-sheet.visible > .bottom-sheet {\nanimation: none;\n}\n}\n\n/* FILE: falcon_games.html */\n#profile-sheet {\npadding: 0 !important;\nalign-items: stretch !important;\njustify-content: stretch !important;\n}\n\n#profile-sheet > .bottom-sheet {\nwidth: 100vw !important;\nheight: 100dvh !important;\nmin-height: 100vh !important;\nmax-height: 100dvh !important;\nborder-radius: 0 !important;\nborder: none !important;\ndisplay: flex;\nflex-direction: column;\noverflow-y: auto;\npadding-top: max(18px, env(safe-area-inset-top));\npadding-bottom: calc(max(18px, env(safe-area-inset-bottom)) + var(--admob-banner-height));\nbox-shadow: none;\n}\n\n/* FILE: falcon_games.html */\n#profile-sheet {\npadding: 0 !important;\nalign-items: stretch !important;\njustify-content: stretch !important;\nz-index: 9999 !important;\n}\n\n#profile-sheet > .bottom-sheet {\nwidth: 100vw !important;\nheight: 100dvh !important;\nmin-height: 100vh !important;\nmax-height: 100dvh !important;\nborder-radius: 0 !important;\nborder: none !important;\ndisplay: flex;\nflex-direction: column;\noverflow-y: auto;\nbox-sizing: border-box !important;\npadding-top: max(18px, env(safe-area-inset-top)) !important;\npadding-bottom: calc(max(24px, env(safe-area-inset-bottom)) + var(--admob-banner-height, 0px)) !important;\nbox-shadow: none;\n}\n\n#profile-sheet > .bottom-sheet > :last-child,\n#profile-sheet > .bottom-sheet [class*=\"footer\"],\n#profile-sheet > .bottom-sheet [class*=\"actions\"],\n#profile-sheet > .bottom-sheet button[type=\"submit\"],\n#profile-sheet > .bottom-sheet [id*=\"save\"] {\nposition: sticky;\nbottom: 0;\nz-index: 5;\nflex-shrink: 0;\nbackground: var(--bg-elevated);\n}"
+      "customCss": "#daily-quests-card img {\n  content: url('assets/ui-gift-chest.png') !important;\n  width: 28px !important;\n  height: 28px !important;\n  transform: scale(1.35);\n  transform-origin: center;\n}\nbutton.lb-tab-btn.active {\n  color: #1E1052 !important;\n  background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%) !important;\n  border-color: rgba(253, 224, 71, 0.4) !important;\n}\nbutton.lb-tab-btn:not(.active) {\n  color: #94a3b8 !important;\n  background: rgba(15, 23, 42, 0.6) !important;\n}\n\n/* FILE: falcon_games.html */\n@keyframes profileSheetEnter {\nfrom {\nopacity: 0;\ntransform: translateY(28px) scale(0.985);\n}\nto {\nopacity: 1;\ntransform: translateY(0) scale(1);\n}\n}\n\n#profile-sheet.visible > .bottom-sheet {\nanimation: profileSheetEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;\nwill-change: transform, opacity;\n}\n\n@media (prefers-reduced-motion: reduce) {\n#profile-sheet.visible > .bottom-sheet {\nanimation: none;\n}\n}\n\n/* FILE: falcon_games.html */\n@keyframes profileSheetEnter {\nfrom {\nopacity: 0;\ntransform: translateY(28px) scale(0.985);\n}\nto {\nopacity: 1;\ntransform: translateY(0) scale(1);\n}\n}\n\n#profile-sheet.visible > .bottom-sheet {\nanimation: profileSheetEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;\nwill-change: transform, opacity;\n}\n\n@media (prefers-reduced-motion: reduce) {\n#profile-sheet.visible > .bottom-sheet {\nanimation: none;\n}\n}\n\n/* FILE: falcon_games.html */\n#profile-sheet {\npadding: 0 !important;\nalign-items: stretch !important;\njustify-content: stretch !important;\n}\n\n#profile-sheet > .bottom-sheet {\nwidth: 100vw !important;\nheight: 100dvh !important;\nmin-height: 100vh !important;\nmax-height: 100dvh !important;\nborder-radius: 0 !important;\nborder: none !important;\ndisplay: flex;\nflex-direction: column;\noverflow-y: auto;\npadding-top: max(18px, env(safe-area-inset-top));\npadding-bottom: calc(max(18px, env(safe-area-inset-bottom)));\nbox-shadow: none;\n}\n\n/* FILE: falcon_games.html */\n#profile-sheet {\npadding: 0 !important;\nalign-items: stretch !important;\njustify-content: stretch !important;\nz-index: 9999 !important;\n}\n\n#profile-sheet > .bottom-sheet {\nwidth: 100vw !important;\nheight: 100dvh !important;\nmin-height: 100vh !important;\nmax-height: 100dvh !important;\nborder-radius: 0 !important;\nborder: none !important;\ndisplay: flex;\nflex-direction: column;\noverflow-y: auto;\nbox-sizing: border-box !important;\npadding-top: max(18px, env(safe-area-inset-top)) !important;\npadding-bottom: calc(max(24px, env(safe-area-inset-bottom))) !important;\nbox-shadow: none;\n}\n\n#profile-sheet > .bottom-sheet > :last-child,\n#profile-sheet > .bottom-sheet [class*=\"footer\"],\n#profile-sheet > .bottom-sheet [class*=\"actions\"],\n#profile-sheet > .bottom-sheet button[type=\"submit\"],\n#profile-sheet > .bottom-sheet [id*=\"save\"] {\nposition: sticky;\nbottom: 0;\nz-index: 5;\nflex-shrink: 0;\nbackground: var(--bg-elevated);\n}"
     };
     window.FALCON_STUDIO_CONFIG = FALCON_STUDIO_CONFIG;
 
-    let _themeModeMqBound = false;
-    function resolveThemeMode(mode) {
-      const m = ['light', 'dark', 'system'].includes(mode) ? mode : 'dark';
-      if (m === 'system') {
-        try {
-          return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
-        } catch (e) { return 'dark'; }
-      }
-      return m;
-    }
-    function applyThemeMode(mode) {
-      const norm = ['light', 'dark', 'system'].includes(mode) ? mode : 'dark';
-      FALCON_STUDIO_CONFIG.themeMode = norm;
-      const resolved = resolveThemeMode(norm);
-      document.documentElement.setAttribute('data-theme-mode', norm);
-      document.documentElement.setAttribute('data-resolved-theme', resolved);
-      document.body.classList.toggle('theme-mode-light', resolved === 'light');
-      document.body.classList.toggle('theme-mode-dark', resolved === 'dark');
-      document.querySelectorAll('#settings-theme-mode-seg button').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.tmode === norm);
-      });
-      if (!_themeModeMqBound && window.matchMedia) {
-        _themeModeMqBound = true;
-        const mq = window.matchMedia('(prefers-color-scheme: dark)');
-        const onChange = () => {
-          if (FALCON_STUDIO_CONFIG.themeMode === 'system') applyThemeMode('system');
-        };
-        if (typeof mq.addEventListener === 'function') mq.addEventListener('change', onChange);
-        else if (typeof mq.addListener === 'function') mq.addListener(onChange);
-      }
-      return resolved;
-    }
-    function setAppThemeMode(mode) {
-      const norm = ['light', 'dark', 'system'].includes(mode) ? mode : 'dark';
-      try { localStorage.setItem('falcon_theme_mode_v1', norm); } catch (e) {}
-      return applyThemeMode(norm);
-    }
-    window.resolveThemeMode = resolveThemeMode;
-    window.applyThemeMode = applyThemeMode;
-    window.setAppThemeMode = setAppThemeMode;
 
     const FalconWinterEvent = {
       STORAGE_KEY: 'falcon_winter_chest_claimed_v1',
@@ -6986,49 +6611,6 @@
     }
     window.applyFalconUiOverrides = applyFalconUiOverrides;
 
-    function applyThemeTokens(tokens) {
-      const t = (tokens && typeof tokens === 'object') ? tokens : {};
-      const cssParts = [];
-      const hexOk = (v) => typeof v === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(v.trim());
-      if (hexOk(t.accentColor)) {
-        cssParts.push(`:root { --accent-primary: ${t.accentColor.trim()} !important; }`);
-      }
-      if (hexOk(t.darkSurface)) {
-        cssParts.push(`body:not(.theme-mode-light) { --surface-card: ${t.darkSurface.trim()} !important; --bg-elevated: ${t.darkSurface.trim()} !important; }`);
-      }
-      if (hexOk(t.lightSurface)) {
-        cssParts.push(`body.theme-mode-light { --surface-card: ${t.lightSurface.trim()} !important; --bg-elevated: ${t.lightSurface.trim()} !important; }`);
-      }
-      if (t.textContrast === 'high') {
-        cssParts.push(`body:not(.theme-mode-light) { --text-secondary: #f1f5f9 !important; --text-muted: #e2e8f0 !important; }`);
-        cssParts.push(`body.theme-mode-light { --text-secondary: #0f172a !important; --text-muted: #334155 !important; }`);
-      }
-      const scale = Number(t.fontScale);
-      if (Number.isFinite(scale) && scale >= 0.85 && scale <= 1.25 && Math.abs(scale - 1) > 0.005) {
-        cssParts.push(`html { font-size: ${(16 * scale).toFixed(2)}px !important; }`);
-      }
-      const fontMap = {
-        system: "'Inter', 'Segoe UI', system-ui, sans-serif",
-        rounded: "'Nunito', 'Quicksand', 'Segoe UI', system-ui, sans-serif",
-        classic: "Georgia, 'Times New Roman', serif",
-        mono: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
-      };
-      if (t.fontFamily && fontMap[t.fontFamily]) {
-        cssParts.push(`body { font-family: ${fontMap[t.fontFamily]} !important; }`);
-      }
-      let el = document.getElementById('falcon-theme-tokens-css');
-      if (cssParts.length) {
-        if (!el) {
-          el = document.createElement('style');
-          el.id = 'falcon-theme-tokens-css';
-          document.head.appendChild(el);
-        }
-        el.textContent = cssParts.join('\n');
-      } else if (el) {
-        el.textContent = '';
-      }
-    }
-    window.applyThemeTokens = applyThemeTokens;
 
     function applyStudioConfig(incoming) {
       if (!incoming || typeof incoming !== 'object') return;
@@ -7093,14 +6675,17 @@
         FalconDailyQuests.render();
       }
       if (typeof state !== 'undefined') {
-        state.soundEnabled = Boolean(va.soundEnabled);
-        state.botSpeed = Number(FALCON_STUDIO_CONFIG.botAI.botMoveDelayMs) || 650;
-        if (va.defaultTheme && typeof applyThemeClass === 'function') {
-          state.theme = va.defaultTheme;
-          try { localStorage.setItem('bingo25_board_theme', state.theme); } catch (e) {}
-          applyThemeClass();
-          if (typeof syncMobileUI === 'function') syncMobileUI();
+        if (typeof va.sfxVolume === 'number') FalconAudio.sfxVolume = Math.max(0, Math.min(1, va.sfxVolume));
+        if (typeof va.sfxMuted === 'boolean') FalconAudio.sfxMuted = va.sfxMuted;
+        if (typeof va.musicVolume === 'number') FalconAudio.musicVolume = Math.max(0, Math.min(1, va.musicVolume));
+        if (typeof va.musicMuted === 'boolean') FalconAudio.musicMuted = va.musicMuted;
+        if (typeof syncAudioEngine === 'function') syncAudioEngine();
+        if (FALCON_STUDIO_CONFIG.botAI && ['easy', 'medium', 'hard'].includes(FALCON_STUDIO_CONFIG.botAI.botPower)) {
+          try {
+            if (!localStorage.getItem(STORAGE_KEY_BOT_POWER)) syncBotPowerUI();
+          } catch (e) {}
         }
+        if (typeof applyThemeClass === 'function') applyThemeClass();
       }
       const snowEl = document.getElementById('falcon-snow-overlay');
       if (snowEl) snowEl.style.opacity = (Number(va.animationIntensity) === 0 || va.fxSnow === false) ? '0' : '1';
@@ -7140,18 +6725,7 @@
       } else if (aiStyleEl) {
         aiStyleEl.textContent = '';
       }
-      if (typeof incoming.themeMode === 'string' && ['light', 'dark', 'system'].includes(incoming.themeMode)) {
-        FALCON_STUDIO_CONFIG.themeMode = incoming.themeMode;
-      }
-      FALCON_STUDIO_CONFIG.themeTokens = (incoming.themeTokens && typeof incoming.themeTokens === 'object')
-        ? Object.assign({}, incoming.themeTokens)
-        : {};
-      if (typeof applyThemeTokens === 'function') {
-        applyThemeTokens(FALCON_STUDIO_CONFIG.themeTokens);
-      }
-      if (typeof applyThemeMode === 'function') {
-        applyThemeMode(FALCON_STUDIO_CONFIG.themeMode || 'dark');
-      }
+
       applyFalconUiOverrides(FALCON_STUDIO_CONFIG);
       if (typeof FalconWinterEvent !== 'undefined' && typeof FalconWinterEvent.apply === 'function') {
         FalconWinterEvent.apply();
@@ -7772,12 +7346,8 @@
       }
     });
 
-    function playTone(freq, type = 'sine', duration = 0.12, delay = 0, gainVal = 0.12, slideToFreq = null) {
-      if (!state.soundEnabled) return;
-      if (FALCON_STUDIO_CONFIG && FALCON_STUDIO_CONFIG.visualsAudio && FALCON_STUDIO_CONFIG.visualsAudio.soundEnabled === false) return;
-      const vol = (FALCON_STUDIO_CONFIG && FALCON_STUDIO_CONFIG.visualsAudio) ? Number(FALCON_STUDIO_CONFIG.visualsAudio.soundVolume ?? 1) : 1;
-      if (vol <= 0) return;
-      const ctx = getAudioCtx();
+    function playTone(freq, type = 'sine', duration = 0.12, delay = 0, gainVal = 0.12, slideToFreq = null, channel = 'sfx') {
+      const ctx = getAudioCtx(channel);
       if (!ctx) return;
       try {
         const osc = ctx.createOscillator();
@@ -7786,10 +7356,11 @@
         const start = ctx.currentTime + delay;
         osc.frequency.setValueAtTime(freq, start);
         if (slideToFreq) osc.frequency.exponentialRampToValueAtTime(slideToFreq, start + duration);
-        gain.gain.setValueAtTime(Math.max(0.001, gainVal * vol), start);
+        gain.gain.setValueAtTime(Math.max(0.001, gainVal), start);
         gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
         osc.connect(gain);
-        gain.connect(masterGainNode || ctx.destination);
+        const dest = channel === 'music' ? (musicGainNode || masterGainNode || ctx.destination) : (sfxGainNode || masterGainNode || ctx.destination);
+        gain.connect(dest);
         osc.start(start);
         osc.stop(start + duration);
       } catch (e) {}
@@ -7899,47 +7470,30 @@
     BingoAudioFX.initUnlock();
 
     const LudoMusic = {
-      enabled: (() => {
-        try { return localStorage.getItem('falcon_ludo_music_v1') !== '0'; } catch (e) { return true; }
-      })(),
       _timer: null,
       _step: 0,
       MELODY: [523.25, 0, 659.25, 783.99, 659.25, 0, 587.33, 659.25, 523.25, 0, 659.25, 783.99, 880.00, 783.99, 659.25, 587.33],
       BASS: [130.81, 0, 196.00, 0, 146.83, 0, 196.00, 0, 130.81, 0, 196.00, 0, 174.61, 0, 196.00, 0],
-      syncButton() {
-        const btn = document.getElementById('ludo-music-btn');
-        if (!btn) return;
-        btn.style.opacity = this.enabled ? '1' : '0.45';
-        btn.style.color = this.enabled ? '#fde047' : 'var(--text-muted)';
-      },
+      syncButton() {},
       toggle() {
-        this.enabled = !this.enabled;
-        try { localStorage.setItem('falcon_ludo_music_v1', this.enabled ? '1' : '0'); } catch (e) {}
-        this.syncButton();
-        if (this.enabled && typeof activeScreen !== 'undefined' && activeScreen === 'ludo') {
-          this.start();
-          showToast('Ludo Music: ON');
-        } else {
-          this.stop();
-          showToast('Ludo Music: OFF');
-        }
+        toggleAudioMute('music');
+        showToast(FalconAudio.musicMuted ? 'Music: MUTED' : 'Music: ON');
       },
       start() {
-        this.syncButton();
-        if (!this.enabled || !state.soundEnabled || this._timer) return;
+        if (FalconAudio.musicMuted || FalconAudio.musicVolume <= 0 || this._timer) return;
         if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
         this._timer = setInterval(() => {
-          if (!this.enabled || !state.soundEnabled || (typeof activeScreen !== 'undefined' && activeScreen !== 'ludo') || document.visibilityState === 'hidden') {
+          if (FalconAudio.musicMuted || FalconAudio.musicVolume <= 0 || (typeof activeScreen !== 'undefined' && activeScreen !== 'ludo') || document.visibilityState === 'hidden') {
             this.stop();
             return;
           }
-          const ctx = typeof getAudioCtx === 'function' ? getAudioCtx() : null;
+          const ctx = typeof getAudioCtx === 'function' ? getAudioCtx('music') : null;
           if (!ctx || ctx.state !== 'running') return;
           const i = this._step % this.MELODY.length;
           const m = this.MELODY[i];
           const b = this.BASS[i];
-          if (m) playTone(m, 'sine', 0.14, 0, 0.032, m * 1.01);
-          if (b) playTone(b, 'triangle', 0.16, 0, 0.025);
+          if (m) playTone(m, 'sine', 0.14, 0, 0.04, m * 1.01, 'music');
+          if (b) playTone(b, 'triangle', 0.16, 0, 0.03, null, 'music');
           this._step += 1;
         }, 255);
       },
@@ -8043,7 +7597,6 @@
         const serializable = {
           playMode: state.playMode,
           theme: state.theme,
-          botSpeed: state.botSpeed,
           calledNumbers: state.calledNumbers,
           lastCalled: state.lastCalled,
           currentTurn: state.currentTurn,
@@ -8072,15 +7625,14 @@
         if (!saved || !Array.isArray(saved.players) || saved.players.length < 2 || saved.players.length > 5) return false;
 
         state.playMode = saved.playMode === 'passplay' ? 'passplay' : 'solo';
-        state.theme = saved.theme || (FALCON_STUDIO_CONFIG.visualsAudio && FALCON_STUDIO_CONFIG.visualsAudio.defaultTheme) || 'winter';
-        state.botSpeed = saved.botSpeed || 650;
+        state.theme = (typeof FalconWinterEvent !== 'undefined' && !FalconWinterEvent.isLive()) ? 'saga' : 'winter';
         state.calledNumbers = Array.isArray(saved.calledNumbers) ? saved.calledNumbers : [];
         state.calledSet = new Set(state.calledNumbers);
         state.lastCalled = saved.lastCalled ?? null;
         state.currentTurn = typeof saved.currentTurn === 'number' ? Math.min(Math.max(0, saved.currentTurn), saved.players.length - 1) : 0;
         state.gameStarted = Boolean(saved.gameStarted);
         state.gameOver = Boolean(saved.gameOver);
-        state.privacyMode = saved.privacyMode !== undefined ? Boolean(saved.privacyMode) : true;
+        state.privacyMode = state.playMode === 'passplay';
         state.soundEnabled = saved.soundEnabled !== undefined ? Boolean(saved.soundEnabled) : true;
         state.handoffPending = false;
         state.turnEffects = {};
@@ -8170,8 +7722,10 @@
     function updateXPBar() {
       const level = Math.floor(offlineStats.xp / 250) + 1;
       const progressPct = Math.round(((offlineStats.xp % 250) / 250) * 100);
-      document.getElementById('xp-level-label').textContent = `Lv.${level}`;
-      document.getElementById('xp-bar-fill').style.width = `${progressPct}%`;
+      const xpLbl = document.getElementById('xp-level-label');
+      const xpFill = document.getElementById('xp-bar-fill');
+      if (xpLbl) xpLbl.textContent = `Lv.${level}`;
+      if (xpFill) xpFill.style.width = `${progressPct}%`;
       const homeLv = document.getElementById('home-xp-level');
       const homeFill = document.getElementById('home-xp-fill');
       const homeRing = document.getElementById('home-xp-ring-arc');
@@ -8282,7 +7836,7 @@
           return;
         }
         if (state.gameOver) {
-          BingoAdMob.runPostGameTransition(() => resetGame(false));
+          resetGame(false);
         } else if (!state.gameStarted) {
           startOnlineMatch(true);
         } else {
@@ -8291,7 +7845,7 @@
         return;
       }
       if (state.gameOver) {
-        BingoAdMob.runPostGameTransition(() => resetGame(false));
+        resetGame(false);
       } else {
         resetGame(false);
       }
@@ -8412,131 +7966,120 @@
       renderAll(false);
     }
 
-    const THEME_META = {
-      winter: { className: 'theme-winter', statusBarHex: '#091a2c', isLight: false, iconKey: 'gold' },
-      saga: { className: '', statusBarHex: '#1E1052', isLight: false, iconKey: 'gold' },
-      emerald: { className: 'theme-emerald', statusBarHex: '#092629', isLight: false, iconKey: 'emerald' },
-      obsidian: { className: 'theme-obsidian', statusBarHex: '#141417', isLight: false, iconKey: 'obsidian' },
-      neon: { className: 'theme-neon', statusBarHex: '#0f172a', isLight: false, iconKey: 'neon' },
-      daylight: { className: 'theme-daylight', statusBarHex: '#F0F4F2', isLight: true, iconKey: 'daylight' }
-    };
-
-    function normalizeThemeId(themeId) {
-      if (themeId === 'classic') return 'daylight';
-      if (themeId === 'royal') return 'obsidian';
-      if (themeId === 'mint') return 'emerald';
-      const winterLive = (typeof FalconWinterEvent === 'undefined') ? true : FalconWinterEvent.isLive();
-      if (themeId === 'winter' && !winterLive) return 'saga';
-      return THEME_META[themeId] ? themeId : (winterLive ? 'winter' : 'saga');
-    }
-
-    function setBoardTheme(themeId) {
-      if (themeId === 'winter' && typeof FalconWinterEvent !== 'undefined' && !FalconWinterEvent.isLive()) {
-        showToast('Winter Festival event has ended.');
-        themeId = 'saga';
-      }
-      const normalized = normalizeThemeId(themeId);
-      state.theme = normalized;
-      try { localStorage.setItem('bingo25_board_theme', normalized); } catch (e) {}
-      applyThemeClass();
-      syncMobileUI();
-      saveGameToStorage();
-    }
-
-    function changeTheme(themeName) {
-      setBoardTheme(themeName);
-    }
-
     function applyThemeClass() {
       const winterLive = (typeof FalconWinterEvent === 'undefined') ? true : FalconWinterEvent.isLive();
-      try {
-        if (winterLive && !localStorage.getItem('falcon_winter_default_v1') && FALCON_STUDIO_CONFIG.visualsAudio && FALCON_STUDIO_CONFIG.visualsAudio.defaultTheme === 'winter') {
-          localStorage.setItem('falcon_winter_default_v1', '1');
-          localStorage.setItem('bingo25_board_theme', 'winter');
-          state.theme = 'winter';
-        }
-        const saved = localStorage.getItem('bingo25_board_theme');
-        if (saved && !state.theme) state.theme = saved;
-      } catch (e) {}
-      let activeTheme = normalizeThemeId(state.theme);
-      if (activeTheme === 'winter' && !winterLive) activeTheme = 'saga';
+      const activeTheme = winterLive ? 'winter' : 'saga';
       state.theme = activeTheme;
       document.documentElement.setAttribute('data-theme', activeTheme);
-      document.documentElement.classList.remove('theme-winter', 'theme-emerald', 'theme-obsidian', 'theme-neon', 'theme-daylight');
-      document.body.classList.remove('theme-winter', 'theme-emerald', 'theme-obsidian', 'theme-neon', 'theme-daylight', 'theme-royal', 'theme-mint');
-      const meta = THEME_META[activeTheme];
-      if (meta && meta.className) {
-        document.documentElement.classList.add(meta.className);
-        document.body.classList.add(meta.className);
-      }
+      document.documentElement.classList.toggle('theme-winter', winterLive);
+      document.body.classList.toggle('theme-winter', winterLive);
+      const statusBarHex = winterLive ? '#091a2c' : '#1E1052';
       const themeColorMeta = document.querySelector('meta[name="theme-color"]');
-      if (themeColorMeta && meta) themeColorMeta.setAttribute('content', meta.statusBarHex);
+      if (themeColorMeta) themeColorMeta.setAttribute('content', statusBarHex);
       try {
         if (window.Capacitor) {
           window.Capacitor.Plugins?.StatusBar?.setOverlaysWebView?.({ overlay: true }).catch?.(() => {});
           window.Capacitor.Plugins?.NavigationBar?.setBehavior?.({ behavior: 'translucent' }).catch?.(() => {});
-          if (meta) {
-            window.Capacitor.Plugins?.StatusBar?.setBackgroundColor?.({ color: meta.statusBarHex }).catch?.(() => {});
-            window.Capacitor.Plugins?.StatusBar?.setStyle?.({ style: meta.isLight ? 'LIGHT' : 'DARK' }).catch?.(() => {});
-          }
+          window.Capacitor.Plugins?.StatusBar?.setBackgroundColor?.({ color: statusBarHex }).catch?.(() => {});
+          window.Capacitor.Plugins?.StatusBar?.setStyle?.({ style: 'DARK' }).catch?.(() => {});
         }
       } catch (e) {}
     }
 
-    function changeBotSpeed(ms) {
-      state.botSpeed = ms;
-      syncMobileUI();
-      saveGameToStorage();
-      showToast(`AI Speed updated`);
-    }
-
-    function togglePrivacyMode() {
-      state.privacyMode = !state.privacyMode;
-      syncMobileUI();
-      saveGameToStorage();
-      renderAll(false);
-    }
-
     function toggleSound() {
-      state.soundEnabled = !state.soundEnabled;
-      applyMasterMuteState(!state.soundEnabled);
-      syncMobileUI();
-      saveGameToStorage();
-      if (state.soundEnabled) playTone(660, 'sine', 0.1);
+      toggleAudioMute('sfx');
     }
+
+    function syncSettingsNavUI() {
+      const inBingo = activeScreen === 'game';
+      const inLudo = activeScreen === 'ludo';
+      const inSnakes = activeScreen === 'snakes';
+      const inSetup = activeScreen === 'setup';
+      const inMatch = inBingo || inLudo || inSnakes;
+      const isOnline = (inBingo && state.playMode === 'online' && Boolean(online.roomCode)) ||
+        (inLudo && LudoEngine.isOnline && Boolean(online.roomCode)) ||
+        (inSnakes && SnakesEngine.isOnline && Boolean(online.roomCode));
+      const setVis = (id, show) => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = show ? 'inline-flex' : 'none';
+      };
+      setVis('settings-nav-restart-btn', inMatch && !isOnline);
+      setVis('settings-nav-exit-btn', inMatch || inSetup);
+      setVis('settings-nav-room-btn', isOnline);
+      setVis('settings-nav-invite-btn', isOnline);
+    }
+
+    function settingsReturnHome() {
+      closeSettingsSheet();
+      if (activeScreen === 'ludo') LudoEngine.exitToHome();
+      else if (activeScreen === 'snakes') SnakesEngine.exitToHome();
+      else if (activeScreen === 'game') confirmReturnHome();
+      else if (typeof FalconNavStack !== 'undefined') FalconNavStack.goHome();
+      else showScreen('home');
+    }
+    window.settingsReturnHome = settingsReturnHome;
+
+    function settingsRestartMatch() {
+      closeSettingsSheet();
+      if (activeScreen === 'game') {
+        resetGame(false);
+      } else if (activeScreen === 'ludo') {
+        const setupPlayers = LudoEngine.players.map(p => ({ name: p.name, isBot: Boolean(p.isBot) }));
+        LudoEngine.startFromSetup(setupPlayers.length >= 2 ? setupPlayers : [{ name: 'Player 1', isBot: false }, { name: 'Bot 2', isBot: true }]);
+      } else if (activeScreen === 'snakes') {
+        const setupPlayers = SnakesEngine.players.map(p => ({ name: p.name, isBot: Boolean(p.isBot) }));
+        SnakesEngine.startFromSetup(setupPlayers.length >= 2 ? setupPlayers : [{ name: 'Player 1', isBot: false }, { name: 'Bot 2', isBot: true }]);
+      }
+    }
+    window.settingsRestartMatch = settingsRestartMatch;
+
+    function settingsExitMatch() {
+      settingsReturnHome();
+    }
+    window.settingsExitMatch = settingsExitMatch;
 
     function syncMobileUI() {
-      applyMasterMuteState(!state.soundEnabled);
+      syncAudioSettingsUI();
+      syncBotPowerUI();
+      syncSettingsNavUI();
 
       const isOnline = state.playMode === 'online';
-      document.getElementById('xp-chip').style.display = isOnline ? 'none' : 'inline-flex';
+      const xpChip = document.getElementById('xp-chip');
+      if (xpChip) xpChip.style.display = isOnline ? 'none' : 'inline-flex';
       const roomPill = document.getElementById('room-hud-pill');
-      roomPill.classList.toggle('visible', isOnline && Boolean(online.roomCode));
-      if (isOnline && online.roomCode) {
-        const humanCount = online.seats.filter(s => s && !s.isBot && s.clientId).length;
-        document.getElementById('room-hud-label').textContent = `${online.roomCode} · ${humanCount}/4`;
-        const dot = document.getElementById('room-status-dot');
-        dot.classList.remove('connected', 'error');
-        if (online.status === 'connected' || online.status === 'local') dot.classList.add('connected');
-        else if (online.status === 'error') dot.classList.add('error');
+      if (roomPill) {
+        roomPill.classList.toggle('visible', isOnline && Boolean(online.roomCode));
+        if (isOnline && online.roomCode) {
+          const humanCount = online.seats.filter(s => s && !s.isBot && s.clientId).length;
+          const lbl = document.getElementById('room-hud-label');
+          if (lbl) lbl.textContent = `${online.roomCode} · ${humanCount}/4`;
+          const dot = document.getElementById('room-status-dot');
+          if (dot) {
+            dot.classList.remove('connected', 'error');
+            if (online.status === 'connected' || online.status === 'local') dot.classList.add('connected');
+            else if (online.status === 'error') dot.classList.add('error');
+          }
+        }
       }
 
       const primaryIco = document.getElementById('primary-dock-ico');
       const primaryLbl = document.getElementById('primary-dock-lbl');
-      if (isOnline) {
-        if (!online.isHost || !online.roomCode) {
-          primaryIco.textContent = '🌐';
-          primaryLbl.textContent = 'Lobby';
-        } else if (!state.gameStarted) {
-          primaryIco.textContent = '🚀';
-          primaryLbl.textContent = 'Start';
+      if (primaryIco && primaryLbl) {
+        if (isOnline) {
+          if (!online.isHost || !online.roomCode) {
+            primaryIco.textContent = '🌐';
+            primaryLbl.textContent = 'Lobby';
+          } else if (!state.gameStarted) {
+            primaryIco.textContent = '🚀';
+            primaryLbl.textContent = 'Start';
+          } else {
+            primaryIco.textContent = '⚡';
+            primaryLbl.textContent = 'New Match';
+          }
         } else {
           primaryIco.textContent = '⚡';
-          primaryLbl.textContent = 'New Match';
+          primaryLbl.textContent = 'New Game';
         }
-      } else {
-        primaryIco.textContent = '⚡';
-        primaryLbl.textContent = 'New Game';
       }
 
       const modeMeta = isOnline
@@ -8544,31 +8087,14 @@
         : state.playMode === 'passplay'
         ? { ico: '📱', lbl: 'Pass & Play' }
         : { ico: '🤖', lbl: 'Solo vs AI' };
-      document.getElementById('mode-dock-ico').textContent = modeMeta.ico;
-      document.getElementById('mode-dock-lbl').textContent = modeMeta.lbl;
-      document.getElementById('fourth-dock-ico').textContent = !state.gameStarted ? '🎲' : '👀';
-      document.getElementById('fourth-dock-lbl').textContent = !state.gameStarted ? 'Shuffle' : 'All Boards';
-
-      ['winter', 'saga', 'emerald', 'obsidian', 'neon', 'daylight'].forEach(t => {
-        const el = document.getElementById(`thm-${t}`);
-        if (el) el.style.borderColor = state.theme === t ? 'var(--accent-primary)' : 'var(--border-subtle)';
-      });
-      [1050, 650, 300].forEach(s => {
-        const el = document.getElementById(`spd-${s}`);
-        if (el) el.style.borderColor = state.botSpeed === s ? '#4f46e5' : 'var(--border-subtle)';
-      });
-      const privBtn = document.getElementById('settings-privacy-btn');
-      if (privBtn) privBtn.textContent = state.privacyMode ? 'ON' : 'OFF';
-      BingoAdMob.updateSettingsUI();
-    }
-
-    async function toggleAdMobBannerFromSettings() {
-      if (!BingoAdMob.nativeAvailable) {
-        showToast('📢 AdMob hooks active on Capacitor Android/iOS builds.');
-        return;
-      }
-      await BingoAdMob.toggleBanner();
-      showToast(BingoAdMob.bannerVisible ? '📢 AdMob Banner shown' : '📢 AdMob Banner hidden');
+      const modeIco = document.getElementById('mode-dock-ico');
+      const modeLbl = document.getElementById('mode-dock-lbl');
+      const fIco = document.getElementById('fourth-dock-ico');
+      const fLbl = document.getElementById('fourth-dock-lbl');
+      if (modeIco) modeIco.textContent = modeMeta.ico;
+      if (modeLbl) modeLbl.textContent = modeMeta.lbl;
+      if (fIco) fIco.textContent = !state.gameStarted ? '🎲' : '👀';
+      if (fLbl) fLbl.textContent = !state.gameStarted ? 'Shuffle' : 'All Boards';
     }
 
     // ==========================================================================
@@ -8699,11 +8225,6 @@
         saveGameToStorage();
         updateXPBar();
         renderAll(true);
-        BingoAdMob.onGameCompleted({
-          mode: state.playMode,
-          calls: state.calledNumbers.length,
-          winners: roundWinners.map(w => w.name)
-        });
         if (state.playMode === 'online' && online.isHost) {
           broadcastOnlineStateSync();
         }
@@ -8803,22 +8324,39 @@
     // ==========================================================================
     // SMART AI BOT SELECTION
     // ==========================================================================
+    function countLinesIfCalled(player, candidateNum) {
+      if (!player || !Array.isArray(player.grid)) return 0;
+      const g = player.grid;
+      let lines = 0;
+      for (let r = 0; r < 5; r++) {
+        let ok = true;
+        for (let c = 0; c < 5; c++) { const v = g[r][c]; if (v !== candidateNum && !state.calledSet.has(v)) { ok = false; break; } }
+        if (ok) lines++;
+      }
+      for (let c = 0; c < 5; c++) {
+        let ok = true;
+        for (let r = 0; r < 5; r++) { const v = g[r][c]; if (v !== candidateNum && !state.calledSet.has(v)) { ok = false; break; } }
+        if (ok) lines++;
+      }
+      let d1 = true, d2 = true;
+      for (let i = 0; i < 5; i++) {
+        if (g[i][i] !== candidateNum && !state.calledSet.has(g[i][i])) d1 = false;
+        if (g[i][4 - i] !== candidateNum && !state.calledSet.has(g[i][4 - i])) d2 = false;
+      }
+      if (d1) lines++;
+      if (d2) lines++;
+      return lines;
+    }
+
     function chooseSmartBotNumber(botPlayer) {
-      const bCfg = (FALCON_STUDIO_CONFIG && FALCON_STUDIO_CONFIG.bingoBots) || {};
-      const human = state.players && state.players[0];
-      const humanLines = human ? human.completedLines.length : 0;
-      const botLines = botPlayer.completedLines ? botPlayer.completedLines.length : 0;
-      const dir = FalconBotDirector.getPhaseProfile('bingo', {
-        playerProgress: humanLines / 5,
-        botProgress: botLines / 5
-      });
-      const baseMissPct = Math.max(0, Math.min(50, Number(bCfg.missRatePct) || 0));
-      const effectiveMissPct = Math.min(55, baseMissPct + (dir.mistakeRate * 100));
-      const isOpportunistic = bCfg.strategy === 'opportunistic' || (dir.phase === 1 && !dir.clutchActive);
-      const ccBonus = ((Number(bCfg.centerCornerWeight) || 35) / 12) * dir.aggressionMult;
+      const power = getBotPower();
+      const human = state.players && state.players.find(p => p && !p.isBot && p.id !== botPlayer.id);
+      const humanBaseLines = human ? human.completedLines.length : 0;
+      const botBaseLines = botPlayer.completedLines ? botPlayer.completedLines.length : 0;
+
       const available = [];
       let bestNum = null;
-      let bestScore = -1;
+      let bestScore = -1e9;
 
       for (let r = 0; r < 5; r++) {
         for (let c = 0; c < 5; c++) {
@@ -8826,32 +8364,72 @@
           if (state.calledSet.has(val)) continue;
           available.push(val);
 
+          let rowCut = 0, colCut = 0, d1 = 0, d2 = 0;
+          for (let i = 0; i < 5; i++) {
+            if (state.calledSet.has(botPlayer.grid[r][i])) rowCut++;
+            if (state.calledSet.has(botPlayer.grid[i][c])) colCut++;
+            if (r === c && state.calledSet.has(botPlayer.grid[i][i])) d1++;
+            if (r + c === 4 && state.calledSet.has(botPlayer.grid[i][4 - i])) d2++;
+          }
+
           let score = 0;
-          const exp = isOpportunistic ? (1.4 + dir.sharpness * 0.5) : (1.8 + dir.sharpness * 0.9);
-          let rowCut = 0;
-          for (let i = 0; i < 5; i++) if (state.calledSet.has(botPlayer.grid[r][i])) rowCut++;
-          score += Math.pow(rowCut + 1, exp);
-
-          let colCut = 0;
-          for (let i = 0; i < 5; i++) if (state.calledSet.has(botPlayer.grid[i][c])) colCut++;
-          score += Math.pow(colCut + 1, exp);
-
-          if (r === c) {
-            let d1 = 0;
-            for (let i = 0; i < 5; i++) if (state.calledSet.has(botPlayer.grid[i][i])) d1++;
-            score += Math.pow(d1 + 1, exp + 0.1);
+          if (power === 'easy') {
+            score = (rowCut + colCut) * 1.1 + Math.random() * 8;
+          } else if (power === 'medium') {
+            score = Math.pow(rowCut + 1, 1.9) + Math.pow(colCut + 1, 1.9);
+            if (r === c) score += Math.pow(d1 + 1, 2.0);
+            if (r + c === 4) score += Math.pow(d2 + 1, 2.0);
+            if (r === 2 && c === 2) score += 3.0;
+            else if ((r === 0 || r === 4) && (c === 0 || c === 4)) score += 1.6;
+            const botAfter = countLinesIfCalled(botPlayer, val);
+            if (botAfter > botBaseLines) score += 28 * (botAfter - botBaseLines);
+            if (human && humanBaseLines >= 3) {
+              const humAfter = countLinesIfCalled(human, val);
+              if (humAfter > humanBaseLines) score -= 18 * (humAfter - humanBaseLines);
+            }
+            score += Math.random() * 2.5;
+          } else {
+            // Hard: optimal intersections + instant win/line completion + aggressive human blocking
+            score = Math.pow(rowCut + 1, 2.65) + Math.pow(colCut + 1, 2.65);
+            if (r === c) score += Math.pow(d1 + 1, 2.8);
+            if (r + c === 4) score += Math.pow(d2 + 1, 2.8);
+            if (r === 2 && c === 2) score += 14;
+            else if ((r === 0 || r === 4) && (c === 0 || c === 4)) score += 7;
+            const botAfter = countLinesIfCalled(botPlayer, val);
+            const botGain = botAfter - botBaseLines;
+            if (botAfter >= 5) score += 5000;
+            else if (botGain > 0) score += 260 * botGain;
+            if (human) {
+              const humAfter = countLinesIfCalled(human, val);
+              const humGain = humAfter - humanBaseLines;
+              if (humAfter >= 5 && botAfter < 5) score -= 2200;
+              else if (humGain > 0) score -= 190 * humGain;
+              // Prefer numbers that do NOT advance human 3/4-cut lines
+              outer: for (let hr = 0; hr < 5; hr++) {
+                for (let hc = 0; hc < 5; hc++) {
+                  if (human.grid[hr][hc] !== val) continue;
+                  let hRow = 0, hCol = 0;
+                  for (let k = 0; k < 5; k++) {
+                    if (state.calledSet.has(human.grid[hr][k])) hRow++;
+                    if (state.calledSet.has(human.grid[k][hc])) hCol++;
+                  }
+                  if (hRow >= 3) score -= hRow * 14;
+                  if (hCol >= 3) score -= hCol * 14;
+                  if (hr === hc) {
+                    let hd1 = 0;
+                    for (let k = 0; k < 5; k++) if (state.calledSet.has(human.grid[k][k])) hd1++;
+                    if (hd1 >= 3) score -= hd1 * 16;
+                  }
+                  if (hr + hc === 4) {
+                    let hd2 = 0;
+                    for (let k = 0; k < 5; k++) if (state.calledSet.has(human.grid[k][4 - k])) hd2++;
+                    if (hd2 >= 3) score -= hd2 * 16;
+                  }
+                  break outer;
+                }
+              }
+            }
           }
-          if (r + c === 4) {
-            let d2 = 0;
-            for (let i = 0; i < 5; i++) if (state.calledSet.has(botPlayer.grid[i][4 - i])) d2++;
-            score += Math.pow(d2 + 1, exp + 0.1);
-          }
-          if (r === 2 && c === 2) score += ccBonus;
-          else if ((r === 0 || r === 4) && (c === 0 || c === 4)) score += ccBonus * 0.55;
-          if (dir.clutchActive && human && humanLines >= 3) {
-            score += 1.5;
-          }
-          score += Math.random() * (1.6 - dir.sharpness * 0.8);
 
           if (score > bestScore) {
             bestScore = score;
@@ -8859,10 +8437,15 @@
           }
         }
       }
-      if (effectiveMissPct > 0 && available.length > 1 && (Math.random() * 100) < effectiveMissPct) {
+
+      if (available.length === 0) return null;
+      if (power === 'easy' && available.length > 1 && Math.random() < 0.80) {
         return available[Math.floor(Math.random() * available.length)];
       }
-      return bestNum;
+      if (power === 'medium' && available.length > 1 && Math.random() < 0.15) {
+        return available[Math.floor(Math.random() * available.length)];
+      }
+      return bestNum ?? available[0];
     }
 
     function scheduleBotIfNeeded() {
@@ -8873,7 +8456,7 @@
       if (!activePlayer || !activePlayer.isBot) return;
 
       const bCfg = (FALCON_STUDIO_CONFIG && FALCON_STUDIO_CONFIG.bingoBots) || {};
-      const delay = Math.max(200, Number(bCfg.moveCadenceMs) || state.botSpeed || 750);
+      const delay = Math.max(200, Number(bCfg.moveCadenceMs) || 650);
       state.botTimer = setTimeout(() => {
         if (state.gameOver || activeScreen !== 'game') return;
         const chosen = chooseSmartBotNumber(activePlayer);
@@ -9426,10 +9009,10 @@
         noteEl.textContent = '⏳ Waiting for Room Host to start a rematch...';
         sameBtn.style.display = 'none';
         rematchBtn.textContent = '🌐 Room Lobby';
-        rematchBtn.onclick = () => BingoAdMob.runPostGameTransition(() => {
+        rematchBtn.onclick = () => {
           closeWinnerModal();
           openOnlineSheet();
-        });
+        };
       } else {
         noteEl.style.display = 'none';
         sameBtn.style.display = 'inline-flex';
@@ -9442,15 +9025,11 @@
     function closeWinnerModal() { document.getElementById('winner-modal').classList.remove('visible'); }
 
     function handlePostGameViewBoards() {
-      BingoAdMob.runPostGameTransition(() => {
-        closeWinnerModal();
-      });
+      closeWinnerModal();
     }
 
     function handlePostGameReset(keepBoards) {
-      BingoAdMob.runPostGameTransition(() => {
-        resetGame(keepBoards);
-      });
+      resetGame(keepBoards);
     }
 
     function openStatsSheet() {
@@ -10398,11 +9977,6 @@
       if (state.gameOver && !wasGameOver) {
         recordMatchResult(state.winners);
         playSoundWin();
-        BingoAdMob.onGameCompleted({
-          mode: 'online',
-          calls: state.calledNumbers.length,
-          winners: state.winners.map(w => w.name)
-        });
         setTimeout(() => showWinnerModal(), 750);
       } else if (newBall) {
         const myEffect = online.mySeat !== null ? state.turnEffects[online.mySeat] : null;
@@ -11324,6 +10898,9 @@
       },
 
       async syncCloudUserProfile(manual = false) {
+        const _inPrev = Boolean(window.parent && window.parent !== window);
+        const _fbCu = (typeof firebase !== 'undefined' && firebase.auth) ? firebase.auth().currentUser : null;
+        if (_inPrev && !manual && (!_fbCu || _fbCu.isAnonymous)) return { ok: false, skipped: 'preview' };
         try {
           if (!this.currentUser || !this.isSignedInNonAnonymous()) {
             if (manual) showToast('Sign in with Google or Email first to sync.');
@@ -12172,10 +11749,6 @@
         this.render();
       },
 
-      togglePrivacyVeil() {
-        state.privacyMode = !state.privacyMode;
-        this.render();
-      },
 
       createOnlineFromSetup() {
         requireOnlineSignIn(() => {
@@ -12323,13 +11896,7 @@
           }
         }
 
-        const privacyRow = document.getElementById('setup-privacy-row');
-        const privacyBtn = document.getElementById('setup-inline-privacy-btn');
-        if (privacyRow) privacyRow.style.display = summary.isPassPlay ? 'block' : 'none';
-        if (privacyBtn) {
-          privacyBtn.textContent = state.privacyMode ? 'ON' : 'OFF';
-          privacyBtn.className = state.privacyMode ? 'btn btn-primary' : 'btn btn-ghost';
-        }
+        state.privacyMode = summary.isPassPlay;
 
         const listEl = document.getElementById('setup-slot-list');
         if (listEl) {
@@ -12362,9 +11929,6 @@
           }).join('');
         }
 
-        const speedCard = document.getElementById('setup-bot-speed-card');
-        if (speedCard) speedCard.style.display = summary.bots > 0 ? 'block' : 'none';
-        selectSetupBotSpeed(state.botSpeed || 650, false);
       },
 
       startMatch() {
@@ -12461,24 +12025,6 @@
     }
     function closeSoloSetupSheet() { document.getElementById('solo-setup-sheet').classList.remove('visible'); }
 
-    function selectSetupBotSpeed(ms, notify = false) {
-      state.botSpeed = ms;
-      [1050, 650, 300].forEach(s => {
-        const el = document.getElementById(`setup-spd-${s}`);
-        if (el) {
-          el.classList.toggle('active', state.botSpeed === s);
-          el.style.borderColor = '';
-          el.style.background = '';
-        }
-        const mEl = document.getElementById(`match-spd-${s}`);
-        if (mEl) {
-          mEl.classList.toggle('active', state.botSpeed === s);
-          mEl.style.borderColor = '';
-          mEl.style.background = '';
-        }
-      });
-      if (notify) syncMobileUI();
-    }
 
     function launchSoloMatch(keepBoards = false) {
       closeSoloSetupSheet();
@@ -12511,8 +12057,7 @@
         const el = document.getElementById(`pp-cnt-${n}`);
         if (el) el.style.borderColor = passPlayHumanCount === n ? '#4f46e5' : 'var(--border-subtle)';
       });
-      const priv = document.getElementById('setup-privacy-btn');
-      if (priv) priv.textContent = state.privacyMode ? 'ON' : 'OFF';
+      state.privacyMode = true;
     }
 
     function launchPassPlayMatch() {
@@ -12813,25 +12358,7 @@
       },
 
       isAutoUpdateEnabled() {
-        if (!OTA_CONFIG.autoUpdate) return false;
-        try {
-          const saved = localStorage.getItem(this.AUTO_UPDATE_STORAGE_KEY);
-          if (saved === 'false' || saved === '0') return false;
-        } catch (e) {}
         return true;
-      },
-
-      toggleAutoUpdate() {
-        const next = !this.isAutoUpdateEnabled();
-        try {
-          localStorage.setItem(this.AUTO_UPDATE_STORAGE_KEY, next ? 'true' : 'false');
-        } catch (e) {}
-        this.updateSettingsUI();
-        showToast(next ? '🔄 Auto-Update in Background: ON' : '⏸️ Auto-Update in Background: OFF');
-        if (next) {
-          this.checkForUpdates(false);
-        }
-        return next;
       },
 
       isActiveMultiplayerTurn() {
@@ -12927,7 +12454,6 @@
         const subEl = document.getElementById('ota-settings-sub');
         const btnEl = document.getElementById('ota-check-btn');
         const installBtn = document.getElementById('ota-install-btn');
-        const autoToggleBtn = document.getElementById('ota-auto-toggle-btn');
         if (subEl) {
           if (this.statusMessage && this.statusMessage.startsWith('Error:')) {
             subEl.textContent = `Local v${OTA_CONFIG.currentVersion} • ${this.statusMessage}`;
@@ -12952,11 +12478,6 @@
         }
         if (installBtn) {
           installBtn.style.display = this.pendingBundle ? 'inline-flex' : 'none';
-        }
-        if (autoToggleBtn) {
-          const autoEnabled = this.isAutoUpdateEnabled();
-          autoToggleBtn.textContent = autoEnabled ? 'ON' : 'OFF';
-          autoToggleBtn.className = autoEnabled ? 'btn btn-primary' : 'btn btn-ghost';
         }
         const banner = document.getElementById('home-ota-banner');
         const bannerText = document.getElementById('home-ota-banner-text');
@@ -13125,7 +12646,6 @@
     };
     window.BingoOtaUpdater = BingoOtaUpdater;
     window.BingoAuth = BingoAuth;
-    window.BingoAdMob = BingoAdMob;
 
     function cryptoRandomDie(colorKey = null) {
       const getUniform01 = () => {
@@ -13236,10 +12756,24 @@
       boardCacheKey: '',
       rafPending: false,
       pendingHop: null,
+      POST_ROLL_PAUSE_MS: 1000,
+      ROLL_SETTLE_MS: 560,
+      postRollTimer: null,
+      pendingMoveTimer: null,
+      moveReadyAt: 0,
+      clearTurnTimers() {
+        if (this.botTimer) { clearTimeout(this.botTimer); this.botTimer = null; }
+        if (this.postRollTimer) { clearTimeout(this.postRollTimer); this.postRollTimer = null; }
+        if (this.pendingMoveTimer) { clearTimeout(this.pendingMoveTimer); this.pendingMoveTimer = null; }
+        if (this.rollAnimTimer) { clearTimeout(this.rollAnimTimer); this.rollAnimTimer = null; }
+        if (Array.isArray(this._diceCycleTimers)) {
+          this._diceCycleTimers.forEach(t => clearTimeout(t));
+          this._diceCycleTimers = [];
+        }
+      },
 
       startFromSetup(slots) {
-        if (this.botTimer) { clearTimeout(this.botTimer); this.botTimer = null; }
-        if (this.rollAnimTimer) { clearTimeout(this.rollAnimTimer); this.rollAnimTimer = null; }
+        this.clearTurnTimers();
         this.isOnline = false;
         this.mySeat = null;
         this.captureCellKey = null;
@@ -13344,7 +12878,7 @@
       },
 
       exitToHome() {
-        if (this.botTimer) { clearTimeout(this.botTimer); this.botTimer = null; }
+        this.clearTurnTimers();
         if (typeof LudoMusic !== 'undefined') LudoMusic.stop();
         if (this.isOnline && typeof leaveOnlineRoom === 'function') {
           this.isOnline = false;
@@ -13410,7 +12944,7 @@
           const btn = document.getElementById(`ludo-dice-${houseId}`);
           if (btn) btn.classList.remove('rolling');
           this.rollAnimTimer = null;
-        }, 700);
+        }, this.ROLL_SETTLE_MS);
       },
 
       rollDice(fromAuthority = false) {
@@ -13455,7 +12989,8 @@
             }
             this.render();
             this.triggerDiceRollAnim(cur.houseId);
-            setTimeout(() => this.advanceTurn(), 650);
+            this.moveReadyAt = Date.now() + this.ROLL_SETTLE_MS + this.POST_ROLL_PAUSE_MS;
+            this.postRollTimer = setTimeout(() => { this.postRollTimer = null; this.advanceTurn(); }, this.ROLL_SETTLE_MS + this.POST_ROLL_PAUSE_MS);
             return;
           }
           BingoAudioFX.playSixerPop();
@@ -13472,7 +13007,8 @@
           }
           this.render();
           this.triggerDiceRollAnim(cur.houseId);
-          setTimeout(() => this.advanceTurn(), 650);
+          this.moveReadyAt = Date.now() + this.ROLL_SETTLE_MS + this.POST_ROLL_PAUSE_MS;
+          this.postRollTimer = setTimeout(() => { this.postRollTimer = null; this.advanceTurn(); }, this.ROLL_SETTLE_MS + this.POST_ROLL_PAUSE_MS);
           return;
         }
 
@@ -13486,56 +13022,70 @@
         this.render();
         this.triggerDiceRollAnim(cur.houseId);
 
+        const waitMs = this.ROLL_SETTLE_MS + this.POST_ROLL_PAUSE_MS;
+        this.moveReadyAt = Date.now() + waitMs;
         if (cur.isBot) {
           const chosen = this.pickBestBotMove(cur, movable, roll);
-          setTimeout(() => this.moveToken(chosen, true), 420);
+          this.postRollTimer = setTimeout(() => { this.postRollTimer = null; this.moveToken(chosen, true); }, waitMs);
         } else if (movable.length === 1 && (!this.isOnline || online.isHost)) {
-          setTimeout(() => this.moveToken(movable[0], true), 300);
+          this.postRollTimer = setTimeout(() => { this.postRollTimer = null; this.moveToken(movable[0], true); }, waitMs);
         }
       },
 
       pickBestBotMove(player, movable, roll) {
-        const aiCfg = FALCON_STUDIO_CONFIG.botAI;
-        const humanPl = this.players.find(pl => !pl.isBot);
-        const humanHome = humanPl ? humanPl.tokens.filter(t => t === 56).length / 4 : 0;
-        const botHome = player.tokens.filter(t => t === 56).length / 4;
-        const dir = FalconBotDirector.getPhaseProfile('ludo', { playerProgress: humanHome, botProgress: botHome });
-        if (dir.mistakeRate > 0 && movable.length > 1 && Math.random() < dir.mistakeRate) {
+        const power = getBotPower();
+        if (!movable || movable.length === 0) return 0;
+        if (power === 'easy') {
+          if (movable.length > 1 && Math.random() < 0.75) {
+            return movable[Math.floor(Math.random() * movable.length)];
+          }
           return movable[Math.floor(Math.random() * movable.length)];
         }
+        if (power === 'medium' && movable.length > 1 && Math.random() < 0.15) {
+          return movable[Math.floor(Math.random() * movable.length)];
+        }
+
+        const aiCfg = FALCON_STUDIO_CONFIG.botAI || {};
+        const isHard = power === 'hard';
+        const isThreatened = (trackIdx) => {
+          if (trackIdx < 0 || LUDO_SAFE_INDICES.has(trackIdx)) return false;
+          return this.players.some(op => op.houseId !== player.houseId && op.tokens.some(opP => {
+            const opT = this.getTrackIndex(op.houseId, opP);
+            if (opT < 0) return false;
+            const d = (trackIdx - opT + 52) % 52;
+            return d >= 1 && d <= 6;
+          }));
+        };
+
         let bestIdx = movable[0];
-        let bestScore = -999;
+        let bestScore = -1e9;
         movable.forEach(tIdx => {
           const prog = player.tokens[tIdx];
-          let score = prog * 0.5;
+          let score = prog * (isHard ? 1.1 : 0.5);
           if (prog === -1 && roll === 6) {
-            score = aiCfg.deploySixWeight * dir.aggressionMult;
+            score = isHard ? 105 : (Number(aiCfg.deploySixWeight) || 85);
           } else {
             const nextProg = prog + roll;
             const curTrack = this.getTrackIndex(player.houseId, prog);
             const nextTrack = this.getTrackIndex(player.houseId, nextProg);
-            if (nextProg === 56) score += aiCfg.homeWeight * dir.aggressionMult;
-            else if (nextProg >= 51) score += (aiCfg.homeSprintBias || 65) * dir.aggressionMult;
+            if (nextProg === 56) score += isHard ? 240 : (Number(aiCfg.homeWeight) || 110);
+            else if (nextProg >= 51) score += isHard ? 130 : (Number(aiCfg.homeSprintBias) || 65);
 
-            if (curTrack >= 0 && !LUDO_SAFE_INDICES.has(curTrack)) {
-              const threatened = this.players.some(op => op.houseId !== player.houseId && op.tokens.some(opP => {
-                const opT = this.getTrackIndex(op.houseId, opP);
-                return opT >= 0 && ((curTrack - opT + 52) % 52) >= 1 && ((curTrack - opT + 52) % 52) <= 6;
-              }));
-              if (threatened) score += 75 * dir.sharpness;
+            if (curTrack >= 0 && isThreatened(curTrack)) {
+              score += isHard ? 145 : 60;
             }
-
             if (nextTrack >= 0) {
               if (LUDO_SAFE_INDICES.has(nextTrack)) {
-                score += aiCfg.safeStarWeight;
+                score += isHard ? 95 : (Number(aiCfg.safeStarWeight) || 60);
               } else {
-                const hits = this.players.some(op => op.houseId !== player.houseId && op.tokens.some(opP => this.getTrackIndex(op.houseId, opP) === nextTrack));
-                if (hits) score += aiCfg.captureWeight * dir.aggressionMult;
-                const inDanger = this.players.some(op => op.houseId !== player.houseId && op.tokens.some(opP => {
-                  const opT = this.getTrackIndex(op.houseId, opP);
-                  return opT >= 0 && ((nextTrack - opT + 52) % 52) >= 1 && ((nextTrack - opT + 52) % 52) <= 6;
-                }));
-                if (inDanger) score -= aiCfg.threatPenalty * dir.sharpness;
+                const hitVictim = this.players.find(op => op.houseId !== player.houseId && op.tokens.some(opP => this.getTrackIndex(op.houseId, opP) === nextTrack));
+                if (hitVictim) {
+                  const maxVicProg = Math.max(...hitVictim.tokens.map(p => (p >= 0 && p <= 50) ? p : 0));
+                  score += isHard ? (200 + maxVicProg * 1.5) : (Number(aiCfg.captureWeight) || 120);
+                }
+                if (isThreatened(nextTrack)) {
+                  score -= isHard ? (135 + prog * 1.2) : (Number(aiCfg.threatPenalty) || 65);
+                }
               }
             }
           }
@@ -13563,6 +13113,15 @@
         const cur = this.players[this.turnIdx];
         const roll = this.diceVal;
         if (!cur || !this.getMovableTokens(cur, roll).includes(tokenIdx)) return;
+        if (!fromAuthority && this.moveReadyAt && Date.now() < this.moveReadyAt) {
+          if (this.pendingMoveTimer) clearTimeout(this.pendingMoveTimer);
+          const rem = Math.max(0, this.moveReadyAt - Date.now());
+          this.pendingMoveTimer = setTimeout(() => { this.pendingMoveTimer = null; this.moveToken(tokenIdx, true); }, rem);
+          return;
+        }
+        if (this.postRollTimer) { clearTimeout(this.postRollTimer); this.postRollTimer = null; }
+        if (this.pendingMoveTimer) { clearTimeout(this.pendingMoveTimer); this.pendingMoveTimer = null; }
+        this.moveReadyAt = 0;
 
         if (this.isOnline && !online.isHost && !fromAuthority) {
           if (cur.slotIdx !== this.mySeat) return;
@@ -13695,6 +13254,9 @@
       },
 
       advanceTurn() {
+        if (this.postRollTimer) { clearTimeout(this.postRollTimer); this.postRollTimer = null; }
+        if (this.pendingMoveTimer) { clearTimeout(this.pendingMoveTimer); this.pendingMoveTimer = null; }
+        this.moveReadyAt = 0;
         const total = this.players.length;
         for (let step = 1; step <= total; step++) {
           const nextIdx = (this.turnIdx + step) % total;
@@ -13721,7 +13283,7 @@
         if (this.isOnline && !online.isHost) return;
         const cur = this.players[this.turnIdx];
         if (cur && cur.isBot && this.phase === 'roll') {
-          const delay = Math.max(200, Number(FALCON_STUDIO_CONFIG.botAI.botMoveDelayMs) || state.botSpeed || 650);
+          const delay = Math.max(200, Number(FALCON_STUDIO_CONFIG.botAI.botMoveDelayMs) || 650);
           this.botTimer = setTimeout(() => this.rollDice(true), delay);
         }
       },
@@ -14206,6 +13768,34 @@
         }
       },
 
+      pickBotRoll(player) {
+        const power = getBotPower();
+        const evalPos = (pos, r) => {
+          const d = pos + r;
+          if (d > 100) return -40;
+          if (d === 100) return 1000;
+          const jump = SNAKES_LADDERS_MAP[d];
+          if (jump && jump > d) return d + (jump - d) * 3;
+          if (jump && jump < d) return d - (d - jump) * 3;
+          return d;
+        };
+        if (power === 'easy') {
+          const r1 = cryptoRandomDie();
+          const d1 = player.pos + r1;
+          const j1 = d1 <= 100 ? SNAKES_LADDERS_MAP[d1] : null;
+          if (j1 && j1 - d1 > 20 && Math.random() < 0.35) {
+            return cryptoRandomDie();
+          }
+          return r1;
+        }
+        if (power === 'hard') {
+          const r1 = cryptoRandomDie();
+          const r2 = cryptoRandomDie();
+          return evalPos(player.pos, r1) >= evalPos(player.pos, r2) ? r1 : r2;
+        }
+        return cryptoRandomDie();
+      },
+
       async rollDice(fromAuthority = false, forcedRoll = null) {
         if (this.gameOver || this.animating) return;
         const cur = this.players[this.turnIdx];
@@ -14219,7 +13809,7 @@
 
         this.animating = true;
 
-        const roll = forcedRoll !== null ? forcedRoll : cryptoRandomDie();
+        const roll = forcedRoll !== null ? forcedRoll : (cur.isBot && !this.isOnline ? this.pickBotRoll(cur) : cryptoRandomDie());
         if (this.isOnline && online.isHost && forcedRoll === null) {
           sendOnlineMessage({ type: 'snakes_event', eventId: nextMsgId(), turnIdx: this.turnIdx, roll });
         }
@@ -14297,7 +13887,7 @@
             playerProgress: human ? human.pos / 100 : 0,
             botProgress: cur.pos / 100
           });
-          const pace = Math.max(250, Math.round((Number(sCfg.turnPaceMs) || state.botSpeed || 650) * dir.paceMult));
+          const pace = Math.max(250, Math.round((Number(sCfg.turnPaceMs) || 650) * dir.paceMult));
           this.botTimer = setTimeout(() => this.rollDice(true), pace);
         }
       },
@@ -17725,15 +17315,26 @@
         }, true);
       })();
       // Copy/sync global fallback uses CDN only as last resort; keep winter-home-exact.png included
+      if (typeof syncAudioEngine === 'function') syncAudioEngine();
+      if (typeof syncBotPowerUI === 'function') syncBotPowerUI();
       if (typeof applyFalconUiOverrides === 'function') applyFalconUiOverrides(FALCON_STUDIO_CONFIG);
       const otaPill = document.getElementById('home-ota-version-pill');
       if (otaPill && typeof OTA_CONFIG !== 'undefined') otaPill.textContent = `OTA v${OTA_CONFIG.currentVersion}`;
       if (typeof BingoAuth !== 'undefined' && BingoAuth.isSignedInNonAnonymous()) {
         setTimeout(() => BingoAuth.autoMigrateLocalStats(), 500);
       }
-      if (typeof FalconSocial !== 'undefined') FalconSocial.init();
-      if (typeof FalconNotifications !== 'undefined') FalconNotifications.init();
-      BingoAdMob.init();
+      const _previewAnon = Boolean(window.parent && window.parent !== window) && !(typeof firebase !== 'undefined' && firebase.auth && firebase.auth().currentUser && !firebase.auth().currentUser.isAnonymous);
+      if (typeof FalconSocial !== 'undefined' && !_previewAnon) FalconSocial.init();
+      if (typeof FalconNotifications !== 'undefined') {
+        if (_previewAnon) {
+          FalconNotifications.loadPrefs();
+          FalconNotifications.loadInbox();
+          FalconNotifications.renderSettingsPrefs();
+          FalconNotifications.refreshHomeAlertsStrip();
+        } else {
+          FalconNotifications.init();
+        }
+      }
       setTimeout(() => {
         BingoOtaUpdater.checkForUpdates(false);
       }, 2000);
