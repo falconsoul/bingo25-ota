@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.68",
+      currentVersion: "1.6.69",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -5216,6 +5216,539 @@
       .hv2-game-card { padding: 7px 10px; }
       .hv2-game-ico { width: 48px; height: 42px; }
     }
+
+    /* ==========================================================================
+       SUNSET FAMILY ARCADE — UNIFIED APP-WIDE DESIGN TOKEN SYSTEM (Option 2)
+       ========================================================================== */
+    :root {
+      --fg-bg-top: #4b3178;
+      --fg-bg-mid: #30246b;
+      --fg-bg-bottom: #1e164a;
+      --fg-surface: rgba(42, 33, 94, 0.92);
+      --fg-surface-elevated: rgba(58, 44, 122, 0.96);
+      --fg-gold-border: rgba(246, 198, 92, 0.78);
+      --fg-gold-bright: #fde68a;
+      --fg-gold-grad: linear-gradient(180deg, #ffe680 0%, #f7b733 55%, #de8916 100%);
+      --fg-text-primary: #ffffff;
+      --fg-text-secondary: #e2d9f8;
+      --fg-accent-purple: #8b2fd9;
+      --fg-accent-blue: #2563eb;
+      --fg-accent-green: #10b981;
+      --fg-radius-card: 16px;
+      --fg-radius-pill: 999px;
+      --fg-shadow-card: 0 8px 22px rgba(14, 8, 42, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+
+      /* Harmonize legacy variables onto unified Sunset tokens */
+      --bg-app: linear-gradient(180deg, var(--fg-bg-top) 0%, var(--fg-bg-mid) 46%, var(--fg-bg-bottom) 100%);
+      --bg-elevated: #2a205c;
+      --surface-card: var(--fg-surface);
+      --surface-pill: rgba(58, 44, 122, 0.85);
+      --surface-muted: rgba(34, 25, 76, 0.88);
+      --surface-solid: #2b215e;
+      --border-subtle: rgba(246, 198, 92, 0.42);
+      --text-primary: var(--fg-text-primary);
+      --text-main: var(--fg-text-primary);
+      --text-secondary: var(--fg-text-secondary);
+      --text-muted: #c4b5e8;
+      --accent-primary: #f7b733;
+      --accent-secondary: #38bdf8;
+    }
+
+    /* Hide winter snow canvas when Sunset Family Arcade default has snow disabled */
+    body.winter-no-snow #falcon-winter-fx,
+    body.theme-sunset.winter-no-snow #falcon-winter-fx {
+      display: none !important;
+    }
+
+    body,
+    body.theme-winter,
+    body.theme-sunset,
+    .mobile-shell {
+      background: linear-gradient(180deg, var(--fg-bg-top) 0%, var(--fg-bg-mid) 44%, var(--fg-bg-bottom) 100%) !important;
+      color: var(--fg-text-primary) !important;
+    }
+
+    /* Unified Reusable Pills & Controls */
+    .sf-gold-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border-radius: var(--fg-radius-pill);
+      border: 1.5px solid #fff3c4;
+      background: var(--fg-gold-grad);
+      color: #2b1603;
+      font-family: var(--font-display);
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.78), 0 3px 8px rgba(24, 12, 52, 0.42);
+      transition: transform 0.1s ease;
+    }
+    .sf-gold-pill:active { transform: scale(0.96); }
+    .sf-coral-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border-radius: var(--fg-radius-pill);
+      border: 1.5px solid #fde68a;
+      background: linear-gradient(180deg, #ff9947 0%, #ef6224 100%);
+      color: #ffffff;
+      font-family: var(--font-display);
+      font-weight: 900;
+      cursor: pointer;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), 0 3px 8px rgba(124, 45, 18, 0.45);
+    }
+
+    /* ============ HOME SCREEN (SUNSET FAMILY ARCADE — OPTION 2) ============ */
+    #home-screen.sf-home.active,
+    body.theme-winter #home-screen.sf-home.active,
+    body.theme-sunset #home-screen.sf-home.active {
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: flex-start !important;
+      align-items: stretch !important;
+      gap: 0 !important;
+      width: 100% !important;
+      max-width: 480px !important;
+      margin: 0 auto !important;
+      height: calc(100vh - 64px) !important;
+      height: calc(100dvh - 64px) !important;
+      max-height: calc(100dvh - 64px) !important;
+      padding: 0 0 12px !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      background: linear-gradient(180deg, #51367e 0%, #372874 38%, #21184c 100%) !important;
+      scrollbar-width: none;
+    }
+    #home-screen.sf-home::-webkit-scrollbar { display: none; }
+    #home-screen.sf-home:not(.active) { display: none !important; }
+    #home-screen.sf-home::before,
+    #home-screen.sf-home::after { display: none !important; content: none !important; }
+
+    /* Top Profile Bar */
+    .sf-profile-bar {
+      position: relative;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: calc(7px + env(safe-area-inset-top, 0px)) 8px 6px;
+      background: linear-gradient(180deg, rgba(61, 39, 108, 0.94) 0%, rgba(78, 49, 118, 0.72) 100%);
+      flex-shrink: 0;
+    }
+    .sf-profile-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+      background: rgba(33, 25, 82, 0.72);
+      border: 1px solid rgba(246, 198, 92, 0.55);
+      border-radius: 999px;
+      padding: 3px 9px 3px 3px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .sf-avatar-ring {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sf-ring-svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+    .sf-ring-bg { fill: #1c1b54; stroke: rgba(246, 198, 92, 0.4); stroke-width: 3.5; }
+    .sf-ring-arc { fill: none; stroke: #fde047; stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 131.95; stroke-dashoffset: 131.95; }
+    .sf-avatar-core {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: linear-gradient(180deg, #6ee7b7 0%, #10b981 100%);
+      border: 1.5px solid #fef08a;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.02rem; position: relative; z-index: 2;
+    }
+    .sf-lv-pill {
+      position: absolute; bottom: -4px; left: 50%; transform: translateX(-50%);
+      padding: 0 5px; border-radius: 999px;
+      background: linear-gradient(180deg, #f59e0b, #b45309);
+      border: 1px solid #fef3c7; color: #fff;
+      font-size: 0.46rem; font-weight: 900; line-height: 1.25; z-index: 3; white-space: nowrap;
+    }
+    .sf-profile-meta { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 1px; }
+    .sf-name-row { display: flex; align-items: center; gap: 3px; min-width: 0; }
+    .sf-user-name { font-family: var(--font-display); font-size: 0.68rem; font-weight: 900; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sf-auth-badge, .sf-profile-meta .seat-badge {
+      padding: 0 5px !important; font-size: 0.46rem !important; font-weight: 800 !important;
+      border-radius: 999px !important; background: #2563eb !important; color: #fff !important;
+      border: 1px solid rgba(191, 219, 254, 0.7) !important; flex-shrink: 0;
+    }
+    .sf-streak-sub { font-size: 0.49rem; font-weight: 700; color: #fde68a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sf-xp-track { width: 100%; max-width: 78px; height: 4px; border-radius: 999px; background: rgba(15, 23, 42, 0.68); overflow: hidden; }
+    .sf-xp-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #f59e0b, #fef08a); }
+
+    .sf-top-right { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
+    .sf-curr-pill {
+      display: inline-flex; align-items: center; gap: 2px;
+      padding: 2px 3px 2px 2px; border-radius: 999px;
+      background: rgba(24, 17, 64, 0.85);
+      border: 1px solid rgba(246, 198, 92, 0.42);
+      font-size: 0.52rem; font-weight: 900; color: #fff;
+      cursor: pointer; white-space: nowrap; font-variant-numeric: tabular-nums;
+    }
+    .sf-curr-ico { width: 13px; height: 13px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.52rem; font-weight: 900; }
+    .sf-curr-ico.is-coin { background: linear-gradient(180deg, #fde047, #d97706); color: #78350f; }
+    .sf-curr-ico.is-gem { background: linear-gradient(180deg, #e879f9, #9333ea); color: #fff; font-size: 0.46rem; }
+    .sf-curr-ico.is-star { background: linear-gradient(180deg, #fef08a, #ca8a04); color: #713f12; font-size: 0.5rem; }
+    .sf-plus { width: 11px; height: 11px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.55rem; font-weight: 900; color: #fff; line-height: 1; }
+    .sf-plus.is-green { background: #22c55e; }
+    .sf-plus.is-purple { background: #a855f7; }
+    .sf-bell-btn {
+      position: relative; width: 24px; height: 24px; border: none; background: transparent;
+      color: #fbbf24; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
+    }
+    .sf-bell-btn svg { width: 18px; height: 18px; }
+    .sf-notif-dot {
+      position: absolute; top: -1px; right: -2px; min-width: 12px; height: 12px; padding: 0 2px;
+      border-radius: 999px; background: #ef4444; border: 1.5px solid #2d2063; color: #fff;
+      font-size: 0.46rem; font-weight: 900; display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    /* Hero Sunset Zone */
+    .sf-hero-zone {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 6px 10px 10px;
+      min-height: 128px;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .sf-hero-bg {
+      position: absolute;
+      inset: 0 0 auto 0;
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      object-position: center 40%;
+      pointer-events: none;
+      z-index: 0;
+      -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,1) 66%, rgba(0,0,0,0) 100%);
+      mask-image: linear-gradient(180deg, rgba(0,0,0,1) 66%, rgba(0,0,0,0) 100%);
+    }
+    .sf-crest-wrap { position: relative; z-index: 2; display: flex; justify-content: center; align-items: center; }
+    .sf-crest-img { width: min(192px, 53vw); height: auto; display: block; filter: drop-shadow(0 6px 14px rgba(34, 15, 68, 0.55)); }
+    .sf-resume-btn, .sf-ota-btn {
+      position: relative; z-index: 4; margin-top: 4px; width: 100%;
+      padding: 5px 12px; border-radius: 999px; border: 1.5px solid #fef3c7;
+      background: var(--fg-gold-grad); color: #2b1603; font-size: 0.68rem; font-weight: 900; cursor: pointer;
+    }
+
+    /* Main Content Stack */
+    .sf-stack {
+      position: relative; z-index: 4;
+      display: flex; flex-direction: column; gap: 8px;
+      padding: 0 10px;
+    }
+
+    /* Weekend Blitz Rainbow Banner */
+    #home-live-event-banner.sf-blitz-card,
+    body.theme-winter #home-live-event-banner.sf-blitz-card {
+      display: flex !important;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 10px !important;
+      min-height: 54px !important;
+      border-radius: 14px !important;
+      border: 1.5px solid #fde047 !important;
+      background: linear-gradient(100deg, #ff7058 0%, #f59e0b 48%, #4fd1c5 100%) !important;
+      box-shadow: 0 5px 16px rgba(17, 10, 48, 0.42), inset 0 1px 0 rgba(255,255,255,0.45) !important;
+      cursor: pointer;
+    }
+    .sf-blitz-left { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
+    .sf-blitz-title-row {
+      display: flex; align-items: center; gap: 3px;
+      font-family: var(--font-display); font-size: 0.64rem; font-weight: 900; color: #fff;
+      text-shadow: 0 1px 3px rgba(56, 20, 10, 0.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .sf-blitz-rules { font-size: 0.52rem; color: #fffbeb; font-weight: 700; }
+    .sf-blitz-chips { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; }
+    .sf-chip-xp, .sf-chip-lb {
+      display: inline-flex; align-items: center; gap: 2px;
+      padding: 1.5px 6px; border-radius: 999px; font-size: 0.50rem; font-weight: 900;
+      background: rgba(68, 32, 16, 0.72); border: 1px solid rgba(254, 243, 199, 0.5);
+      color: #fef3c7; white-space: nowrap;
+    }
+    .sf-blitz-actions { display: flex; flex-direction: column; gap: 3px; flex-shrink: 0; }
+    .sf-play-event-btn { padding: 6px 10px; font-size: 0.62rem; }
+    .sf-gift-sm { padding: 3px 7px; font-size: 0.54rem; }
+
+    /* Daily Quests Card */
+    .sf-quests-card {
+      background: linear-gradient(180deg, rgba(46, 39, 107, 0.96) 0%, rgba(33, 27, 82, 0.98) 100%);
+      border: 2px solid #eab349;
+      border-radius: 16px;
+      padding: 8px 10px;
+      box-shadow: var(--fg-shadow-card);
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .sf-quests-top { display: flex; align-items: center; gap: 8px; }
+    .sf-quest-chest-img { width: 42px; height: 37px; object-fit: contain; flex-shrink: 0; filter: drop-shadow(0 3px 7px rgba(245, 158, 11, 0.4)); }
+    .sf-quest-prog-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .sf-quest-heading { font-family: var(--font-display); font-size: 0.72rem; font-weight: 900; color: #fff; letter-spacing: 0.01em; }
+    .sf-quest-sub { font-size: 0.56rem; font-weight: 700; color: var(--fg-text-secondary); }
+    .sf-quest-bar-track { width: 100%; height: 7px; border-radius: 999px; background: rgba(18, 14, 52, 0.85); border: 1px solid rgba(196, 181, 232, 0.25); overflow: hidden; margin-top: 2px; }
+    .sf-quest-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #4ade80, #22c55e); transition: width 260ms ease; }
+    .sf-open-chest-btn { padding: 6px 10px; font-size: 0.62rem; }
+    .sf-open-chest-btn.ready { animation: pulseGlow 1.5s ease-in-out infinite; }
+    .sf-quest-pills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+    .sf-qpill {
+      display: flex; align-items: center; justify-content: center; gap: 2px;
+      padding: 4px 4px; border-radius: 999px;
+      background: rgba(24, 19, 64, 0.88);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      font-size: 0.48rem; font-weight: 800; color: #e2d9f8;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .sf-qpill.done { background: rgba(16, 185, 129, 0.26); border-color: rgba(74, 222, 128, 0.72); color: #dcfce7; }
+
+    /* 3 Bold Vertical Game Cards (Option 2 Side-by-Side) */
+    .sf-games-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .sf-game-card,
+    body.theme-winter #home-card-bingo.sf-game-card,
+    body.theme-winter #home-card-ludo.sf-game-card,
+    body.theme-winter #home-card-snakes.sf-game-card {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 4px !important;
+      padding: 8px 5px 8px !important;
+      min-height: 152px !important;
+      border-radius: 16px !important;
+      border: 2px solid #f7ca63 !important;
+      cursor: pointer !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 6px 16px rgba(14, 8, 42, 0.45) !important;
+      transition: transform 0.12s ease !important;
+      text-align: center !important;
+    }
+    .sf-game-card:active { transform: scale(0.97); }
+    .sf-game-card.is-bingo, body.theme-winter #home-card-bingo.sf-game-card {
+      background: linear-gradient(180deg, #9d2be0 0%, #711cb3 62%, #55148a 100%) !important;
+    }
+    .sf-game-card.is-ludo, body.theme-winter #home-card-ludo.sf-game-card {
+      background: linear-gradient(180deg, #217ce8 0%, #1659bc 62%, #103f8e 100%) !important;
+    }
+    .sf-game-card.is-snakes, body.theme-winter #home-card-snakes.sf-game-card {
+      background: linear-gradient(180deg, #16a34a 0%, #0e7c47 62%, #0a5832 100%) !important;
+    }
+    .sf-game-title {
+      font-family: var(--font-display);
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #fff;
+      line-height: 1.05;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.4);
+      white-space: nowrap;
+    }
+    .sf-game-title.is-snakes-t { font-size: 0.64rem; white-space: normal; line-height: 1.02; }
+    .sf-game-ico {
+      width: 100%;
+      max-width: 82px;
+      height: 60px;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.35));
+    }
+    .sf-game-sub {
+      font-size: 0.46rem;
+      font-weight: 700;
+      line-height: 1.2;
+      color: rgba(255, 255, 255, 0.94);
+    }
+    .sf-card-play { width: 100%; padding: 4px 4px; font-size: 0.56rem; }
+
+    /* Quick Mini-Games Row */
+    .sf-mini-section { display: flex; flex-direction: column; gap: 5px; }
+    .sf-mini-heading { font-family: var(--font-display); font-size: 0.60rem; font-weight: 900; color: #fef3c7; letter-spacing: 0.04em; padding-left: 2px; }
+    .sf-mini-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .sf-mini-pill {
+      display: flex; align-items: center; gap: 5px;
+      padding: 4px 6px 4px 4px; border-radius: 14px;
+      border: 1.5px solid #fde68a;
+      cursor: pointer; text-align: left;
+      box-shadow: 0 4px 12px rgba(14, 8, 42, 0.36);
+      transition: transform 0.1s ease;
+    }
+    .sf-mini-pill:active { transform: scale(0.97); }
+    .sf-mini-pill.is-carrom { background: linear-gradient(95deg, #f59e0b 0%, #fb7185 100%); }
+    .sf-mini-pill.is-tambola { background: linear-gradient(95deg, #06b6d4 0%, #7c3aed 100%); }
+    .sf-mini-ico { width: 42px; height: 32px; border-radius: 8px; object-fit: cover; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.45); }
+    .sf-mini-name { flex: 1; min-width: 0; font-family: var(--font-display); font-size: 0.62rem; font-weight: 900; color: #fff; line-height: 1.05; text-shadow: 0 1px 3px rgba(0,0,0,0.4); }
+    .sf-mini-play { padding: 4px 6px; border-radius: 999px; background: rgba(255,255,255,0.26); border: 1px solid rgba(255,255,255,0.65); color: #fff; font-size: 0.50rem; font-weight: 900; white-space: nowrap; flex-shrink: 0; }
+
+    /* Join Private Room Bar */
+    .sf-join-bar {
+      display: flex; align-items: center; gap: 6px;
+      padding: 6px 7px 6px 11px; border-radius: 999px;
+      background: rgba(34, 27, 84, 0.94);
+      border: 1.5px solid rgba(246, 198, 92, 0.45);
+      box-shadow: var(--fg-shadow-card);
+    }
+    .sf-join-label { font-family: var(--font-display); font-size: 0.58rem; font-weight: 900; color: #f8fafc; white-space: nowrap; flex-shrink: 0; }
+    .sf-join-input-wrap {
+      flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px;
+      padding: 4px 8px; border-radius: 999px;
+      background: rgba(18, 13, 52, 0.9); border: 1px solid rgba(196, 181, 232, 0.28);
+    }
+    .sf-key-ico { width: 12px; height: 12px; color: #fde047; flex-shrink: 0; }
+    .sf-join-input { width: 100%; min-width: 0; border: none; background: transparent; color: #fff; font-size: 0.58rem; font-weight: 800; outline: none; padding: 0; }
+    .sf-join-input::placeholder { color: #a79bc9; }
+    .sf-join-btn { padding: 5px 12px; font-size: 0.60rem; }
+
+    /* Bottom Navigation Dock — Illuminated Golden Active Tab */
+    #falcon-bottom-nav {
+      height: 64px !important;
+      background: linear-gradient(180deg, rgba(45, 36, 102, 0.97) 0%, rgba(28, 21, 70, 0.99) 100%) !important;
+      border-top: 1.5px solid rgba(246, 198, 92, 0.48) !important;
+      padding: 0 6px calc(2px + env(safe-area-inset-bottom, 0px)) !important;
+      box-shadow: 0 -8px 24px rgba(14, 8, 42, 0.52) !important;
+    }
+    #falcon-bottom-nav .falcon-bnav-btn {
+      color: #c4b5e8 !important;
+      border-radius: 14px 14px 0 0 !important;
+      height: 100% !important;
+    }
+    #falcon-bottom-nav .falcon-bnav-btn.is-active {
+      background: linear-gradient(180deg, #ffe680 0%, #f59e0b 100%) !important;
+      border-top: 2px solid #fffbeb !important;
+      color: #361904 !important;
+      box-shadow: 0 -4px 14px rgba(251, 191, 36, 0.35) !important;
+    }
+    #falcon-bottom-nav .falcon-bnav-btn.is-active svg {
+      color: #361904 !important;
+      stroke: #361904 !important;
+      filter: none !important;
+    }
+    #social-modal.full-tab-page.visible {
+      bottom: 64px !important;
+      z-index: 50 !important;
+    }
+
+    /* ============ UNIFIED APP-WIDE SUNSET THEME ACROSS ALL SCREENS ============ */
+    #match-setup-screen,
+    #game-screen {
+      background: linear-gradient(180deg, var(--fg-bg-top) 0%, var(--fg-bg-mid) 46%, var(--fg-bg-bottom) 100%) !important;
+    }
+    #ludo-screen {
+      background: radial-gradient(circle at 50% 42%, #2b6ec7 0%, #1d3580 54%, #1a164a 100%) !important;
+    }
+    #snakes-screen {
+      background: radial-gradient(circle at 50% 42%, #13795b 0%, #1b3d66 56%, #1b1748 100%) !important;
+    }
+    .mobile-hud,
+    .minimal-game-hud {
+      background: rgba(39, 30, 88, 0.92) !important;
+      border: 1.25px solid var(--fg-gold-border) !important;
+      border-radius: var(--fg-radius-card) !important;
+      box-shadow: var(--fg-shadow-card) !important;
+    }
+    .modal-backdrop.full-tab-page,
+    .modal-backdrop.full-tab-page.visible,
+    body.theme-winter .modal-backdrop.full-tab-page.visible {
+      background: linear-gradient(180deg, var(--fg-bg-top) 0%, var(--fg-bg-mid) 46%, var(--fg-bg-bottom) 100%) !important;
+    }
+    .modal-backdrop > .bottom-sheet {
+      background: linear-gradient(180deg, rgba(48, 36, 108, 0.98) 0%, rgba(28, 21, 70, 0.99) 100%) !important;
+      border: 1.5px solid var(--fg-gold-border) !important;
+      color: var(--fg-text-primary) !important;
+      box-shadow: var(--fg-shadow-card) !important;
+    }
+    .modal-backdrop.full-tab-page > .bottom-sheet {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+    .setup-card,
+    .settings-card-box,
+    .terms-spotlight,
+    .terms-section,
+    .social-card,
+    .lb-row,
+    .notif-item,
+    .rival-dock,
+    .caller-strip,
+    .thumb-dock {
+      background: var(--fg-surface) !important;
+      border-color: var(--fg-gold-border) !important;
+      border-radius: var(--fg-radius-card) !important;
+      box-shadow: var(--fg-shadow-card) !important;
+    }
+    .btn-primary,
+    .btn-amber {
+      background: var(--fg-gold-grad) !important;
+      color: #2b1603 !important;
+      border-color: #fef3c7 !important;
+    }
+    .modal-title { color: #ffffff !important; }
+    .close-btn {
+      background: rgba(58, 44, 122, 0.9) !important;
+      border: 1px solid var(--fg-gold-border) !important;
+      color: #fde68a !important;
+    }
+    .setup-mode-tab.active,
+    .setup-count-btn.active {
+      background: var(--fg-gold-grad) !important;
+      color: #2b1603 !important;
+      border-color: #fef3c7 !important;
+    }
+
+    /* Mini-game modals */
+    .sf-mini-sheet { max-width: 340px !important; text-align: center; }
+    .sf-mini-hud {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.72rem; color: var(--fg-text-secondary);
+      padding: 6px 10px; border-radius: 10px; background: rgba(20, 14, 52, 0.72);
+      border: 1px solid rgba(246, 198, 92, 0.35); margin-bottom: 8px;
+    }
+    .sf-carrom-canvas {
+      width: 100%; max-width: 270px; height: auto; aspect-ratio: 1;
+      border-radius: 14px; border: 4px solid #b45309; background: #fef3c7;
+      margin: 0 auto 8px; display: block;
+    }
+    .sf-mini-controls { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+    .sf-tambola-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px;
+      padding: 10px; border-radius: 14px;
+      background: linear-gradient(180deg, rgba(254, 243, 199, 0.14), rgba(24, 17, 64, 0.85));
+      border: 1.5px solid var(--fg-gold-border); margin-bottom: 8px;
+    }
+    .sf-t-cell {
+      padding: 12px 6px; border-radius: 10px; font-family: var(--font-display); font-size: 1.1rem; font-weight: 900;
+      background: rgba(58, 44, 122, 0.9); border: 1.5px solid rgba(246, 198, 92, 0.45);
+      color: #fff; cursor: pointer;
+    }
+    .sf-t-cell.called { border-color: #38bdf8; box-shadow: 0 0 10px rgba(56, 189, 248, 0.55); }
+    .sf-t-cell.daubed { background: linear-gradient(180deg, #4ade80, #16a34a); border-color: #dcfce7; color: #052e16; }
+
+    @media (min-height: 820px) {
+      .sf-hero-zone { min-height: 150px; }
+      .sf-crest-img { width: min(210px, 56vw); }
+      .sf-game-card { min-height: 164px !important; }
+    }
   </style>
 </head>
 <body>
@@ -5226,149 +5759,154 @@
     <!-- ========================================================================
          HOME SCREEN / MAIN MENU (#home-screen)
          ======================================================================== -->
-    <section id="home-screen" class="app-screen active home-screen" aria-label="Home Menu">
-      <!-- Top Profile Bar -->
-      <div class="hv2-profile-bar" data-ui-key="home.profileBar">
-        <button type="button" id="home-profile-bar" class="hv2-profile-left" onclick="openHomeProfileAction()" aria-label="Open Player Profile">
-          <div class="hv2-avatar-ring">
-            <svg class="hv2-ring-svg" viewBox="0 0 48 48" aria-hidden="true">
-              <circle class="hv2-ring-bg" cx="24" cy="24" r="21"></circle>
-              <circle id="home-xp-ring-arc" class="hv2-ring-arc" cx="24" cy="24" r="21"></circle>
+    <section id="home-screen" class="app-screen active home-screen sf-home" aria-label="Home Menu">
+      <!-- Top Profile Bar + Currency Pills + Notification Bell -->
+      <div class="sf-profile-bar" data-ui-key="home.profileBar">
+        <button type="button" id="home-profile-bar" class="sf-profile-left" onclick="openHomeProfileAction()" aria-label="Open Player Profile">
+          <div class="sf-avatar-ring">
+            <svg class="sf-ring-svg" viewBox="0 0 48 48" aria-hidden="true">
+              <circle class="sf-ring-bg" cx="24" cy="24" r="21"></circle>
+              <circle id="home-xp-ring-arc" class="sf-ring-arc" cx="24" cy="24" r="21"></circle>
             </svg>
-            <div id="home-avatar" class="hv2-avatar-core">🚀</div>
+            <div id="home-avatar" class="sf-avatar-core">🚀</div>
+            <span id="home-xp-level" class="sf-lv-pill">Lv.1</span>
           </div>
-          <div class="hv2-profile-meta">
-            <div class="hv2-name-row">
-              <span id="home-user-name" class="hv2-user-name">Player 1</span>
-              <span id="home-auth-badge" class="hv2-auth-badge">Guest</span>
+          <div class="sf-profile-meta">
+            <div class="sf-name-row">
+              <span id="home-user-name" class="sf-user-name">Player 1</span>
+              <span id="home-auth-badge" class="sf-auth-badge">Guest</span>
             </div>
-            <div class="hv2-level-row">
-              <span id="home-xp-level" class="hv2-xp-level">Lv.1</span>
-              <div class="hv2-xp-track"><div id="home-xp-fill" class="hv2-xp-fill" style="width:0%"></div></div>
-            </div>
-            <span id="home-win-streak" role="link" tabindex="0" onclick="event.stopPropagation(); openStatsSheet()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();openStatsSheet();}" class="hv2-streak-sub">0 Streak • 0 Wins</span>
+            <span id="home-win-streak" role="link" tabindex="0" onclick="event.stopPropagation(); openStatsSheet()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();openStatsSheet();}" class="sf-streak-sub">🔥 0 Streak • 0 Wins</span>
+            <div class="sf-xp-track"><div id="home-xp-fill" class="sf-xp-fill" style="width:0%"></div></div>
           </div>
         </button>
 
-        <div class="hv2-profile-right">
-          <button type="button" id="home-notif-btn" class="hv2-bell-btn" onclick="event.stopPropagation(); FalconNotifications.openCenter()" title="Notifications" aria-label="Notifications">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 22a2.2 2.2 0 0 0 2.2-2h-4.4A2.2 2.2 0 0 0 12 22zm7-6v-5a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2z"/></svg>
-            <span id="home-notif-badge" class="hv2-notif-dot" style="display:none;">0</span>
-          </button>
-          <div class="hv2-currency-row">
-            <div class="hv2-curr-pill" title="Store Coins" onclick="FalconNavStack.openTab('store')">
-              <svg viewBox="0 0 24 24" class="hv2-coin-ico" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f59e0b" stroke="#fde68a" stroke-width="2"/><text x="12" y="16" text-anchor="middle" font-size="11" font-weight="900" fill="#78350f">¢</text></svg>
-              <span id="home-coins-val">0</span>
-            </div>
-            <div class="hv2-curr-pill" title="Gems" onclick="FalconNavStack.openTab('store')">
-              <svg viewBox="0 0 24 24" class="hv2-gem-ico" aria-hidden="true"><polygon points="12 2 21 9 12 22 3 9" fill="#c084fc" stroke="#f3e8ff" stroke-width="1.4"/><polygon points="12 2 16 9 12 22 8 9" fill="#a855f7" opacity="0.7"/></svg>
-              <span id="home-gems-val">0</span>
-            </div>
+        <div class="sf-top-right">
+          <div class="sf-curr-pill" onclick="FalconNavStack.openTab('store')" title="Coins">
+            <span class="sf-curr-ico is-coin">¢</span>
+            <span id="home-coins-val">0</span>
+            <span class="sf-plus is-green">+</span>
           </div>
+          <div class="sf-curr-pill" onclick="FalconNavStack.openTab('store')" title="Gems">
+            <span class="sf-curr-ico is-gem">◆</span>
+            <span id="home-gems-val">0</span>
+            <span class="sf-plus is-purple">+</span>
+          </div>
+          <div class="sf-curr-pill" onclick="openStatsSheet()" title="XP Stars">
+            <span class="sf-curr-ico is-star">★</span>
+            <span id="home-stars-val">0</span>
+            <span class="sf-plus is-green">+</span>
+          </div>
+          <button type="button" id="home-notif-btn" class="sf-bell-btn" onclick="event.stopPropagation(); FalconNotifications.openCenter()" title="Notifications" aria-label="Notifications">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 22a2.2 2.2 0 0 0 2.2-2h-4.4A2.2 2.2 0 0 0 12 22zm7-6v-5a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2z"/></svg>
+            <span id="home-notif-badge" class="sf-notif-dot" style="display:none;">0</span>
+          </button>
         </div>
       </div>
 
-      <!-- Festive Header Backdrop + Winter Festival Ribbon + Hero Crest -->
-      <div class="hv2-hero-zone" data-ui-key="home.emblemCard">
-        <img id="winter-home-art-bg" src="assets/banner-winter-bells.png" alt="" aria-hidden="true" class="hv2-winter-banner-bg" />
-        <div id="home-event-status-pill" data-ui-key="home.eventStatusPill" class="hv2-winter-ribbon">❄ WINTER FESTIVAL • ACTIVE ❄</div>
-        <div class="hv2-crest-wrap">
-          <div class="hv2-crest-glow" aria-hidden="true"></div>
-          <span class="hv2-spark s1" aria-hidden="true"></span>
-          <span class="hv2-spark s2" aria-hidden="true"></span>
-          <span class="hv2-spark s3" aria-hidden="true"></span>
-          <img src="assets/hero-falcon-crest.png" data-ui-key="home.emblemLogo" alt="Falcon Games" class="hv2-crest-img" />
+      <!-- Sunset Sky Backdrop + Crowned Golden Falcon Emblem -->
+      <div class="sf-hero-zone" data-ui-key="home.emblemCard">
+        <img id="sunset-home-art-bg" src="assets/sunset-hero-bg.png" alt="" aria-hidden="true" class="sf-hero-bg" />
+        <img id="winter-home-art-bg" src="assets/sunset-hero-bg.png" alt="" aria-hidden="true" style="display:none !important;" />
+        <div id="home-event-status-pill" data-ui-key="home.eventStatusPill" style="display:none;"></div>
+        <div class="sf-crest-wrap">
+          <img src="assets/sunset-falcon-crest.png" data-ui-key="home.emblemLogo" alt="Falcon Games" class="sf-crest-img" />
         </div>
-        <button type="button" id="home-resume-btn" onclick="resumeSavedMatchFromHome()" class="hv2-resume-btn" style="display:none;">
+        <button type="button" id="home-resume-btn" onclick="resumeSavedMatchFromHome()" class="sf-resume-btn" style="display:none;">
           Resume Saved Match
         </button>
-        <button type="button" id="home-ota-banner" onclick="BingoOtaUpdater.applyPendingUpdate()" class="hv2-ota-btn" style="display:none;">
+        <button type="button" id="home-ota-banner" onclick="BingoOtaUpdater.applyPendingUpdate()" class="sf-ota-btn" style="display:none;">
           <span id="home-ota-banner-text">Update ready — Tap to reload</span>
           <span>↻</span>
         </button>
       </div>
 
-      <!-- Main Spacious Cards Stack -->
-      <div class="hv2-cards-stack">
+      <!-- Main Sunset Family Arcade Stack -->
+      <div class="sf-stack">
         <!-- Weekend Blitz Live Event Banner -->
-        <div id="home-live-event-banner" data-ui-key="home.liveEventBanner" class="hv2-blitz-card" onclick="FalconNotifications.openActiveEvent()">
-          <img src="assets/card-weekend-blitz.png" alt="" aria-hidden="true" class="hv2-blitz-bg" />
-          <div class="hv2-blitz-inner">
-            <div class="hv2-blitz-left">
-              <div class="hv2-blitz-title-row">
-                <span id="home-event-title">WEEKEND BLITZ</span>
-                <span class="hv2-blitz-dot">•</span>
-                <span id="home-event-sub">LUDO LIVE NOW</span>
-              </div>
-              <div id="home-event-rules" style="display:none;" class="hv2-blitz-rules"></div>
-              <div class="hv2-blitz-chips">
-                <span class="hv2-chip-xp">★ <span id="home-event-mult">+2x XP</span></span>
-                <span class="hv2-chip-lb" onclick="event.stopPropagation(); FalconNavStack.openTab('leaderboard');">🏆 LIVE LEADERBOARD</span>
-              </div>
-              <span id="home-event-badge" style="display:none;">LIVE EVENT</span>
+        <div id="home-live-event-banner" data-ui-key="home.liveEventBanner" class="sf-blitz-card" onclick="FalconNotifications.openActiveEvent()">
+          <div class="sf-blitz-left">
+            <div class="sf-blitz-title-row">
+              <span id="home-event-title">WEEKEND BLITZ</span>
+              <span>•</span>
+              <span id="home-event-sub">LUDO LIVE NOW!</span>
             </div>
-            <div class="hv2-blitz-actions" onclick="event.stopPropagation();">
-              <button type="button" id="home-event-gift-btn" onclick="FalconNotifications.claimActiveEventGift()" class="hv2-gold-pill hv2-gift-sm" style="display:none;">Claim Gift</button>
-              <button type="button" id="home-event-play-btn" onclick="FalconNotifications.openActiveEvent()" class="hv2-gold-pill hv2-play-event-btn">▶ PLAY EVENT</button>
+            <div id="home-event-rules" style="display:none;" class="sf-blitz-rules"></div>
+            <div class="sf-blitz-chips">
+              <span class="sf-chip-xp">★ <span id="home-event-mult">+2x XP</span></span>
+              <span class="sf-chip-lb" onclick="event.stopPropagation(); FalconNavStack.openTab('leaderboard');">🏆 LIVE LEADERBOARD</span>
             </div>
+            <span id="home-event-badge" style="display:none;">LIVE EVENT</span>
+          </div>
+          <div class="sf-blitz-actions" onclick="event.stopPropagation();">
+            <button type="button" id="home-event-gift-btn" onclick="FalconNotifications.claimActiveEventGift()" class="sf-gold-pill sf-gift-sm" style="display:none;">Claim Gift</button>
+            <button type="button" id="home-event-play-btn" onclick="FalconNotifications.openActiveEvent()" class="sf-gold-pill sf-play-event-btn">PLAY EVENT ▶</button>
           </div>
         </div>
 
-        <!-- Daily Quests & Golden Chest -->
-        <div class="hv2-quests-card" id="daily-quests-card" data-ui-key="home.questsCard">
-          <div class="hv2-quests-top">
-            <img src="assets/chest-golden.png" alt="Daily Quest Chest" class="hv2-quest-chest-img" />
-            <div class="hv2-quest-prog-col">
-              <div class="hv2-quest-prog-label"><span id="daily-quest-count">0/3</span> Quests Done</div>
-              <div class="hv2-quest-bar-track"><div id="daily-chest-fill" class="hv2-quest-bar-fill" style="width:0%"></div></div>
+        <!-- Daily Quests & Chest -->
+        <div class="sf-quests-card" id="daily-quests-card" data-ui-key="home.questsCard">
+          <div class="sf-quests-top">
+            <img src="assets/sunset-chest.png" alt="Daily Quest Chest" class="sf-quest-chest-img" />
+            <div class="sf-quest-prog-col">
+              <div class="sf-quest-heading">DAILY QUESTS &amp; CHEST</div>
+              <div class="sf-quest-sub"><span id="daily-quest-count">0/3</span> Quests Done</div>
+              <div class="sf-quest-bar-track"><div id="daily-chest-fill" class="sf-quest-bar-fill" style="width:0%"></div></div>
             </div>
-            <button type="button" id="daily-claim-btn" onclick="FalconDailyQuests.claimChest()" class="hv2-gold-pill hv2-open-chest-btn">OPEN CHEST</button>
+            <button type="button" id="daily-claim-btn" onclick="FalconDailyQuests.claimChest()" class="sf-coral-pill sf-open-chest-btn">OPEN CHEST!</button>
           </div>
-          <div id="daily-quests-list" class="hv2-quest-pills"></div>
+          <div id="daily-quests-list" class="sf-quest-pills"></div>
         </div>
 
-        <!-- 3 Premium Game Cards -->
-        <button type="button" id="home-card-bingo" data-ui-key="home.cardBingo" onclick="openMatchSetup('local', 'bingo')" class="hv2-game-card is-bingo">
-          <div class="hv2-game-card-inner">
-            <img src="assets/icon-bingo-3d.png" alt="Bingo 25" class="hv2-game-ico" />
-            <div class="hv2-game-copy">
-              <div id="home-card-bingo-title" class="hv2-game-title">BINGO 25</div>
-              <div id="home-card-bingo-sub" class="hv2-game-sub">5×5 Indian Strategy Arcade • 2–5 Players</div>
-            </div>
-            <span class="hv2-gold-pill hv2-play-now-btn">PLAY NOW →</span>
-          </div>
-        </button>
+        <!-- 3 Bold Vertical Game Cards -->
+        <div class="sf-games-grid">
+          <button type="button" id="home-card-bingo" data-ui-key="home.cardBingo" onclick="openMatchSetup('local', 'bingo')" class="sf-game-card is-bingo">
+            <div id="home-card-bingo-title" class="sf-game-title">BINGO 25</div>
+            <img src="assets/sunset-bingo-3d.png" alt="Bingo 25" class="sf-game-ico" />
+            <div id="home-card-bingo-sub" class="sf-game-sub">5×5 Indian Strategy Arcade • 2–5 Players</div>
+            <span class="sf-gold-pill sf-card-play">PLAY NOW →</span>
+          </button>
 
-        <button type="button" id="home-card-ludo" data-ui-key="home.cardLudo" onclick="openMatchSetup('local', 'ludo')" class="hv2-game-card is-ludo">
-          <div class="hv2-game-card-inner">
-            <img src="assets/icon-ludo-3d.png" alt="Ludo" class="hv2-game-ico" />
-            <div class="hv2-game-copy">
-              <div id="home-card-ludo-title" class="hv2-game-title">LUDO</div>
-              <div id="home-card-ludo-sub" class="hv2-game-sub">Classic 4-House Battle • 2–4 Players</div>
-            </div>
-            <span class="hv2-gold-pill hv2-play-now-btn">PLAY NOW →</span>
-          </div>
-        </button>
+          <button type="button" id="home-card-ludo" data-ui-key="home.cardLudo" onclick="openMatchSetup('local', 'ludo')" class="sf-game-card is-ludo">
+            <div id="home-card-ludo-title" class="sf-game-title">LUDO</div>
+            <img src="assets/sunset-ludo-3d.png" alt="Ludo" class="sf-game-ico" />
+            <div id="home-card-ludo-sub" class="sf-game-sub">Classic 4-House Battle • 2–4 Players</div>
+            <span class="sf-gold-pill sf-card-play">PLAY NOW →</span>
+          </button>
 
-        <button type="button" id="home-card-snakes" data-ui-key="home.cardSnakes" onclick="openMatchSetup('local', 'snakes')" class="hv2-game-card is-snakes">
-          <div class="hv2-game-card-inner">
-            <img src="assets/icon-snakes-3d.png" alt="Snakes & Ladders" class="hv2-game-ico" />
-            <div class="hv2-game-copy">
-              <div id="home-card-snakes-title" class="hv2-game-title">SNAKES &amp; LADDERS</div>
-              <div id="home-card-snakes-sub" class="hv2-game-sub">1–100 Climb &amp; Slide Race • 2–4 Players</div>
-            </div>
-            <span class="hv2-gold-pill hv2-play-now-btn">PLAY NOW →</span>
-          </div>
-        </button>
+          <button type="button" id="home-card-snakes" data-ui-key="home.cardSnakes" onclick="openMatchSetup('local', 'snakes')" class="sf-game-card is-snakes">
+            <div id="home-card-snakes-title" class="sf-game-title is-snakes-t">SNAKES &amp; LADDERS</div>
+            <img src="assets/sunset-snakes-3d.png" alt="Snakes & Ladders" class="sf-game-ico" />
+            <div id="home-card-snakes-sub" class="sf-game-sub">1–100 Climb &amp; Slide Race • 2–4 Players</div>
+            <span class="sf-gold-pill sf-card-play">PLAY NOW →</span>
+          </button>
+        </div>
 
-        <!-- Join Room Bar -->
-        <div class="hv2-join-bar" data-ui-key="home.joinBar">
-          <span class="hv2-join-label">JOIN ROOM</span>
-          <div class="hv2-join-input-wrap">
-            <svg class="hv2-key-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M10.85 12.15 19 4m-2 2 2 2m-4 0 2 2"/></svg>
-            <input type="text" id="home-join-code-input" class="hv2-join-input" maxlength="8" placeholder="ENTER 6-CHAR CODE" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')" onkeydown="if(event.key==='Enter') joinOnlineFromHome()" />
+        <!-- Quick Mini-Games Row -->
+        <div class="sf-mini-section" data-ui-key="home.quickMiniGames">
+          <div class="sf-mini-heading">⚡ QUICK MINI-GAMES</div>
+          <div class="sf-mini-row">
+            <button type="button" id="home-mini-carrom" onclick="MiniGames.openCarrom()" class="sf-mini-pill is-carrom">
+              <img src="assets/sunset-carrom-3d.png" alt="Carrom Flick" class="sf-mini-ico" />
+              <span class="sf-mini-name">Carrom<br/>Flick</span>
+              <span class="sf-mini-play">PLAY ▶</span>
+            </button>
+            <button type="button" id="home-mini-tambola" onclick="MiniGames.openTambola()" class="sf-mini-pill is-tambola">
+              <img src="assets/sunset-tambola-3d.png" alt="Tambola Dash" class="sf-mini-ico" />
+              <span class="sf-mini-name">Tambola<br/>Dash</span>
+              <span class="sf-mini-play">PLAY ▶</span>
+            </button>
           </div>
-          <button type="button" onclick="joinOnlineFromHome()" class="hv2-gold-pill hv2-join-btn">JOIN</button>
+        </div>
+
+        <!-- Join Private Room Bar -->
+        <div class="sf-join-bar" data-ui-key="home.joinBar">
+          <span class="sf-join-label">JOIN PRIVATE ROOM</span>
+          <div class="sf-join-input-wrap">
+            <svg class="sf-key-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M10.85 12.15 19 4m-2 2 2 2m-4 0 2 2"/></svg>
+            <input type="text" id="home-join-code-input" class="sf-join-input" maxlength="8" placeholder="ENTER 6-CHAR CODE" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')" onkeydown="if(event.key==='Enter') joinOnlineFromHome()" />
+          </div>
+          <button type="button" onclick="joinOnlineFromHome()" class="sf-gold-pill sf-join-btn">JOIN</button>
         </div>
       </div>
     </section>
@@ -6151,7 +6689,7 @@
         <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
           <div>
             <h2 style="font-family:var(--font-display); font-size:1.15rem;">Falcon Store &amp; Rewards</h2>
-            <p style="font-size:0.7rem; color:var(--text-muted); font-weight:700;">Winter Festival Gifts, Chests &amp; Themes</p>
+            <p style="font-size:0.7rem; color:var(--text-muted); font-weight:700;">Sunset Arcade Gifts &amp; Chests</p>
           </div>
           <button type="button" onclick="FalconNavStack.closeTopModal()" class="close-btn">✕</button>
         </div>
@@ -6162,8 +6700,8 @@
           </div>
           <div id="store-winter-gift-card" data-ui-key="store.giftCard" style="padding:12px; border-radius:14px; background:linear-gradient(135deg, rgba(247,201,82,0.18), rgba(16,45,74,0.9)); border:1.5px solid rgba(247,201,82,0.55); display:flex; align-items:center; justify-content:space-between; gap:10px;">
             <div>
-              <div style="font-size:0.86rem; font-weight:900; color:#fde68a;">Winter Festival Gift</div>
-              <div style="font-size:0.7rem; color:var(--text-secondary);">One-time bonus reward during active Winter Festival</div>
+              <div style="font-size:0.86rem; font-weight:900; color:#fde68a;">Sunset Arcade Gift</div>
+              <div style="font-size:0.7rem; color:var(--text-secondary);">One-time bonus reward during active event</div>
             </div>
             <button type="button" onclick="FalconWinterEvent.claimChest()" class="btn btn-amber" style="padding:7px 12px; font-size:0.74rem; flex-shrink:0;">Open Chest</button>
           </div>
@@ -6230,6 +6768,9 @@
          ======================================================================== -->
     <div id="social-modal" class="modal-backdrop full-tab-page" onclick="if(event.target===this) FalconSocial.close()">
       <div class="bottom-sheet" data-ui-key="friends.page" style="max-height:86vh; display:flex; flex-direction:column;">
+        <div class="modal-header" style="margin-bottom:8px;">
+          <h2 class="modal-title" style="font-family:var(--font-display); font-size:1.15rem;">Friends &amp; Social</h2>
+        </div>
         <div id="social-tabs-bar" data-ui-key="friends.tabsBar" style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:8px;">
           <button type="button" id="social-tab-friends" onclick="FalconSocial.setTab('friends')" class="btn btn-primary" style="padding:7px 6px; font-size:0.74rem;">My Friends <span id="social-friends-tab-badge" class="seat-badge" style="display:none; font-size:0.58rem; padding:1px 5px; margin-left:3px;">0</span></button>
           <button type="button" id="social-tab-requests" onclick="FalconSocial.setTab('requests')" class="btn btn-ghost" style="padding:7px 6px; font-size:0.74rem;">Requests <span id="social-req-tab-badge" class="seat-badge live" style="display:none; font-size:0.58rem; padding:1px 5px; margin-left:3px;">0</span></button>
@@ -6483,6 +7024,52 @@
     <!-- ========================================================================
          RULES SHEET
          ======================================================================== -->
+
+    <!-- ========================================================================
+         QUICK MINI-GAME: CARROM FLICK (#mini-carrom-modal)
+         ======================================================================== -->
+    <div id="mini-carrom-modal" class="modal-backdrop center-modal" role="dialog" aria-modal="true" onclick="if(event.target===this) MiniGames.closeCarrom()">
+      <div class="bottom-sheet sf-mini-sheet">
+        <div class="modal-header">
+          <h2 class="modal-title">Carrom Flick</h2>
+          <button type="button" onclick="MiniGames.closeCarrom()" class="close-btn">✕</button>
+        </div>
+        <div class="sf-mini-hud">
+          <span>Shots: <strong id="carrom-shots">5</strong></span>
+          <span>Pocketed: <strong id="carrom-score">0</strong>/6</span>
+          <span id="carrom-status" style="color:var(--fg-gold-bright);">Aim &amp; Flick!</span>
+        </div>
+        <canvas id="carrom-canvas" width="280" height="280" class="sf-carrom-canvas"></canvas>
+        <div class="sf-mini-controls">
+          <label style="font-size:0.68rem; font-weight:800; color:var(--fg-text-secondary);">Angle</label>
+          <input type="range" id="carrom-angle" min="-55" max="55" value="0" style="flex:1; accent-color:#fbbf24;" oninput="MiniGames.drawCarrom()" />
+          <button type="button" id="carrom-flick-btn" class="sf-gold-pill sf-play-event-btn" onclick="MiniGames.flickCarrom()">FLICK!</button>
+          <button type="button" class="btn btn-ghost" style="padding:5px 10px; font-size:0.68rem;" onclick="MiniGames.resetCarrom()">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================
+         QUICK MINI-GAME: TAMBOLA DASH (#mini-tambola-modal)
+         ======================================================================== -->
+    <div id="mini-tambola-modal" class="modal-backdrop center-modal" role="dialog" aria-modal="true" onclick="if(event.target===this) MiniGames.closeTambola()">
+      <div class="bottom-sheet sf-mini-sheet">
+        <div class="modal-header">
+          <h2 class="modal-title">Tambola Dash</h2>
+          <button type="button" onclick="MiniGames.closeTambola()" class="close-btn">✕</button>
+        </div>
+        <div class="sf-mini-hud">
+          <span>Called: <strong id="tambola-ball">--</strong></span>
+          <span>Matched: <strong id="tambola-score">0</strong>/9</span>
+          <span id="tambola-status" style="color:var(--fg-gold-bright);">Tap Next Ball!</span>
+        </div>
+        <div id="tambola-grid" class="sf-tambola-grid"></div>
+        <div class="sf-mini-controls" style="justify-content:center;">
+          <button type="button" id="tambola-call-btn" class="sf-gold-pill sf-play-event-btn" onclick="MiniGames.callTambola()">CALL BALL ▶</button>
+          <button type="button" class="btn btn-ghost" style="padding:5px 12px; font-size:0.7rem;" onclick="MiniGames.resetTambola()">New Ticket</button>
+        </div>
+      </div>
+    </div>
     <div id="rules-sheet" class="modal-backdrop" onclick="if(event.target===this) closeRulesSheet()">
       <div class="bottom-sheet">
         <div class="sheet-handle"></div>
@@ -7036,13 +7623,13 @@
       "winterEvent": {
         "id": "winter_festival_2026",
         "status": "live",
-        "title": "Winter Festival",
-        "snowEnabled": true,
-        "snowCount": 34,
+        "title": "Sunset Arcade",
+        "snowEnabled": false,
+        "snowCount": 0,
         "bellsEnabled": false,
-        "bellsCount": 2,
-        "backgroundEnabled": true,
-        "framesEnabled": true,
+        "bellsCount": 0,
+        "backgroundEnabled": false,
+        "framesEnabled": false,
         "chest": {
           "enabled": true,
           "rewardType": "coins",
@@ -8036,6 +8623,7 @@
         if (typeof showScreen === 'function') showScreen('home');
         openProfileSheet(0);
       } else if (scr === 'friends') {
+        if (typeof showScreen === 'function') showScreen('home');
         if (typeof FalconNavStack !== 'undefined') FalconNavStack.setActiveNav('friends');
         if (typeof FalconSocial !== 'undefined' && typeof FalconSocial.open === 'function') FalconSocial.open();
       } else if (scr === 'dm') {
@@ -8472,6 +9060,8 @@
       if (homeCoinsEl) homeCoinsEl.textContent = Number(offlineStats.coins || 0).toLocaleString();
       const homeGemsEl = document.getElementById('home-gems-val');
       if (homeGemsEl) homeGemsEl.textContent = Number(offlineStats.gems || 0).toLocaleString();
+      const homeStarsEl = document.getElementById('home-stars-val');
+      if (homeStarsEl) homeStarsEl.textContent = Number(offlineStats.xp || 0).toLocaleString();
     }
 
     function downloadOfflineFile() {
@@ -8703,10 +9293,12 @@
       const winterLive = (typeof FalconWinterEvent === 'undefined') ? true : FalconWinterEvent.isLive();
       const activeTheme = winterLive ? 'winter' : 'saga';
       state.theme = activeTheme;
-      document.documentElement.setAttribute('data-theme', activeTheme);
+      document.documentElement.setAttribute('data-theme', 'sunset');
       document.documentElement.classList.toggle('theme-winter', winterLive);
       document.body.classList.toggle('theme-winter', winterLive);
-      const statusBarHex = winterLive ? '#091a2c' : '#1E1052';
+      document.documentElement.classList.add('theme-sunset');
+      document.body.classList.add('theme-sunset');
+      const statusBarHex = '#4b3178';
       const themeColorMeta = document.querySelector('meta[name="theme-color"]');
       if (themeColorMeta) themeColorMeta.setAttribute('content', statusBarHex);
       try {
@@ -12379,15 +12971,14 @@
         const data = this.load();
         let doneCount = 0;
         const listEl = document.getElementById('daily-quests-list');
-        const shortLabels = { win1: 'Win Match', action1: 'Capture/Climb', play2: '2 Matches' };
+        const shortLabels = { win1: '🏆 Win 1', action1: '🎲 Cap/Climb', play2: '🎯 Play 2' };
         if (listEl) {
           listEl.innerHTML = this.QUEST_DEFS.map(q => {
             const cur = Math.min(q.target, data.progress[q.id] || 0);
             const isDone = cur >= q.target;
             if (isDone) doneCount++;
-            const ico = isDone ? '✓' : '◯';
             const lbl = shortLabels[q.id] || q.label;
-            return `<div class="hv2-qpill ${isDone ? 'done' : ''}" title="${escapeHtml(q.label)}"><span class="hv2-qpill-lbl"><span>${ico}</span><span>${escapeHtml(lbl)}</span></span><span class="hv2-qpill-cnt">${cur}/${q.target}</span></div>`;
+            return `<div class="sf-qpill ${isDone ? 'done' : ''}" title="${escapeHtml(q.label)}">${escapeHtml(lbl)} (${cur}/${q.target})</div>`;
           }).join('');
         }
         const countEl = document.getElementById('daily-quest-count');
@@ -17468,7 +18059,7 @@
         if (badge) badge.textContent = valid.badge || 'LIVE EVENT';
         if (mult) mult.textContent = valid.multiplier ? `+${valid.multiplier}x XP` : 'FEATURED';
         if (title) title.textContent = valid.name || 'Special Event';
-        if (sub) sub.textContent = `${(valid.gameMode || 'All Games').toUpperCase()} LIVE NOW`;
+        if (sub) sub.textContent = `${(valid.gameMode || 'All Games').toUpperCase()} LIVE NOW!`;
         if (rulesEl) {
           const mods = [];
           if (valid.modifiers && valid.modifiers.fastPace) mods.push('Fast Pace');
@@ -18053,6 +18644,208 @@
       // Copy/sync global fallback uses CDN only as last resort; keep winter-home-exact.png included
       if (typeof syncAudioEngine === 'function') syncAudioEngine();
       if (typeof syncBotPowerUI === 'function') syncBotPowerUI();
+
+    // ==========================================================================
+    // QUICK MINI-GAMES: CARROM FLICK & TAMBOLA DASH
+    // ==========================================================================
+    const MiniGames = {
+      carrom: { shots: 5, score: 0, coins: [], striker: null, anim: null },
+      tambola: { nums: [], called: new Set(), daubed: new Set(), pool: [], last: null },
+
+      openCarrom() {
+        const el = document.getElementById('mini-carrom-modal');
+        if (el) el.classList.add('visible');
+        this.resetCarrom();
+      },
+      closeCarrom() {
+        if (this.carrom.anim) { cancelAnimationFrame(this.carrom.anim); this.carrom.anim = null; }
+        const el = document.getElementById('mini-carrom-modal');
+        if (el) el.classList.remove('visible');
+      },
+      resetCarrom() {
+        if (this.carrom.anim) { cancelAnimationFrame(this.carrom.anim); this.carrom.anim = null; }
+        this.carrom.shots = 5;
+        this.carrom.score = 0;
+        this.carrom.coins = [
+          { x: 140, y: 120, vx: 0, vy: 0, r: 10, color: '#dc2626', out: false },
+          { x: 120, y: 105, vx: 0, vy: 0, r: 10, color: '#1e293b', out: false },
+          { x: 160, y: 105, vx: 0, vy: 0, r: 10, color: '#f8fafc', out: false },
+          { x: 140, y: 88, vx: 0, vy: 0, r: 10, color: '#1e293b', out: false },
+          { x: 104, y: 82, vx: 0, vy: 0, r: 10, color: '#f8fafc', out: false },
+          { x: 176, y: 82, vx: 0, vy: 0, r: 10, color: '#1e293b', out: false }
+        ];
+        this.carrom.striker = { x: 140, y: 232, vx: 0, vy: 0, r: 12 };
+        this.syncCarromHud('Aim & Flick!');
+        this.drawCarrom();
+      },
+      syncCarromHud(msg) {
+        const s = document.getElementById('carrom-shots'); if (s) s.textContent = String(this.carrom.shots);
+        const sc = document.getElementById('carrom-score'); if (sc) sc.textContent = String(this.carrom.score);
+        const st = document.getElementById('carrom-status'); if (st && msg) st.textContent = msg;
+      },
+      drawCarrom() {
+        const c = document.getElementById('carrom-canvas');
+        if (!c) return;
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, 280, 280);
+        ctx.fillStyle = '#fde68a';
+        ctx.fillRect(0, 0, 280, 280);
+        ctx.strokeStyle = '#92400e'; ctx.lineWidth = 3;
+        ctx.strokeRect(22, 22, 236, 236);
+        // Pockets
+        [[18, 18], [262, 18], [18, 262], [262, 262]].forEach(([px, py]) => {
+          ctx.beginPath(); ctx.arc(px, py, 16, 0, Math.PI * 2);
+          ctx.fillStyle = '#1e1b4b'; ctx.fill();
+        });
+        // Center circle
+        ctx.beginPath(); ctx.arc(140, 120, 32, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(180,83,9,0.5)'; ctx.lineWidth = 2; ctx.stroke();
+        // Aim guide line
+        const st = this.carrom.striker;
+        if (st && !this.carrom.anim && this.carrom.shots > 0) {
+          const deg = Number(document.getElementById('carrom-angle')?.value || 0);
+          const rad = (deg - 90) * Math.PI / 180;
+          ctx.beginPath(); ctx.setLineDash([5, 5]);
+          ctx.moveTo(st.x, st.y); ctx.lineTo(st.x + Math.cos(rad) * 95, st.y + Math.sin(rad) * 95);
+          ctx.strokeStyle = 'rgba(37, 99, 235, 0.75)'; ctx.lineWidth = 2.5; ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        // Coins
+        this.carrom.coins.forEach(p => {
+          if (p.out) return;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.color; ctx.fill();
+          ctx.strokeStyle = '#b45309'; ctx.lineWidth = 2; ctx.stroke();
+        });
+        // Striker
+        if (st) {
+          ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+          ctx.fillStyle = '#38bdf8'; ctx.fill();
+          ctx.strokeStyle = '#0c4a6e'; ctx.lineWidth = 2.5; ctx.stroke();
+        }
+      },
+      flickCarrom() {
+        if (this.carrom.anim || this.carrom.shots <= 0) return;
+        const deg = Number(document.getElementById('carrom-angle')?.value || 0);
+        const rad = (deg - 90) * Math.PI / 180;
+        this.carrom.shots -= 1;
+        this.carrom.striker.vx = Math.cos(rad) * 14.5;
+        this.carrom.striker.vy = Math.sin(rad) * 14.5;
+        playTone(420, 'triangle', 0.08, 0, 0.14, 210);
+        const pockets = [[18, 18], [262, 18], [18, 262], [262, 262]];
+        const step = () => {
+          const bodies = [this.carrom.striker, ...this.carrom.coins.filter(c => !c.out)];
+          let moving = false;
+          bodies.forEach(b => {
+            b.x += b.vx; b.y += b.vy;
+            b.vx *= 0.968; b.vy *= 0.968;
+            if (Math.hypot(b.vx, b.vy) < 0.08) { b.vx = 0; b.vy = 0; } else moving = true;
+            if (b.x - b.r < 10) { b.x = 10 + b.r; b.vx = Math.abs(b.vx) * 0.82; }
+            if (b.x + b.r > 270) { b.x = 270 - b.r; b.vx = -Math.abs(b.vx) * 0.82; }
+            if (b.y - b.r < 10) { b.y = 10 + b.r; b.vy = Math.abs(b.vy) * 0.82; }
+            if (b.y + b.r > 270) { b.y = 270 - b.r; b.vy = -Math.abs(b.vy) * 0.82; }
+          });
+          // Collisions
+          for (let i = 0; i < bodies.length; i++) {
+            for (let j = i + 1; j < bodies.length; j++) {
+              const a = bodies[i], b = bodies[j];
+              const dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy), minD = a.r + b.r;
+              if (dist > 0 && dist < minD) {
+                const nx = dx / dist, ny = dy / dist, ov = (minD - dist) * 0.5;
+                a.x -= nx * ov; a.y -= ny * ov; b.x += nx * ov; b.y += ny * ov;
+                const dv = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+                if (dv > 0) {
+                  a.vx -= dv * nx * 0.9; a.vy -= dv * ny * 0.9;
+                  b.vx += dv * nx * 0.9; b.vy += dv * ny * 0.9;
+                }
+              }
+            }
+          }
+          // Pocket check
+          this.carrom.coins.forEach(c => {
+            if (c.out) return;
+            if (pockets.some(([px, py]) => Math.hypot(c.x - px, c.y - py) < 20)) {
+              c.out = true; this.carrom.score += 1;
+              offlineStats.coins = (offlineStats.coins || 0) + 25;
+              saveOfflineStats(); updateXPBar();
+              playTone(880, 'sine', 0.14, 0, 0.14);
+            }
+          });
+          this.drawCarrom();
+          if (moving) { this.carrom.anim = requestAnimationFrame(step); return; }
+          this.carrom.anim = null;
+          this.carrom.striker.x = 140; this.carrom.striker.y = 232;
+          const left = this.carrom.coins.some(c => !c.out);
+          if (!left || this.carrom.shots === 0) {
+            const xp = this.carrom.score * 20;
+            if (xp > 0) { offlineStats.xp += xp; saveOfflineStats(); updateXPBar(); }
+            this.syncCarromHud(`Done! +${xp} XP`);
+          } else {
+            this.syncCarromHud('Aim & Flick!');
+          }
+          this.drawCarrom();
+        };
+        this.carrom.anim = requestAnimationFrame(step);
+      },
+
+      openTambola() {
+        const el = document.getElementById('mini-tambola-modal');
+        if (el) el.classList.add('visible');
+        this.resetTambola();
+      },
+      closeTambola() {
+        const el = document.getElementById('mini-tambola-modal');
+        if (el) el.classList.remove('visible');
+      },
+      resetTambola() {
+        const all = Array.from({ length: 30 }, (_, i) => i + 1);
+        for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+        this.tambola.nums = all.slice(0, 9).sort((a, b) => a - b);
+        this.tambola.pool = Array.from({ length: 30 }, (_, i) => i + 1);
+        for (let i = this.tambola.pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [this.tambola.pool[i], this.tambola.pool[j]] = [this.tambola.pool[j], this.tambola.pool[i]]; }
+        this.tambola.called = new Set();
+        this.tambola.daubed = new Set();
+        this.tambola.last = null;
+        this.renderTambola('Tap Call Ball!');
+      },
+      callTambola() {
+        if (!this.tambola.pool.length || this.tambola.daubed.size >= 9) return;
+        const n = this.tambola.pool.pop();
+        this.tambola.last = n;
+        this.tambola.called.add(n);
+        playTone(620, 'triangle', 0.09, 0, 0.12);
+        const match = this.tambola.nums.includes(n);
+        this.renderTambola(match ? `Match! Tap ${n}` : `Called ${n}`);
+      },
+      tapTambola(n) {
+        if (!this.tambola.called.has(n) || this.tambola.daubed.has(n)) return;
+        this.tambola.daubed.add(n);
+        playTone(980, 'sine', 0.12, 0, 0.14);
+        if (this.tambola.daubed.size >= 9) {
+          offlineStats.coins = (offlineStats.coins || 0) + 100;
+          offlineStats.xp += 60;
+          saveOfflineStats(); updateXPBar();
+          this.renderTambola('FULL HOUSE! +100¢');
+          showToast('Tambola Dash Full House! +100 Coins & +60 XP', true);
+          return;
+        }
+        this.renderTambola('Nice daub!');
+      },
+      renderTambola(msg) {
+        const b = document.getElementById('tambola-ball'); if (b) b.textContent = this.tambola.last ?? '--';
+        const s = document.getElementById('tambola-score'); if (s) s.textContent = String(this.tambola.daubed.size);
+        const st = document.getElementById('tambola-status'); if (st && msg) st.textContent = msg;
+        const grid = document.getElementById('tambola-grid');
+        if (grid) {
+          grid.innerHTML = this.tambola.nums.map(n => {
+            const cls = this.tambola.daubed.has(n) ? 'daubed' : (this.tambola.called.has(n) ? 'called' : '');
+            return `<button type="button" class="sf-t-cell ${cls}" onclick="MiniGames.tapTambola(${n})">${n}</button>`;
+          }).join('');
+        }
+      }
+    };
+    window.MiniGames = MiniGames;
+
       if (typeof applyFalconUiOverrides === 'function') applyFalconUiOverrides(FALCON_STUDIO_CONFIG);
       const otaPill = document.getElementById('home-ota-version-pill');
       if (otaPill && typeof OTA_CONFIG !== 'undefined') otaPill.textContent = `OTA v${OTA_CONFIG.currentVersion}`;
