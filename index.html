@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.72",
+      currentVersion: "1.6.73",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -1731,10 +1731,10 @@
       gap: 7px;
       animation: screenFadeIn 0.22s ease;
     }
-    .app-screen.active { display: flex; }
+    .app-screen.active { display: flex; opacity: 1; }
 
     @keyframes screenFadeIn {
-      from { opacity: 0; transform: translateY(6px); }
+      from { opacity: 0.94; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
@@ -7100,6 +7100,10 @@
             <span>Continue with Google</span>
           </button>
 
+          <button type="button" id="auth-localhost-dev-btn" onclick="devLocalSignIn()" class="btn btn-amber" style="display:none; width:100%; padding:10px; font-size:0.8rem; margin-bottom:8px;">
+            🛠️ Localhost Dev Sign-In
+          </button>
+
           <button type="button" onclick="continueAsGuest()" class="btn btn-ghost" style="width:100%; padding:10px; font-size:0.8rem;">
             Continue as Guest (Offline Ready)
           </button>
@@ -8957,10 +8961,19 @@
         else if (typeof showScreen === 'function') showScreen('home');
       } else if (scr === 'bingo-setup' && typeof openMatchSetup === 'function') {
         openMatchSetup('local', 'bingo');
+      } else if (scr === 'bingo-board' && typeof MatchSetup !== 'undefined') {
+        openMatchSetup('local', 'bingo');
+        MatchSetup.setGameType('bingo');
+        MatchSetup.setPlayerCount(2);
+        MatchSetup.startMatch();
       } else if (scr === 'ludo-setup' && typeof openMatchSetup === 'function') {
         openMatchSetup('local', 'ludo');
+      } else if (scr === 'ludo-board' && typeof LudoEngine !== 'undefined') {
+        LudoEngine.startFromSetup([{ name: 'You', isBot: false }, { name: getCustomBotName(1), isBot: true }]);
       } else if (scr === 'snakes-setup' && typeof openMatchSetup === 'function') {
         openMatchSetup('local', 'snakes');
+      } else if (scr === 'snakes-board' && typeof SnakesEngine !== 'undefined') {
+        SnakesEngine.startFromSetup([{ name: 'You', isBot: false }, { name: getCustomBotName(1), isBot: true }]);
       } else if (scr === 'profile' && typeof openProfileSheet === 'function') {
         if (typeof showScreen === 'function') showScreen('home');
         openProfileSheet(0);
@@ -13860,12 +13873,47 @@
       showScreen('home');
     }
 
+    function isLocalhostDev() {
+      try {
+        const h = String(window.location.hostname || '').toLowerCase();
+        return h === 'localhost' || h === '127.0.0.1' || h === '[::1]';
+      } catch (e) { return false; }
+    }
+    window.isLocalhostDev = isLocalhostDev;
+
+    function devLocalSignIn() {
+      if (!isLocalhostDev()) {
+        showAuthError('Localhost Dev Sign-In is only available on localhost or 127.0.0.1.');
+        return;
+      }
+      const user = {
+        uid: 'dev_localhost_user',
+        name: 'Local Dev',
+        email: 'dev@localhost.local',
+        username: 'localdev',
+        avatar: '🛠️',
+        provider: 'local-dev',
+        isLocalDev: true
+      };
+      if (typeof BingoAuth !== 'undefined') {
+        BingoAuth.currentUser = user;
+        try { localStorage.setItem('falcon_auth_user_v1', JSON.stringify(user)); } catch (e) {}
+      }
+      try { localStorage.setItem(STORAGE_KEY_AUTH_PROMPTED, '1'); } catch (e) {}
+      closeAuthModal();
+      if (typeof refreshHomeUI === 'function') refreshHomeUI();
+      if (typeof showToast === 'function') showToast('Signed in as Local Dev (@localdev)');
+    }
+    window.devLocalSignIn = devLocalSignIn;
+
     // Auth Modal UI Handlers
     function openAuthModal(tab = 'signin') {
       closeGooglePickerView();
       switchAuthTab(tab);
       renderAuthSignupAvatars();
       clearAuthError();
+      const devBtn = document.getElementById('auth-localhost-dev-btn');
+      if (devBtn) devBtn.style.display = isLocalhostDev() ? 'block' : 'none';
       document.getElementById('auth-modal').classList.add('visible');
     }
 
