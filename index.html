@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.70",
+      currentVersion: "1.6.71",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -7586,9 +7586,25 @@
     }
     window.setBotPower = setBotPower;
 
+    const DEFAULT_ARCADE_BOT_NAMES = ['Nova Bot', 'Blaze AI', 'Astra Bot', 'Pixel Bot', 'Echo AI'];
+    function getCustomBotName(idx) {
+      const n = Math.max(0, Number(idx) || 0);
+      const ai = (typeof FALCON_STUDIO_CONFIG !== 'undefined' && FALCON_STUDIO_CONFIG.botAI) || {};
+      const style = String(ai.botNameStyle || 'classic').toLowerCase();
+      if (style === 'custom' && typeof ai.customBotNames === 'string' && ai.customBotNames.trim()) {
+        const list = ai.customBotNames.split(',').map(s => s.trim()).filter(Boolean);
+        if (list.length) return list[n % list.length];
+      }
+      if (style === 'arcade') return DEFAULT_ARCADE_BOT_NAMES[n % DEFAULT_ARCADE_BOT_NAMES.length];
+      return `Bot ${n + 1}`;
+    }
+    window.getCustomBotName = getCustomBotName;
+
     const FALCON_STUDIO_CONFIG = {
       "botAI": {
         "botPower": "medium",
+        "botNameStyle": "classic",
+        "customBotNames": "",
         "botMoveDelayMs": 650,
         "hopDurationMs": 95,
         "captureWeight": 120,
@@ -7618,6 +7634,8 @@
         "moveCadenceMs": 750,
         "strategy": "opportunistic",
         "centerCornerWeight": 35,
+        "aggressionWeight": 100,
+        "blockingWeight": 100,
         "missRatePct": 0,
         "winCallDelayMs": 400,
         "director": {
@@ -7633,6 +7651,8 @@
         "turnPaceMs": 650,
         "comebackBias": 0,
         "casualLuckyRollBias": 0,
+        "ladderBias": 0,
+        "rollBias": 0,
         "chatReactionFreq": 25,
         "director": {
           "enabled": true,
@@ -7647,13 +7667,28 @@
         {
           "id": "evt_mxn6hgcj",
           "name": "Weekend Blitz",
-          "gameMode": "Ludo",
+          "subtitle": "LUDO LIVE NOW!",
+          "gameMode": "ludo",
           "badge": "LIVE EVENT",
           "multiplier": 2,
+          "coinMultiplier": 1,
+          "gemBonus": 0,
+          "countdownLabel": "",
           "status": "active",
           "updatedAt": 1797247041283
         }
       ],
+      "dailyRewards": {
+        "chestCoins": 150,
+        "chestGems": 10,
+        "chestXp": 120,
+        "unlockThreshold": 1,
+        "quests": [
+          { "id": "win1", "label": "Win 1 Match in Any Game", "shortLabel": "🏆 Win 1", "target": 1, "rewardCoins": 50, "rewardXp": 40 },
+          { "id": "action1", "label": "Capture a Token or Climb a Ladder", "shortLabel": "🎲 Cap/Climb", "target": 1, "rewardCoins": 40, "rewardXp": 30 },
+          { "id": "play2", "label": "Complete 2 Matches", "shortLabel": "🎯 Play 2", "target": 2, "rewardCoins": 60, "rewardXp": 50 }
+        ]
+      },
       "uiText": {
         "appName": "Falcon Games",
         "bingoTitle": "BINGO 25",
@@ -8066,8 +8101,15 @@
 
     function applyStudioConfig(incoming) {
       if (!incoming || typeof incoming !== 'object') return;
-      ['botAI', 'bingoBots', 'snakesBots', 'uiText', 'visualsAudio', 'featureFlags', 'notifRules', 'winterEvent'].forEach(sec => {
+      ['botAI', 'bingoBots', 'snakesBots', 'uiText', 'visualsAudio', 'featureFlags', 'notifRules', 'winterEvent', 'dailyRewards'].forEach(sec => {
         if (incoming[sec] && typeof incoming[sec] === 'object') {
+          if (sec === 'dailyRewards') {
+            FALCON_STUDIO_CONFIG.dailyRewards = Object.assign({}, FALCON_STUDIO_CONFIG.dailyRewards || {}, incoming.dailyRewards);
+            if (Array.isArray(incoming.dailyRewards.quests)) {
+              FALCON_STUDIO_CONFIG.dailyRewards.quests = incoming.dailyRewards.quests.map((q, i) => Object.assign({}, (FALCON_STUDIO_CONFIG.dailyRewards.quests && FALCON_STUDIO_CONFIG.dailyRewards.quests[i]) || {}, q));
+            }
+            return;
+          }
           if (sec === 'winterEvent') {
             FALCON_STUDIO_CONFIG.winterEvent = FALCON_STUDIO_CONFIG.winterEvent || {};
             const { chest, ...weRest } = incoming.winterEvent;
@@ -8097,7 +8139,7 @@
         FALCON_STUDIO_CONFIG.activeEvents = incoming.activeEvents;
         if (typeof FalconNotifications !== 'undefined' && FalconNotifications.renderHomeEventBanner) {
           const act = incoming.activeEvents.find(e => e && (e.status === 'active' || e.status === 'live')) || null;
-          if (act) FalconNotifications.renderHomeEventBanner(act);
+          FalconNotifications.renderHomeEventBanner(act);
         }
       }
       const ff = FALCON_STUDIO_CONFIG.featureFlags || {};
@@ -8124,10 +8166,14 @@
       setTxt('home-card-snakes-title', ui.snakesTitle);
       setTxt('home-card-snakes-sub', ui.snakesSubtitle);
       if (typeof FalconDailyQuests !== 'undefined') {
-        FalconDailyQuests.QUEST_DEFS[0].label = ui.questWinLabel;
-        FalconDailyQuests.QUEST_DEFS[1].label = ui.questActionLabel;
-        FalconDailyQuests.QUEST_DEFS[2].label = ui.questPlayLabel;
-        FalconDailyQuests.render();
+        if (typeof FalconDailyQuests.applyConfig === 'function' && FALCON_STUDIO_CONFIG.dailyRewards) {
+          FalconDailyQuests.applyConfig(FALCON_STUDIO_CONFIG.dailyRewards);
+        } else {
+          FalconDailyQuests.QUEST_DEFS[0].label = ui.questWinLabel;
+          FalconDailyQuests.QUEST_DEFS[1].label = ui.questActionLabel;
+          FalconDailyQuests.QUEST_DEFS[2].label = ui.questPlayLabel;
+          FalconDailyQuests.render();
+        }
       }
       if (typeof state !== 'undefined') {
         if (typeof va.sfxVolume === 'number') FalconAudio.sfxVolume = Math.max(0, Math.min(1, va.sfxVolume));
@@ -8887,6 +8933,26 @@
         FalconInspectPicker.syncSelection(ev.data);
       } else if (ev.data.type === 'FALCON_STUDIO_NAV' && ev.data.screen) {
         handleStudioNavJump(ev.data.screen);
+      } else if (ev.data.type === 'FALCON_STUDIO_SEND_NOTIF' && ev.data.notification) {
+        const n = ev.data.notification;
+        if (typeof FalconNotifications !== 'undefined' && typeof FalconNotifications.notify === 'function') {
+          const catMap = { event: 'liveEventsBroadcasts', social: 'friendRequests', reward: 'dailyChestQuests', system: 'liveEventsBroadcasts' };
+          const target = String(n.targetScreen || 'home').toLowerCase();
+          FalconNotifications.notify({
+            id: n.id || ('studio_' + Date.now().toString(36)),
+            category: catMap[String(n.category || 'event').toLowerCase()] || 'liveEventsBroadcasts',
+            title: String(n.title || 'Studio Alert'),
+            body: String(n.body || ''),
+            actionType: target,
+            actionLabel: target === 'home' ? 'Open Home' : `Open ${target.charAt(0).toUpperCase() + target.slice(1)}`,
+            onAction: () => FalconNotifications.runInboxAction(target, n.id || ''),
+            persist: false
+          });
+        }
+      } else if (ev.data.type === 'FALCON_STUDIO_RESET_QUESTS') {
+        if (typeof FalconDailyQuests !== 'undefined' && typeof FalconDailyQuests.resetToday === 'function') {
+          FalconDailyQuests.resetToday(ev.data.mode || 'empty');
+        }
       }
     });
 
@@ -9824,8 +9890,14 @@
     function recordMatchResult(winners) {
       const evMult = (typeof FalconNotifications !== 'undefined' && FalconNotifications.getActiveXpMultiplier)
         ? FalconNotifications.getActiveXpMultiplier('bingo') : 1;
+      const coinMult = (typeof FalconNotifications !== 'undefined' && FalconNotifications.getActiveCoinMultiplier)
+        ? FalconNotifications.getActiveCoinMultiplier('bingo') : 1;
+      const gemBonus = (typeof FalconNotifications !== 'undefined' && FalconNotifications.getActiveGemBonus)
+        ? FalconNotifications.getActiveGemBonus('bingo') : 0;
       offlineStats.gamesPlayed += 1;
       offlineStats.xp += Math.round(120 * evMult);
+      offlineStats.coins = (offlineStats.coins || 0) + Math.round(25 * coinMult);
+      if (gemBonus > 0) offlineStats.gems = (offlineStats.gems || 0) + gemBonus;
       const winnerIds = new Set(winners.map(w => w.id));
 
       if (!offlineStats.arcadeWins) offlineStats.arcadeWins = { bingo: 0, ludo: 0, snakes: 0 };
@@ -9895,6 +9967,9 @@
 
     function chooseSmartBotNumber(botPlayer) {
       const power = getBotPower();
+      const bCfg = (typeof FALCON_STUDIO_CONFIG !== 'undefined' && FALCON_STUDIO_CONFIG.bingoBots) || {};
+      const aggMult = Math.max(0.2, Math.min(2.5, (Number(bCfg.aggressionWeight ?? 100)) / 100));
+      const blkMult = Math.max(0.2, Math.min(2.5, (Number(bCfg.blockingWeight ?? 100)) / 100));
       const human = state.players && state.players.find(p => p && !p.isBot && p.id !== botPlayer.id);
       const humanBaseLines = human ? human.completedLines.length : 0;
       const botBaseLines = botPlayer.completedLines ? botPlayer.completedLines.length : 0;
@@ -9927,10 +10002,10 @@
             if (r === 2 && c === 2) score += 3.0;
             else if ((r === 0 || r === 4) && (c === 0 || c === 4)) score += 1.6;
             const botAfter = countLinesIfCalled(botPlayer, val);
-            if (botAfter > botBaseLines) score += 28 * (botAfter - botBaseLines);
+            if (botAfter > botBaseLines) score += Math.round(28 * aggMult) * (botAfter - botBaseLines);
             if (human && humanBaseLines >= 3) {
               const humAfter = countLinesIfCalled(human, val);
-              if (humAfter > humanBaseLines) score -= 18 * (humAfter - humanBaseLines);
+              if (humAfter > humanBaseLines) score -= Math.round(18 * blkMult) * (humAfter - humanBaseLines);
             }
             score += Math.random() * 2.5;
           } else {
@@ -9943,12 +10018,12 @@
             const botAfter = countLinesIfCalled(botPlayer, val);
             const botGain = botAfter - botBaseLines;
             if (botAfter >= 5) score += 5000;
-            else if (botGain > 0) score += 260 * botGain;
+            else if (botGain > 0) score += Math.round(260 * aggMult) * botGain;
             if (human) {
               const humAfter = countLinesIfCalled(human, val);
               const humGain = humAfter - humanBaseLines;
               if (humAfter >= 5 && botAfter < 5) score -= 2200;
-              else if (humGain > 0) score -= 190 * humGain;
+              else if (humGain > 0) score -= Math.round(190 * blkMult) * humGain;
               // Prefer numbers that do NOT advance human 3/4-cut lines
               outer: for (let hr = 0; hr < 5; hr++) {
                 for (let hc = 0; hc < 5; hc++) {
@@ -13133,11 +13208,46 @@
 
     const FalconDailyQuests = {
       STORAGE_KEY: 'falcon_daily_quests',
+      chestConfig: { coins: 150, gems: 10, xp: 120, unlockThreshold: 1 },
       QUEST_DEFS: [
-        { id: 'win1', label: 'Win 1 Match in Any Game', target: 1 },
-        { id: 'action1', label: 'Capture a Token or Climb a Ladder', target: 1 },
-        { id: 'play2', label: 'Complete 2 Matches', target: 2 }
+        { id: 'win1', label: 'Win 1 Match in Any Game', shortLabel: '🏆 Win 1', target: 1, rewardCoins: 50, rewardXp: 40 },
+        { id: 'action1', label: 'Capture a Token or Climb a Ladder', shortLabel: '🎲 Cap/Climb', target: 1, rewardCoins: 40, rewardXp: 30 },
+        { id: 'play2', label: 'Complete 2 Matches', shortLabel: '🎯 Play 2', target: 2, rewardCoins: 60, rewardXp: 50 }
       ],
+      applyConfig(cfg) {
+        if (!cfg || typeof cfg !== 'object') return;
+        this.chestConfig = {
+          coins: Math.max(0, Math.round(Number(cfg.chestCoins ?? this.chestConfig.coins))),
+          gems: Math.max(0, Math.round(Number(cfg.chestGems ?? this.chestConfig.gems))),
+          xp: Math.max(0, Math.round(Number(cfg.chestXp ?? this.chestConfig.xp))),
+          unlockThreshold: Math.max(1, Math.min(3, Math.round(Number(cfg.unlockThreshold ?? this.chestConfig.unlockThreshold))))
+        };
+        if (Array.isArray(cfg.quests) && cfg.quests.length >= 1) {
+          this.QUEST_DEFS = this.QUEST_DEFS.map((base, i) => {
+            const q = cfg.quests[i] || cfg.quests.find(x => x && x.id === base.id) || {};
+            const label = String(q.label || base.label).trim();
+            const shortLabel = String(q.shortLabel || label.split(' ').slice(0, 2).join(' ') || base.shortLabel).trim();
+            return {
+              id: base.id,
+              label,
+              shortLabel,
+              target: Math.max(1, Math.min(50, Math.round(Number(q.target ?? base.target)))),
+              rewardCoins: Math.max(0, Math.round(Number(q.rewardCoins ?? base.rewardCoins))),
+              rewardXp: Math.max(0, Math.round(Number(q.rewardXp ?? base.rewardXp)))
+            };
+          });
+        }
+        this.render();
+      },
+      resetToday(mode = 'empty') {
+        const today = this.getTodayKey();
+        const prog = {};
+        this.QUEST_DEFS.forEach((q, idx) => {
+          prog[q.id] = mode === 'full' ? q.target : (mode === 'ready' && idx === 0 ? q.target : 0);
+        });
+        this.save({ date: today, progress: prog, rewarded: {}, chestClaimed: false });
+        this.render();
+      },
       getTodayKey() {
         const d = new Date();
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -13149,11 +13259,11 @@
           if (raw) {
             const p = JSON.parse(raw);
             if (p && p.date === today) {
-              return { date: today, progress: p.progress || { win1: 0, action1: 0, play2: 0 }, chestClaimed: Boolean(p.chestClaimed) };
+              return { date: today, progress: p.progress || { win1: 0, action1: 0, play2: 0 }, rewarded: p.rewarded || {}, chestClaimed: Boolean(p.chestClaimed) };
             }
           }
         } catch (e) {}
-        return { date: today, progress: { win1: 0, action1: 0, play2: 0 }, chestClaimed: false };
+        return { date: today, progress: { win1: 0, action1: 0, play2: 0 }, rewarded: {}, chestClaimed: false };
       },
       save(data) {
         try { localStorage.setItem(this.STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
@@ -13162,52 +13272,71 @@
         const data = this.load();
         const def = this.QUEST_DEFS.find(q => q.id === questId);
         if (!def) return;
-        data.progress[questId] = Math.min(def.target, (data.progress[questId] || 0) + amount);
+        const prev = Number(data.progress[questId] || 0);
+        const next = Math.min(def.target, prev + amount);
+        data.progress[questId] = next;
+        data.rewarded = data.rewarded || {};
+        if (next >= def.target && !data.rewarded[questId]) {
+          data.rewarded[questId] = true;
+          if (def.rewardCoins > 0) offlineStats.coins = (offlineStats.coins || 0) + def.rewardCoins;
+          if (def.rewardXp > 0) offlineStats.xp = (offlineStats.xp || 0) + def.rewardXp;
+          saveOfflineStats();
+          updateXPBar();
+        }
         this.save(data);
         this.render();
       },
       claimChest() {
         const data = this.load();
         const completed = this.QUEST_DEFS.filter(q => (data.progress[q.id] || 0) >= q.target).length;
-        if (completed < 1) {
-          showToast('Complete at least 1 Daily Quest to open the Mystery Chest!');
+        const need = Math.max(1, Math.min(3, this.chestConfig.unlockThreshold || 1));
+        if (completed < need) {
+          showToast(`Complete at least ${need} Daily Quest${need > 1 ? 's' : ''} to open the Mystery Chest!`);
           return;
         }
         if (data.chestClaimed) {
           showToast('Mystery Chest already claimed today! Come back tomorrow.');
           return;
         }
-        const xpBonus = completed * 80 + (completed >= 3 ? 120 : 0);
+        const xpBonus = Math.max(0, Number(this.chestConfig.xp ?? 120));
+        const coinBonus = Math.max(0, Number(this.chestConfig.coins ?? 150));
+        const gemBonus = Math.max(0, Number(this.chestConfig.gems ?? 10));
         data.chestClaimed = true;
         this.save(data);
-        offlineStats.xp += xpBonus;
+        offlineStats.xp = (offlineStats.xp || 0) + xpBonus;
+        offlineStats.coins = (offlineStats.coins || 0) + coinBonus;
+        offlineStats.gems = (offlineStats.gems || 0) + gemBonus;
         saveOfflineStats();
         updateXPBar();
         this.render();
         BingoAudioFX.playBingoJackpot();
-        showToast(`MYSTERY CHEST OPENED! +${xpBonus} Bonus XP!`, true);
+        const parts = [];
+        if (coinBonus > 0) parts.push(`+${coinBonus} Coins`);
+        if (gemBonus > 0) parts.push(`+${gemBonus} Gems`);
+        if (xpBonus > 0) parts.push(`+${xpBonus} XP`);
+        showToast(`MYSTERY CHEST OPENED! ${parts.join(' • ') || 'Reward claimed!'}`, true);
       },
       render() {
         const data = this.load();
         let doneCount = 0;
         const listEl = document.getElementById('daily-quests-list');
-        const shortLabels = { win1: '🏆 Win 1', action1: '🎲 Cap/Climb', play2: '🎯 Play 2' };
         if (listEl) {
           listEl.innerHTML = this.QUEST_DEFS.map(q => {
             const cur = Math.min(q.target, data.progress[q.id] || 0);
             const isDone = cur >= q.target;
             if (isDone) doneCount++;
-            const lbl = shortLabels[q.id] || q.label;
-            return `<div class="sf-qpill ${isDone ? 'done' : ''}" title="${escapeHtml(q.label)}">${escapeHtml(lbl)} (${cur}/${q.target})</div>`;
+            const lbl = q.shortLabel || q.label;
+            return `<div class="sf-qpill ${isDone ? 'done' : ''}" title="${escapeHtml(q.label)} (+${q.rewardCoins}¢ / +${q.rewardXp} XP)">${escapeHtml(lbl)} (${cur}/${q.target})</div>`;
           }).join('');
         }
         const countEl = document.getElementById('daily-quest-count');
-        if (countEl) countEl.textContent = `${doneCount}/3`;
+        if (countEl) countEl.textContent = `${doneCount}/${this.QUEST_DEFS.length}`;
         const fillEl = document.getElementById('daily-chest-fill');
-        if (fillEl) fillEl.style.width = `${Math.round((doneCount / 3) * 100)}%`;
+        if (fillEl) fillEl.style.width = `${Math.round((doneCount / Math.max(1, this.QUEST_DEFS.length)) * 100)}%`;
         const claimBtn = document.getElementById('daily-claim-btn');
         if (claimBtn) {
-          const canClaim = doneCount >= 1 && !data.chestClaimed;
+          const need = Math.max(1, Math.min(3, this.chestConfig.unlockThreshold || 1));
+          const canClaim = doneCount >= need && !data.chestClaimed;
           claimBtn.classList.toggle('ready', canClaim);
           claimBtn.textContent = data.chestClaimed ? 'CLAIMED' : 'OPEN CHEST';
         }
@@ -13272,7 +13401,7 @@
         this.slots = PLAYER_THEMES.map((theme, idx) => {
           const isBot = idx === 0 ? false : defaultToBots;
           return {
-            name: idx === 0 ? p1Name : (isBot ? `Bot ${idx + 1}` : theme.defaultName),
+            name: idx === 0 ? p1Name : (isBot ? getCustomBotName(idx) : theme.defaultName),
             isBot
           };
         });
@@ -13362,7 +13491,7 @@
         this.slots[idx].isBot = targetBot;
         const curName = (this.slots[idx].name || '').trim();
         if (targetBot && (!curName || /^Player \d+$/i.test(curName))) {
-          this.slots[idx].name = `Bot ${idx + 1}`;
+          this.slots[idx].name = getCustomBotName(idx);
         } else if (!targetBot && (!curName || /^Bot \d+$/i.test(curName))) {
           this.slots[idx].name = PLAYER_THEMES[idx].defaultName;
         }
@@ -13503,7 +13632,7 @@
         if (state.playMode === 'solo') state.privacyMode = false;
         state.players = active.map((slot, idx) => {
           const theme = PLAYER_THEMES[idx];
-          const fallbackName = slot.isBot ? `Bot ${idx + 1}` : theme.defaultName;
+          const fallbackName = slot.isBot ? getCustomBotName(idx) : theme.defaultName;
           const avatar = (idx === 0 && BingoAuth && BingoAuth.currentUser && BingoAuth.currentUser.avatar)
             ? BingoAuth.currentUser.avatar
             : theme.defaultAvatar;
@@ -14240,8 +14369,14 @@
       const gKey = gameLabel === 'Ludo' ? 'ludo' : gameLabel.includes('Snakes') ? 'snakes' : 'bingo';
       const evMult = (typeof FalconNotifications !== 'undefined' && FalconNotifications.getActiveXpMultiplier)
         ? FalconNotifications.getActiveXpMultiplier(gKey) : 1;
+      const coinMult = (typeof FalconNotifications !== 'undefined' && FalconNotifications.getActiveCoinMultiplier)
+        ? FalconNotifications.getActiveCoinMultiplier(gKey) : 1;
+      const gemBonus = (typeof FalconNotifications !== 'undefined' && FalconNotifications.getActiveGemBonus)
+        ? FalconNotifications.getActiveGemBonus(gKey) : 0;
       offlineStats.gamesPlayed += 1;
       offlineStats.xp += Math.round((winnerIsHuman ? 140 : 40) * evMult);
+      offlineStats.coins = (offlineStats.coins || 0) + Math.round((winnerIsHuman ? 35 : 10) * coinMult);
+      if (winnerIsHuman && gemBonus > 0) offlineStats.gems = (offlineStats.gems || 0) + gemBonus;
       if (!offlineStats.arcadeWins) offlineStats.arcadeWins = { bingo: 0, ludo: 0, snakes: 0 };
       if (winnerIsHuman) {
         if (gameLabel === 'Ludo') offlineStats.arcadeWins.ludo = (offlineStats.arcadeWins.ludo || 0) + 1;
@@ -14338,7 +14473,7 @@
           return {
             slotIdx: i,
             houseId: house.id,
-            name: (s.name || '').trim() || (s.isBot ? `Bot ${i + 1}` : house.name),
+            name: (s.name || '').trim() || (s.isBot ? getCustomBotName(i) : house.name),
             color: house.color,
             isBot: Boolean(s.isBot),
             rank: 0,
@@ -15202,7 +15337,7 @@
         this.mySeat = null;
         this.players = slots.map((s, i) => ({
           id: i,
-          name: (s.name || '').trim() || (s.isBot ? `Bot ${i + 1}` : `Player ${i + 1}`),
+          name: (s.name || '').trim() || (s.isBot ? getCustomBotName(i) : `Player ${i + 1}`),
           color: SNAKES_COLORS[i],
           isBot: Boolean(s.isBot),
           pos: 1
@@ -15317,14 +15452,17 @@
 
       pickBotRoll(player) {
         const power = getBotPower();
+        const sCfg = (typeof FALCON_STUDIO_CONFIG !== 'undefined' && FALCON_STUDIO_CONFIG.snakesBots) || {};
+        const ladderBias = Math.max(-50, Math.min(100, Number(sCfg.ladderBias || 0)));
+        const rollBias = Math.max(-50, Math.min(100, Number(sCfg.rollBias || 0)));
         const evalPos = (pos, r) => {
           const d = pos + r;
           if (d > 100) return -40;
           if (d === 100) return 1000;
           const jump = SNAKES_LADDERS_MAP[d];
-          if (jump && jump > d) return d + (jump - d) * 3;
+          if (jump && jump > d) return d + (jump - d) * (3 + ladderBias / 50);
           if (jump && jump < d) return d - (d - jump) * 3;
-          return d;
+          return d + (rollBias / 100) * r;
         };
         if (power === 'easy') {
           const r1 = cryptoRandomDie();
@@ -15335,7 +15473,7 @@
           }
           return r1;
         }
-        if (power === 'hard') {
+        if (power === 'hard' || ladderBias >= 25 || rollBias >= 25) {
           const r1 = cryptoRandomDie();
           const r2 = cryptoRandomDie();
           return evalPos(player.pos, r1) >= evalPos(player.pos, r2) ? r1 : r2;
@@ -17733,10 +17871,15 @@
         const item = this.inbox.find(x => x.id === id);
         if (item) { item.read = true; this.saveInbox(); }
         this.closeCenter();
-        if (actionType === 'friends') requireOnlineSignIn(() => FalconSocial.open());
-        else if (actionType === 'leaderboard') FalconLeaderboard.open();
-        else if (actionType === 'event') this.openActiveEvent();
-        else if (actionType === 'chest') showScreen('home');
+        const act = String(actionType || '').toLowerCase();
+        if (act === 'friends') requireOnlineSignIn(() => FalconSocial.open());
+        else if (act === 'leaderboard') FalconLeaderboard.open();
+        else if (act === 'store') { if (typeof FalconNavStack !== 'undefined') FalconNavStack.openTab('store'); }
+        else if (act === 'bingo') openMatchSetup('local', 'bingo');
+        else if (act === 'ludo') openMatchSetup('local', 'ludo');
+        else if (act === 'snakes') openMatchSetup('local', 'snakes');
+        else if (act === 'event') this.openActiveEvent();
+        else if (act === 'chest' || act === 'home') showScreen('home');
       },
 
       renderCenter() {
@@ -17748,16 +17891,24 @@
         }
         const listEl = document.getElementById('notifications-list');
         if (!listEl) return;
-        const items = [...this.inbox].slice(0, 5);
+        const items = [...this.inbox].slice(0, 12);
         if (items.length === 0) {
           listEl.innerHTML = `<div style="text-align:center; padding:18px; font-size:0.78rem; color:var(--text-muted);">No notifications yet. Tap "Test Local Alert" above to verify alerts!</div>`;
           return;
         }
+        const labelMap = {
+          friends: 'Open Friends',
+          event: 'View Event',
+          leaderboard: 'Leaderboard',
+          store: 'Open Store',
+          bingo: 'Play Bingo',
+          ludo: 'Play Ludo',
+          snakes: 'Play Snakes',
+          chest: 'Claim Chest',
+          home: 'Open Home'
+        };
         listEl.innerHTML = items.map(n => {
-          const btnLabel = n.actionType === 'friends' ? 'Open Friends'
-            : n.actionType === 'event' ? 'View Event'
-            : n.actionType === 'leaderboard' ? 'Leaderboard'
-            : n.actionType === 'chest' ? 'Claim Chest' : '';
+          const btnLabel = labelMap[String(n.actionType || '').toLowerCase()] || '';
           return `
             <div class="lb-row ${n.read ? '' : 'me'}" style="align-items:flex-start; padding:7px 9px;">
               <div style="min-width:0; flex:1;">
@@ -18105,11 +18256,31 @@
       getActiveXpMultiplier(gameKey) {
         const ev = this.activeEvent;
         if (!this.isEventCurrentlyActive(ev)) return 1;
-        const gm = String(ev.gameMode || 'All Games').toLowerCase();
-        if (gm === 'all games' || gm.includes(gameKey)) {
+        const gm = String(ev.gameMode || 'any').toLowerCase();
+        if (gm === 'any' || gm === 'all games' || gm.includes(gameKey)) {
           return Math.max(1, Number(ev.multiplier) || 1);
         }
         return 1;
+      },
+
+      getActiveCoinMultiplier(gameKey) {
+        const ev = this.activeEvent;
+        if (!this.isEventCurrentlyActive(ev)) return 1;
+        const gm = String(ev.gameMode || 'any').toLowerCase();
+        if (gm === 'any' || gm === 'all games' || gm.includes(gameKey)) {
+          return Math.max(1, Number(ev.coinMultiplier) || 1);
+        }
+        return 1;
+      },
+
+      getActiveGemBonus(gameKey) {
+        const ev = this.activeEvent;
+        if (!this.isEventCurrentlyActive(ev)) return 0;
+        const gm = String(ev.gameMode || 'any').toLowerCase();
+        if (gm === 'any' || gm === 'all games' || gm.includes(gameKey)) {
+          return Math.max(0, Math.round(Number(ev.gemBonus) || 0));
+        }
+        return 0;
       },
 
       getClaimedGifts() {
@@ -18277,9 +18448,17 @@
         const rulesEl = document.getElementById('home-event-rules');
         const giftBtn = document.getElementById('home-event-gift-btn');
         if (badge) badge.textContent = valid.badge || 'LIVE EVENT';
-        if (mult) mult.textContent = valid.multiplier ? `+${valid.multiplier}x XP` : 'FEATURED';
+        if (mult) {
+          const xpPart = valid.multiplier && Number(valid.multiplier) > 1 ? `+${valid.multiplier}x XP` : 'FEATURED';
+          const coinPart = Number(valid.coinMultiplier) > 1 ? ` • ${valid.coinMultiplier}x ¢` : '';
+          const gemPart = Number(valid.gemBonus) > 0 ? ` • +${valid.gemBonus} ◆` : '';
+          const cdPart = valid.countdownLabel ? ` • ${valid.countdownLabel}` : '';
+          mult.textContent = `${xpPart}${coinPart}${gemPart}${cdPart}`;
+        }
         if (title) title.textContent = valid.name || 'Special Event';
-        if (sub) sub.textContent = `${(valid.gameMode || 'All Games').toUpperCase()} LIVE NOW!`;
+        const gmLabel = String(valid.gameMode || 'any').toLowerCase();
+        const prettyGame = gmLabel === 'any' || gmLabel === 'all games' ? 'ALL GAMES' : gmLabel.toUpperCase();
+        if (sub) sub.textContent = valid.subtitle ? String(valid.subtitle) : `${prettyGame} LIVE NOW!`;
         if (rulesEl) {
           const mods = [];
           if (valid.modifiers && valid.modifiers.fastPace) mods.push('Fast Pace');

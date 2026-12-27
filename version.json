@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.70",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.70/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.70/index.html",
-    "notes":  "Studio-only Seasonal Theme Switch (Sunset Family Arcade default + reversible Winter Festival skin)",
-    "releasedAt":  "2026-12-27T09:01:04Z"
+    "version":  "1.6.71",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.71/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.71/index.html",
+    "notes":  "Batch D Studio upgrades: Notifications sender, Live Event controls, Daily Chest \u0026 Quests editor, AI Bot Customization",
+    "releasedAt":  "2026-12-27T19:42:01Z"
 }
