@@ -1,7 +1,7 @@
 {
-    "version":  "1.6.74",
-    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.74/index.html",
-    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.74/index.html",
-    "notes":  "Android Studio monochrome Falcon Studio redesign, realistic Android device emulator shell, and simplified controls",
-    "releasedAt":  "2026-12-27T20:18:09Z"
+    "version":  "1.6.75",
+    "htmlUrl":  "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@v1.6.75/index.html",
+    "fallbackUrl":  "https://raw.githubusercontent.com/falconsoul/bingo25-ota/v1.6.75/index.html",
+    "notes":  "Removed Falcon Studio completely; clean standalone Falcon Games app with Sunset Family Arcade defaults",
+    "releasedAt":  "2026-12-28T05:11:11Z"
 }

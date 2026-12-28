@@ -11,7 +11,7 @@
   <script>
     var OTA_CONFIG = {
       enabled: true,
-      currentVersion: "1.6.74",
+      currentVersion: "1.6.75",
       manifestUrl: "https://cdn.jsdelivr.net/gh/falconsoul/bingo25-ota@main/version.json",
       autoUpdate: true,
       autoApplyOnNextLaunch: true,
@@ -5798,17 +5798,7 @@
       .sf-game-card { min-height: 164px !important; }
     }
 
-    /* ============ STUDIO-ONLY SEASONAL SKIN: WINTER FESTIVAL ============ */
-    .sf-winter-blitz-bg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      pointer-events: none;
-      z-index: 0;
-      opacity: 0.96;
-    }
+    /* Standalone Leaderboard Tabs & Fullscreen Profile Sheet */
     #home-live-event-banner.sf-blitz-card {
       position: relative;
       overflow: hidden;
@@ -5818,118 +5808,57 @@
       position: relative;
       z-index: 2;
     }
-    body.seasonal-winter {
-      --fg-bg-top: #091a2c;
-      --fg-bg-mid: #102d4a;
-      --fg-bg-bottom: #071321;
-      --fg-surface: rgba(13, 36, 62, 0.92);
-      --fg-gold-border: rgba(246, 201, 82, 0.72);
-      --fg-text-secondary: #bae6fd;
-      --text-muted: #93c5fd;
+    button.lb-tab-btn.active {
+      color: #1E1052 !important;
+      background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%) !important;
+      border-color: rgba(253, 224, 71, 0.4) !important;
     }
-    body.seasonal-winter:not(.winter-event-ended),
-    body.seasonal-winter:not(.winter-event-ended) .mobile-shell {
-      background: linear-gradient(180deg, #091a2c 0%, #102d4a 44%, #071321 100%) !important;
+    button.lb-tab-btn:not(.active) {
+      color: #94a3b8 !important;
+      background: rgba(15, 23, 42, 0.6) !important;
     }
-    body.seasonal-winter:not(.winter-event-ended) #home-screen.sf-home.active {
-      background: linear-gradient(180deg, #091a2c 0%, #102d4a 42%, #071321 100%) !important;
+    @keyframes profileSheetEnter {
+      from { opacity: 0; transform: translateY(28px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
-    body.seasonal-winter:not(.winter-event-ended) .sf-profile-bar {
-      background: linear-gradient(180deg, rgba(9, 26, 44, 0.92) 0%, rgba(14, 41, 68, 0.62) 100%) !important;
+    #profile-sheet {
+      padding: 0 !important;
+      align-items: stretch !important;
+      justify-content: stretch !important;
+      z-index: 9999 !important;
     }
-    body.seasonal-winter:not(.winter-event-ended) .sf-profile-left {
-      background: rgba(10, 29, 50, 0.84) !important;
-      border-color: rgba(246, 201, 82, 0.78) !important;
+    #profile-sheet.visible > .bottom-sheet {
+      animation: profileSheetEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      will-change: transform, opacity;
     }
-    body.seasonal-winter:not(.winter-event-ended) .sf-hero-bg {
-      height: 186px;
-      object-position: center top;
-      opacity: 0.95;
-      -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,1) 62%, rgba(0,0,0,0) 100%);
-      mask-image: linear-gradient(180deg, rgba(0,0,0,1) 62%, rgba(0,0,0,0) 100%);
+    #profile-sheet > .bottom-sheet {
+      width: 100vw !important;
+      height: 100dvh !important;
+      min-height: 100vh !important;
+      max-height: 100dvh !important;
+      border-radius: 0 !important;
+      border: none !important;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      box-sizing: border-box !important;
+      padding-top: max(18px, env(safe-area-inset-top)) !important;
+      padding-bottom: calc(max(24px, env(safe-area-inset-bottom))) !important;
+      box-shadow: none;
     }
-    body.seasonal-winter:not(.winter-event-ended) #home-event-status-pill {
-      position: relative;
-      z-index: 3;
-      display: inline-flex !important;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      margin-bottom: 4px;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
-      border: 1px solid #fde68a;
-      color: #fff;
-      font-family: var(--font-display);
-      font-size: 0.56rem;
-      font-weight: 900;
-      letter-spacing: 0.05em;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.42);
-      white-space: nowrap;
+    #profile-sheet > .bottom-sheet > :last-child,
+    #profile-sheet > .bottom-sheet [class*="footer"],
+    #profile-sheet > .bottom-sheet [class*="actions"],
+    #profile-sheet > .bottom-sheet button[type="submit"],
+    #profile-sheet > .bottom-sheet [id*="save"] {
+      position: sticky;
+      bottom: 0;
+      z-index: 5;
+      flex-shrink: 0;
+      background: var(--bg-elevated);
     }
-    body.seasonal-winter:not(.winter-event-ended) .sf-crest-img {
-      filter: drop-shadow(0 6px 16px rgba(56, 189, 248, 0.35)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
-    }
-    body.seasonal-winter:not(.winter-event-ended) #home-live-event-banner.sf-blitz-card {
-      background: linear-gradient(110deg, #0b4a6f 0%, #1d6fa3 55%, #0e3a5c 100%) !important;
-      border: 1.5px solid #bae6fd !important;
-      box-shadow: 0 6px 18px rgba(3, 12, 24, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.55) !important;
-    }
-    body.seasonal-winter:not(.winter-event-ended) #sf-winter-blitz-bg {
-      display: block !important;
-    }
-    body.seasonal-winter:not(.winter-event-ended) .sf-blitz-title-row {
-      text-shadow: 0 1px 4px rgba(3, 12, 28, 0.9);
-    }
-    body.seasonal-winter:not(.winter-event-ended) .sf-chip-xp,
-    body.seasonal-winter:not(.winter-event-ended) .sf-chip-lb {
-      background: rgba(7, 25, 45, 0.82);
-      border-color: rgba(186, 230, 253, 0.65);
-    }
-    body.seasonal-winter:not(.winter-event-ended) .sf-quests-card {
-      background: linear-gradient(180deg, rgba(13, 40, 68, 0.95) 0%, rgba(8, 25, 45, 0.98) 100%) !important;
-      border: 2px solid #f6c952 !important;
-    }
-    body.seasonal-winter:not(.winter-event-ended) .sf-qpill {
-      background: rgba(7, 23, 42, 0.9);
-      border-color: rgba(125, 211, 252, 0.35);
-      color: #e0f2fe;
-    }
-    body.seasonal-winter:not(.winter-event-ended) #home-card-bingo.sf-game-card {
-      background: linear-gradient(180deg, #5b21b6 0%, #3b1475 62%, #200b47 100%) !important;
-      border-color: #f6c952 !important;
-    }
-    body.seasonal-winter:not(.winter-event-ended) #home-card-ludo.sf-game-card {
-      background: linear-gradient(180deg, #075985 0%, #0d3a68 62%, #08203f 100%) !important;
-      border-color: #f6c952 !important;
-    }
-    body.seasonal-winter:not(.winter-event-ended) #home-card-snakes.sf-game-card {
-      background: linear-gradient(180deg, #047857 0%, #0b4a3d 62%, #052822 100%) !important;
-      border-color: #f6c952 !important;
-    }
-    body.seasonal-winter:not(.winter-event-ended) .sf-join-bar {
-      background: rgba(10, 30, 52, 0.94) !important;
-      border-color: rgba(246, 201, 82, 0.65) !important;
-    }
-    body.seasonal-winter:not(.winter-event-ended) .sf-mini-pill.is-carrom,
-    body.seasonal-winter:not(.winter-event-ended) .sf-mini-pill.is-tambola {
-      border-color: rgba(186, 230, 253, 0.55) !important;
-    }
-    body.seasonal-winter:not(.winter-event-ended) #falcon-bottom-nav {
-      background: linear-gradient(180deg, rgba(10, 31, 54, 0.98) 0%, rgba(5, 16, 30, 0.99) 100%) !important;
-      border-top: 1.5px solid rgba(246, 201, 82, 0.62) !important;
-      box-shadow: 0 -8px 24px rgba(2, 8, 18, 0.62) !important;
-    }
-    body.seasonal-winter:not(.winter-event-ended) #falcon-bottom-nav .falcon-bnav-btn:not(.is-active) {
-      color: #bae6fd !important;
-    }
-    body.seasonal-winter:not(.winter-event-ended):not(.winter-no-snow) #falcon-winter-fx {
-      display: block !important;
-      opacity: 1 !important;
-    }
-    body.seasonal-winter:not(.winter-event-ended) .modal-backdrop > .bottom-sheet {
-      background: linear-gradient(180deg, rgba(14, 42, 70, 0.98) 0%, rgba(7, 21, 38, 0.99) 100%) !important;
+    @media (prefers-reduced-motion: reduce) {
+      #profile-sheet.visible > .bottom-sheet { animation: none; }
     }
   </style>
 </head>
@@ -6007,7 +5936,6 @@
       <div class="sf-stack">
         <!-- Weekend Blitz Live Event Banner -->
         <div id="home-live-event-banner" data-ui-key="home.liveEventBanner" class="sf-blitz-card" onclick="FalconNotifications.openActiveEvent()">
-          <img id="sf-winter-blitz-bg" src="assets/card-weekend-blitz.png" alt="" aria-hidden="true" class="sf-winter-blitz-bg" style="display:none;" />
           <div class="sf-blitz-left">
             <div class="sf-blitz-title-row">
               <span id="home-event-title">WEEKEND BLITZ</span>
@@ -7481,13 +7409,13 @@
     function saveAudioPrefs() {
       try { localStorage.setItem(STORAGE_KEY_AUDIO, JSON.stringify(FalconAudio)); } catch (e) {}
       try {
-        if (typeof FALCON_STUDIO_CONFIG !== 'undefined' && FALCON_STUDIO_CONFIG.visualsAudio) {
-          FALCON_STUDIO_CONFIG.visualsAudio.sfxVolume = FalconAudio.sfxVolume;
-          FALCON_STUDIO_CONFIG.visualsAudio.sfxMuted = FalconAudio.sfxMuted;
-          FALCON_STUDIO_CONFIG.visualsAudio.musicVolume = FalconAudio.musicVolume;
-          FALCON_STUDIO_CONFIG.visualsAudio.musicMuted = FalconAudio.musicMuted;
-          FALCON_STUDIO_CONFIG.visualsAudio.soundVolume = FalconAudio.sfxMuted ? 0 : FalconAudio.sfxVolume;
-          FALCON_STUDIO_CONFIG.visualsAudio.soundEnabled = !FalconAudio.sfxMuted || !FalconAudio.musicMuted;
+        if (typeof FALCON_APP_CONFIG !== 'undefined' && FALCON_APP_CONFIG.visualsAudio) {
+          FALCON_APP_CONFIG.visualsAudio.sfxVolume = FalconAudio.sfxVolume;
+          FALCON_APP_CONFIG.visualsAudio.sfxMuted = FalconAudio.sfxMuted;
+          FALCON_APP_CONFIG.visualsAudio.musicVolume = FalconAudio.musicVolume;
+          FALCON_APP_CONFIG.visualsAudio.musicMuted = FalconAudio.musicMuted;
+          FALCON_APP_CONFIG.visualsAudio.soundVolume = FalconAudio.sfxMuted ? 0 : FalconAudio.sfxVolume;
+          FALCON_APP_CONFIG.visualsAudio.soundEnabled = !FalconAudio.sfxMuted || !FalconAudio.musicMuted;
         }
       } catch (e) {}
       if (typeof state !== 'undefined') {
@@ -7625,8 +7553,8 @@
       try {
         const saved = localStorage.getItem(STORAGE_KEY_BOT_POWER);
         if (saved === 'easy' || saved === 'medium' || saved === 'hard') tier = saved;
-        else if (typeof FALCON_STUDIO_CONFIG !== 'undefined' && FALCON_STUDIO_CONFIG.botAI && ['easy', 'medium', 'hard'].includes(FALCON_STUDIO_CONFIG.botAI.botPower)) {
-          tier = FALCON_STUDIO_CONFIG.botAI.botPower;
+        else if (typeof FALCON_APP_CONFIG !== 'undefined' && FALCON_APP_CONFIG.botAI && ['easy', 'medium', 'hard'].includes(FALCON_APP_CONFIG.botAI.botPower)) {
+          tier = FALCON_APP_CONFIG.botAI.botPower;
         }
       } catch (e) {}
       return tier;
@@ -7648,8 +7576,8 @@
     function setBotPower(tier, silent = false) {
       const norm = (tier === 'easy' || tier === 'hard') ? tier : 'medium';
       try { localStorage.setItem(STORAGE_KEY_BOT_POWER, norm); } catch (e) {}
-      if (typeof FALCON_STUDIO_CONFIG !== 'undefined' && FALCON_STUDIO_CONFIG.botAI) {
-        FALCON_STUDIO_CONFIG.botAI.botPower = norm;
+      if (typeof FALCON_APP_CONFIG !== 'undefined' && FALCON_APP_CONFIG.botAI) {
+        FALCON_APP_CONFIG.botAI.botPower = norm;
       }
       syncBotPowerUI();
       if (!silent && typeof showToast === 'function') {
@@ -7662,7 +7590,7 @@
     const DEFAULT_ARCADE_BOT_NAMES = ['Nova Bot', 'Blaze AI', 'Astra Bot', 'Pixel Bot', 'Echo AI'];
     function getCustomBotName(idx) {
       const n = Math.max(0, Number(idx) || 0);
-      const ai = (typeof FALCON_STUDIO_CONFIG !== 'undefined' && FALCON_STUDIO_CONFIG.botAI) || {};
+      const ai = (typeof FALCON_APP_CONFIG !== 'undefined' && FALCON_APP_CONFIG.botAI) || {};
       const style = String(ai.botNameStyle || 'classic').toLowerCase();
       if (style === 'custom' && typeof ai.customBotNames === 'string' && ai.customBotNames.trim()) {
         const list = ai.customBotNames.split(',').map(s => s.trim()).filter(Boolean);
@@ -7673,7 +7601,7 @@
     }
     window.getCustomBotName = getCustomBotName;
 
-    const FALCON_STUDIO_CONFIG = {
+    const FALCON_APP_CONFIG = {
       "botAI": {
         "botPower": "medium",
         "botNameStyle": "classic",
@@ -7778,7 +7706,7 @@
         "questPlayLabel": "Complete 2 Matches"
       },
       "visualsAudio": {
-        "defaultTheme": "winter",
+        "defaultTheme": "sunset",
         "accentOverride": "",
         "bgOverride": "",
         "soundEnabled": true,
@@ -7790,11 +7718,11 @@
         "hopSoundEnabled": true,
         "captureSoundEnabled": true,
         "animationIntensity": 1.2,
-        "fxSnow": true,
-        "fxAurora": true,
-        "fxFirecrackers": true,
-        "fxBells": true,
-        "fxChestGlow": true,
+        "fxSnow": false,
+        "fxAurora": false,
+        "fxFirecrackers": false,
+        "fxBells": false,
+        "fxChestGlow": false,
         "fxNavShimmer": true
       },
       "featureFlags": {
@@ -7863,7 +7791,6 @@
           "home.profileBar": {}
         }
       },
-      "seasonalTheme": "sunset",
       "winterEvent": {
         "id": "winter_festival_2026",
         "status": "live",
@@ -7880,16 +7807,15 @@
           "rewardAmount": 500,
           "oneTimeClaim": true
         }
-      },
-      "customCss": "button.lb-tab-btn.active {\n  color: #1E1052 !important;\n  background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%) !important;\n  border-color: rgba(253, 224, 71, 0.4) !important;\n}\nbutton.lb-tab-btn:not(.active) {\n  color: #94a3b8 !important;\n  background: rgba(15, 23, 42, 0.6) !important;\n}\n\n/* FILE: falcon_games.html */\n@keyframes profileSheetEnter {\nfrom {\nopacity: 0;\ntransform: translateY(28px) scale(0.985);\n}\nto {\nopacity: 1;\ntransform: translateY(0) scale(1);\n}\n}\n\n#profile-sheet.visible > .bottom-sheet {\nanimation: profileSheetEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;\nwill-change: transform, opacity;\n}\n\n@media (prefers-reduced-motion: reduce) {\n#profile-sheet.visible > .bottom-sheet {\nanimation: none;\n}\n}\n\n/* FILE: falcon_games.html */\n@keyframes profileSheetEnter {\nfrom {\nopacity: 0;\ntransform: translateY(28px) scale(0.985);\n}\nto {\nopacity: 1;\ntransform: translateY(0) scale(1);\n}\n}\n\n#profile-sheet.visible > .bottom-sheet {\nanimation: profileSheetEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;\nwill-change: transform, opacity;\n}\n\n@media (prefers-reduced-motion: reduce) {\n#profile-sheet.visible > .bottom-sheet {\nanimation: none;\n}\n}\n\n/* FILE: falcon_games.html */\n#profile-sheet {\npadding: 0 !important;\nalign-items: stretch !important;\njustify-content: stretch !important;\n}\n\n#profile-sheet > .bottom-sheet {\nwidth: 100vw !important;\nheight: 100dvh !important;\nmin-height: 100vh !important;\nmax-height: 100dvh !important;\nborder-radius: 0 !important;\nborder: none !important;\ndisplay: flex;\nflex-direction: column;\noverflow-y: auto;\npadding-top: max(18px, env(safe-area-inset-top));\npadding-bottom: calc(max(18px, env(safe-area-inset-bottom)));\nbox-shadow: none;\n}\n\n/* FILE: falcon_games.html */\n#profile-sheet {\npadding: 0 !important;\nalign-items: stretch !important;\njustify-content: stretch !important;\nz-index: 9999 !important;\n}\n\n#profile-sheet > .bottom-sheet {\nwidth: 100vw !important;\nheight: 100dvh !important;\nmin-height: 100vh !important;\nmax-height: 100dvh !important;\nborder-radius: 0 !important;\nborder: none !important;\ndisplay: flex;\nflex-direction: column;\noverflow-y: auto;\nbox-sizing: border-box !important;\npadding-top: max(18px, env(safe-area-inset-top)) !important;\npadding-bottom: calc(max(24px, env(safe-area-inset-bottom))) !important;\nbox-shadow: none;\n}\n\n#profile-sheet > .bottom-sheet > :last-child,\n#profile-sheet > .bottom-sheet [class*=\"footer\"],\n#profile-sheet > .bottom-sheet [class*=\"actions\"],\n#profile-sheet > .bottom-sheet button[type=\"submit\"],\n#profile-sheet > .bottom-sheet [id*=\"save\"] {\nposition: sticky;\nbottom: 0;\nz-index: 5;\nflex-shrink: 0;\nbackground: var(--bg-elevated);\n}"
+      }
     };
-    window.FALCON_STUDIO_CONFIG = FALCON_STUDIO_CONFIG;
+    window.FALCON_APP_CONFIG = FALCON_APP_CONFIG;
 
 
     const FalconWinterEvent = {
       STORAGE_KEY: 'falcon_winter_chest_claimed_v1',
       getConfig() {
-        const cfg = (FALCON_STUDIO_CONFIG && FALCON_STUDIO_CONFIG.winterEvent) || {};
+        const cfg = (FALCON_APP_CONFIG && FALCON_APP_CONFIG.winterEvent) || {};
         const chest = cfg.chest || {};
         return {
           id: String(cfg.id || 'winter_festival_2026'),
@@ -7985,7 +7911,7 @@
         if (evStatus) evStatus.textContent = live ? `❄ ${we.title.toUpperCase()} • ACTIVE ❄` : '';
         const evBanner = document.getElementById('home-live-event-banner');
         if (evBanner) {
-          if (live && (!FALCON_STUDIO_CONFIG.featureFlags || FALCON_STUDIO_CONFIG.featureFlags.eventsBannerEnabled !== false)) {
+          if (live && (!FALCON_APP_CONFIG.featureFlags || FALCON_APP_CONFIG.featureFlags.eventsBannerEnabled !== false)) {
             evBanner.style.display = 'flex';
           } else {
             evBanner.style.display = 'none';
@@ -8172,228 +8098,6 @@
     window.applyFalconUiOverrides = applyFalconUiOverrides;
 
 
-    function applyStudioConfig(incoming) {
-      if (!incoming || typeof incoming !== 'object') return;
-      ['botAI', 'bingoBots', 'snakesBots', 'uiText', 'visualsAudio', 'featureFlags', 'notifRules', 'winterEvent', 'dailyRewards'].forEach(sec => {
-        if (incoming[sec] && typeof incoming[sec] === 'object') {
-          if (sec === 'dailyRewards') {
-            FALCON_STUDIO_CONFIG.dailyRewards = Object.assign({}, FALCON_STUDIO_CONFIG.dailyRewards || {}, incoming.dailyRewards);
-            if (Array.isArray(incoming.dailyRewards.quests)) {
-              FALCON_STUDIO_CONFIG.dailyRewards.quests = incoming.dailyRewards.quests.map((q, i) => Object.assign({}, (FALCON_STUDIO_CONFIG.dailyRewards.quests && FALCON_STUDIO_CONFIG.dailyRewards.quests[i]) || {}, q));
-            }
-            return;
-          }
-          if (sec === 'winterEvent') {
-            FALCON_STUDIO_CONFIG.winterEvent = FALCON_STUDIO_CONFIG.winterEvent || {};
-            const { chest, ...weRest } = incoming.winterEvent;
-            Object.assign(FALCON_STUDIO_CONFIG.winterEvent, weRest);
-            if (chest && typeof chest === 'object') {
-              FALCON_STUDIO_CONFIG.winterEvent.chest = Object.assign({}, FALCON_STUDIO_CONFIG.winterEvent.chest || {}, chest);
-            }
-            return;
-          }
-          if (sec === 'botAI' && incoming.botAI.colorWeights) {
-            Object.assign(FALCON_STUDIO_CONFIG.botAI.colorWeights, incoming.botAI.colorWeights);
-          }
-          if (incoming[sec].director && typeof incoming[sec].director === 'object') {
-            FALCON_STUDIO_CONFIG[sec] = FALCON_STUDIO_CONFIG[sec] || {};
-            FALCON_STUDIO_CONFIG[sec].director = FALCON_STUDIO_CONFIG[sec].director || {};
-            Object.assign(FALCON_STUDIO_CONFIG[sec].director, incoming[sec].director);
-          }
-          const { colorWeights, director, ...rest } = incoming[sec];
-          FALCON_STUDIO_CONFIG[sec] = FALCON_STUDIO_CONFIG[sec] || {};
-          Object.assign(FALCON_STUDIO_CONFIG[sec], rest);
-        }
-      });
-      if (incoming.seasonalTheme === 'winter' || incoming.seasonalTheme === 'sunset') {
-        FALCON_STUDIO_CONFIG.seasonalTheme = incoming.seasonalTheme;
-      }
-      if (Array.isArray(incoming.activeEvents)) {
-        FALCON_STUDIO_CONFIG.activeEvents = incoming.activeEvents;
-        if (typeof FalconNotifications !== 'undefined' && FalconNotifications.renderHomeEventBanner) {
-          const act = incoming.activeEvents.find(e => e && (e.status === 'active' || e.status === 'live')) || null;
-          FalconNotifications.renderHomeEventBanner(act);
-        }
-      }
-      const ff = FALCON_STUDIO_CONFIG.featureFlags || {};
-      const toggleEl = (id, show) => { const el = document.getElementById(id); if (el) el.style.display = show === false ? 'none' : ''; };
-      toggleEl('home-card-bingo', ff.bingoEnabled);
-      toggleEl('home-card-ludo', ff.ludoEnabled);
-      toggleEl('home-card-snakes', ff.snakesEnabled);
-      toggleEl('home-leaderboard-btn', ff.leaderboardEnabled);
-      toggleEl('home-friends-btn', ff.invitesEnabled);
-      toggleEl('daily-quests-card', ff.questsEnabled);
-      if (ff.eventsBannerEnabled === false) toggleEl('home-live-event-banner', false);
-      if (typeof FalconChat !== 'undefined') FalconChat.syncRoomChatFab();
-      if (!['crypto', 'weighted'].includes(FALCON_STUDIO_CONFIG.botAI.fairDiceMode)) {
-        FALCON_STUDIO_CONFIG.botAI.fairDiceMode = 'crypto';
-      }
-      const ui = FALCON_STUDIO_CONFIG.uiText;
-      const va = FALCON_STUDIO_CONFIG.visualsAudio;
-      if (ui.appName) document.title = ui.appName;
-      const setTxt = (id, val) => { const el = document.getElementById(id); if (el && typeof val === 'string') el.textContent = val; };
-      setTxt('home-card-bingo-title', ui.bingoTitle);
-      setTxt('home-card-bingo-sub', ui.bingoSubtitle);
-      setTxt('home-card-ludo-title', ui.ludoTitle);
-      setTxt('home-card-ludo-sub', ui.ludoSubtitle);
-      setTxt('home-card-snakes-title', ui.snakesTitle);
-      setTxt('home-card-snakes-sub', ui.snakesSubtitle);
-      if (typeof FalconDailyQuests !== 'undefined') {
-        if (typeof FalconDailyQuests.applyConfig === 'function' && FALCON_STUDIO_CONFIG.dailyRewards) {
-          FalconDailyQuests.applyConfig(FALCON_STUDIO_CONFIG.dailyRewards);
-        } else {
-          FalconDailyQuests.QUEST_DEFS[0].label = ui.questWinLabel;
-          FalconDailyQuests.QUEST_DEFS[1].label = ui.questActionLabel;
-          FalconDailyQuests.QUEST_DEFS[2].label = ui.questPlayLabel;
-          FalconDailyQuests.render();
-        }
-      }
-      if (typeof state !== 'undefined') {
-        if (typeof va.sfxVolume === 'number') FalconAudio.sfxVolume = Math.max(0, Math.min(1, va.sfxVolume));
-        if (typeof va.sfxMuted === 'boolean') FalconAudio.sfxMuted = va.sfxMuted;
-        if (typeof va.musicVolume === 'number') FalconAudio.musicVolume = Math.max(0, Math.min(1, va.musicVolume));
-        if (typeof va.musicMuted === 'boolean') FalconAudio.musicMuted = va.musicMuted;
-        if (typeof syncAudioEngine === 'function') syncAudioEngine();
-        if (FALCON_STUDIO_CONFIG.botAI && ['easy', 'medium', 'hard'].includes(FALCON_STUDIO_CONFIG.botAI.botPower)) {
-          try {
-            if (!localStorage.getItem(STORAGE_KEY_BOT_POWER)) syncBotPowerUI();
-          } catch (e) {}
-        }
-        if (typeof applyThemeClass === 'function') applyThemeClass();
-      }
-      const snowEl = document.getElementById('falcon-snow-overlay');
-      if (snowEl) snowEl.style.opacity = (Number(va.animationIntensity) === 0 || va.fxSnow === false) ? '0' : '1';
-      document.body.classList.toggle('fx-no-snow', va.fxSnow === false || Number(va.animationIntensity) === 0);
-      document.body.classList.toggle('fx-no-aurora', va.fxAurora === false);
-      document.body.classList.toggle('fx-no-firecrackers', va.fxFirecrackers === false);
-      document.body.classList.toggle('fx-no-bells', va.fxBells === false);
-      document.body.classList.toggle('fx-no-chest-glow', va.fxChestGlow === false);
-      document.body.classList.toggle('fx-no-nav-shimmer', va.fxNavShimmer === false);
-      if (typeof FalconNotifications !== 'undefined' && FalconNotifications.renderHomeEventBanner) {
-        FalconNotifications.renderHomeEventBanner(FalconNotifications.activeEvent || FalconNotifications.getDefaultWinterEvent());
-      }
-      const root = document.documentElement;
-      if (va.accentOverride) root.style.setProperty('--accent-primary', va.accentOverride);
-      else root.style.removeProperty('--accent-primary');
-      if (va.bgOverride) root.style.setProperty('--bg-app', va.bgOverride);
-      else root.style.removeProperty('--bg-app');
-      const homeArtBg = document.getElementById('winter-home-art-bg');
-      if (homeArtBg) {
-        if (!homeArtBg.dataset.origSrc) homeArtBg.dataset.origSrc = homeArtBg.getAttribute('src') || 'assets/banner-winter-bells.png';
-        const nextBg = (typeof va.homeBgImage === 'string' && va.homeBgImage.trim()) ? va.homeBgImage.trim() : homeArtBg.dataset.origSrc;
-        if (homeArtBg.getAttribute('src') !== nextBg) homeArtBg.setAttribute('src', nextBg);
-      }
-      if (incoming.uiOverrides && typeof incoming.uiOverrides === 'object') {
-        FALCON_STUDIO_CONFIG.uiOverrides = incoming.uiOverrides;
-      }
-      FALCON_STUDIO_CONFIG.customCss = typeof incoming.customCss === 'string' ? incoming.customCss : '';
-      let aiStyleEl = document.getElementById('falcon-ai-custom-css');
-      const cssStr = String(FALCON_STUDIO_CONFIG.customCss || '').trim();
-      if (cssStr) {
-        if (!aiStyleEl) {
-          aiStyleEl = document.createElement('style');
-          aiStyleEl.id = 'falcon-ai-custom-css';
-          document.head.appendChild(aiStyleEl);
-        }
-        aiStyleEl.textContent = cssStr;
-      } else if (aiStyleEl) {
-        aiStyleEl.textContent = '';
-      }
-
-      applyFalconUiOverrides(FALCON_STUDIO_CONFIG);
-      if (typeof FalconWinterEvent !== 'undefined' && typeof FalconWinterEvent.apply === 'function') {
-        FalconWinterEvent.apply();
-      }
-      if (typeof applySeasonalTheme === 'function') {
-        applySeasonalTheme(FALCON_STUDIO_CONFIG.seasonalTheme === 'winter' ? 'winter' : 'sunset');
-      }
-    }
-    window.applyStudioConfig = applyStudioConfig;
-
-    function applySeasonalTheme(mode) {
-      const target = (mode === 'winter') ? 'winter' : 'sunset';
-      const we = (typeof FalconWinterEvent !== 'undefined' && typeof FalconWinterEvent.getConfig === 'function')
-        ? FalconWinterEvent.getConfig()
-        : { status: 'live', title: 'Winter Festival', snowEnabled: true, snowCount: 34 };
-      const winterEnded = we.status === 'ended';
-      const isWinter = (target === 'winter') && !winterEnded;
-      const html = document.documentElement;
-      const body = document.body;
-      if (!body) return;
-
-      const setImg = (el, src) => {
-        if (!el || !src) return;
-        if (el.getAttribute('src') !== src) el.setAttribute('src', src);
-      };
-
-      const heroBg = document.getElementById('sunset-home-art-bg');
-      const crestImg = document.querySelector('.sf-crest-img');
-      const blitzBg = document.getElementById('sf-winter-blitz-bg');
-      const chestImg = document.querySelector('.sf-quest-chest-img');
-      const bingoIco = document.querySelector('#home-card-bingo .sf-game-ico');
-      const ludoIco = document.querySelector('#home-card-ludo .sf-game-ico');
-      const snakesIco = document.querySelector('#home-card-snakes .sf-game-ico');
-      const evPill = document.getElementById('home-event-status-pill');
-      const fxCanvas = document.getElementById('falcon-winter-fx');
-
-      if (isWinter) {
-        html.classList.add('theme-winter');
-        html.classList.remove('theme-sunset');
-        body.classList.add('seasonal-winter', 'theme-winter');
-        body.classList.remove('theme-sunset', 'winter-no-bg', 'winter-no-frames', 'winter-no-bells', 'winter-no-snow', 'fx-no-snow');
-        body.dataset.seasonalTheme = 'winter';
-        setImg(heroBg, 'assets/banner-winter-bells.png');
-        setImg(crestImg, 'assets/hero-falcon-crest.png');
-        if (blitzBg) {
-          setImg(blitzBg, 'assets/card-weekend-blitz.png');
-          blitzBg.style.display = 'block';
-        }
-        setImg(chestImg, 'assets/chest-golden.png');
-        setImg(bingoIco, 'assets/icon-bingo-3d.png');
-        setImg(ludoIco, 'assets/icon-ludo-3d.png');
-        setImg(snakesIco, 'assets/icon-snakes-3d.png');
-        if (evPill) {
-          const titleUpper = (we.title && we.title !== 'Sunset Arcade') ? we.title.toUpperCase() : 'WINTER FESTIVAL';
-          evPill.textContent = `❄ ${titleUpper} • ACTIVE ❄`;
-          evPill.style.display = 'inline-flex';
-        }
-        const desiredSnow = we.snowEnabled ? Math.max(18, we.snowCount || 34) : 0;
-        body.classList.toggle('winter-no-snow', desiredSnow <= 0);
-        if (fxCanvas) fxCanvas.style.display = desiredSnow > 0 ? 'block' : 'none';
-        if (window.FalconFXEngine) {
-          if (typeof window.FalconFXEngine.syncSnowCount === 'function') window.FalconFXEngine.syncSnowCount(desiredSnow);
-          if (desiredSnow > 0 && typeof window.FalconFXEngine.ensureRunning === 'function') {
-            window.FalconFXEngine.ensureRunning();
-          } else if (desiredSnow <= 0 && typeof window.FalconFXEngine.stopAndClear === 'function') {
-            window.FalconFXEngine.stopAndClear();
-          }
-        }
-      } else {
-        html.classList.remove('theme-winter');
-        html.classList.add('theme-sunset');
-        body.classList.remove('seasonal-winter', 'theme-winter');
-        body.classList.add('theme-sunset', 'winter-no-bg', 'winter-no-frames', 'winter-no-bells', 'winter-no-snow');
-        body.dataset.seasonalTheme = 'sunset';
-        setImg(heroBg, 'assets/sunset-hero-bg.png');
-        setImg(crestImg, 'assets/sunset-falcon-crest.png');
-        if (blitzBg) blitzBg.style.display = 'none';
-        setImg(chestImg, 'assets/sunset-chest.png');
-        setImg(bingoIco, 'assets/sunset-bingo-3d.png');
-        setImg(ludoIco, 'assets/sunset-ludo-3d.png');
-        setImg(snakesIco, 'assets/sunset-snakes-3d.png');
-        if (evPill) {
-          evPill.textContent = '';
-          evPill.style.display = 'none';
-        }
-        if (fxCanvas) fxCanvas.style.display = 'none';
-        if (window.FalconFXEngine) {
-          if (typeof window.FalconFXEngine.syncSnowCount === 'function') window.FalconFXEngine.syncSnowCount(0);
-          if (typeof window.FalconFXEngine.stopAndClear === 'function') window.FalconFXEngine.stopAndClear();
-        }
-      }
-      if (typeof state !== 'undefined' && state) state.theme = isWinter ? 'winter' : 'sunset';
-    }
-    window.applySeasonalTheme = applySeasonalTheme;
 
     // ========================================================================
     // ADAPTIVE DIFFICULTY & ENGAGEMENT BOT DIRECTOR (FalconPlayerStore + FalconBotDirector)
@@ -8473,7 +8177,7 @@
     const FalconBotDirector = {
       getDirectorConfig(game) {
         const sec = game === 'bingo' ? 'bingoBots' : game === 'snakes' ? 'snakesBots' : 'botAI';
-        const d = (FALCON_STUDIO_CONFIG[sec] && FALCON_STUDIO_CONFIG[sec].director) || {};
+        const d = (FALCON_APP_CONFIG[sec] && FALCON_APP_CONFIG[sec].director) || {};
         return {
           enabled: d.enabled !== false,
           targetWinRatePct: Math.max(40, Math.min(85, Number(d.targetWinRatePct ?? 60))),
@@ -8578,466 +8282,6 @@
     };
     window.FalconBotDirector = FalconBotDirector;
 
-    // Chrome-style Click-to-Inspect, Drag, Nudge & Snap Bridge for Falcon Games Studio
-    const FalconInspectPicker = (() => {
-      let active = false;
-      let outlineEl = null;
-      let selOutlineEl = null;
-      let badgeEl = null;
-      let lastTarget = null;
-      let selectedTarget = null;
-      let selectedSelector = '';
-      let snapGrid = 0;
-      let curPos = { x: 0, y: 0, scale: 1, z: '', w: 0, hidden: false };
-      let dragging = false;
-      let dragStart = null;
-      let justDragged = false;
-
-      function ensureOverlay() {
-        if (!outlineEl) {
-          outlineEl = document.createElement('div');
-          outlineEl.id = 'falcon-inspect-outline';
-          outlineEl.style.cssText = 'position:fixed;pointer-events:none;z-index:999997;border:1.5px dashed #f59e0b;background:rgba(245,158,11,0.10);border-radius:4px;display:none;transition:all 35ms linear;';
-          document.body.appendChild(outlineEl);
-        }
-        if (!selOutlineEl) {
-          selOutlineEl = document.createElement('div');
-          selOutlineEl.id = 'falcon-inspect-sel-outline';
-          selOutlineEl.style.cssText = 'position:fixed;pointer-events:none;z-index:999998;border:2px solid #10b981;background:rgba(16,185,129,0.08);border-radius:4px;box-shadow:0 0 0 1px rgba(0,0,0,0.6),0 0 12px rgba(16,185,129,0.35);display:none;';
-          document.body.appendChild(selOutlineEl);
-        }
-        if (!badgeEl) {
-          badgeEl = document.createElement('div');
-          badgeEl.id = 'falcon-inspect-badge';
-          badgeEl.style.cssText = 'position:fixed;pointer-events:none;z-index:999999;background:#0f172a;color:#fde68a;border:1px solid #10b981;border-radius:5px;padding:2px 6px;font:700 10px/1.3 ui-monospace,Consolas,monospace;white-space:nowrap;max-width:280px;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 12px rgba(0,0,0,0.45);display:none;';
-          document.body.appendChild(badgeEl);
-        }
-      }
-
-      function buildUniqueSelector(el) {
-        if (!el || el.nodeType !== 1) return '';
-        if (el.id) {
-          try {
-            if (document.querySelectorAll('#' + CSS.escape(el.id)).length === 1) {
-              return '#' + el.id;
-            }
-          } catch (e) {
-            return '#' + el.id;
-          }
-        }
-        const parts = [];
-        let cur = el;
-        let depth = 0;
-        while (cur && cur.nodeType === 1 && cur !== document.body && depth < 4) {
-          let part = cur.tagName.toLowerCase();
-          if (cur.id) {
-            parts.unshift('#' + cur.id);
-            break;
-          }
-          const cls = (typeof cur.className === 'string' ? cur.className : '')
-            .trim()
-            .split(/\s+/)
-            .filter(c => c && !/^(active|is-active|hovered)$/.test(c))
-            .slice(0, 2);
-          if (cls.length) part += '.' + cls.join('.');
-          const parent = cur.parentElement;
-          if (parent) {
-            const sameTag = Array.from(parent.children).filter(ch => ch.tagName === cur.tagName);
-            if (sameTag.length > 1) {
-              part += `:nth-of-type(${sameTag.indexOf(cur) + 1})`;
-            }
-          }
-          parts.unshift(part);
-          try {
-            if (document.querySelectorAll(parts.join(' > ')).length === 1) break;
-          } catch (e) {}
-          cur = parent;
-          depth++;
-        }
-        return parts.join(' > ');
-      }
-
-      function isOverlay(el) {
-        return !el || el === outlineEl || el === selOutlineEl || el === badgeEl || el === document.documentElement;
-      }
-
-      function snapVal(v) {
-        if (snapGrid > 0) return Math.round(v / snapGrid) * snapGrid;
-        return Math.round(v);
-      }
-
-      function parseCurrentOffset(el) {
-        const out = { x: 0, y: 0, scale: 1 };
-        if (!el) return out;
-        try {
-          const cs = window.getComputedStyle(el);
-          const tr = cs.transform;
-          if (tr && tr !== 'none') {
-            const m = tr.match(/matrix\(([^)]+)\)/);
-            if (m) {
-              const vals = m[1].split(',').map(s => parseFloat(s.trim()));
-              if (vals.length === 6 && vals.every(Number.isFinite)) {
-                out.scale = Number(Math.hypot(vals[0], vals[1]).toFixed(2)) || 1;
-                out.x = Math.round(vals[4]);
-                out.y = Math.round(vals[5]);
-              }
-            }
-          }
-        } catch (e) {}
-        return out;
-      }
-
-      function updateHighlight(target, isSelected = false) {
-        if (isOverlay(target) || target === document.body) return;
-        ensureOverlay();
-        const box = isSelected ? selOutlineEl : outlineEl;
-        const rect = target.getBoundingClientRect();
-        box.style.display = 'block';
-        box.style.left = Math.max(0, rect.left) + 'px';
-        box.style.top = Math.max(0, rect.top) + 'px';
-        box.style.width = Math.max(2, rect.width) + 'px';
-        box.style.height = Math.max(2, rect.height) + 'px';
-
-        const tag = target.tagName.toLowerCase();
-        const idTxt = target.id ? '#' + target.id : '';
-        const clsStr = typeof target.className === 'string' ? target.className.trim().split(/\s+/).filter(Boolean).slice(0, 2).map(c => '.' + c).join('') : '';
-        const offsetTxt = isSelected ? ` (${curPos.x},${curPos.y})` : '';
-        badgeEl.textContent = `${tag}${idTxt}${clsStr} ${Math.round(rect.width)}×${Math.round(rect.height)}${offsetTxt}`;
-        badgeEl.style.borderColor = isSelected ? '#10b981' : '#f59e0b';
-        badgeEl.style.display = 'block';
-        const badgeTop = rect.top > 24 ? rect.top - 22 : Math.min(window.innerHeight - 24, rect.bottom + 4);
-        badgeEl.style.left = Math.max(4, Math.min(window.innerWidth - 220, rect.left)) + 'px';
-        badgeEl.style.top = Math.max(4, badgeTop) + 'px';
-        if (!isSelected) lastTarget = target;
-      }
-
-      function selectTarget(target) {
-        if (isOverlay(target) || target === document.body) return;
-        selectedTarget = target;
-        selectedSelector = buildUniqueSelector(target);
-        const parsed = parseCurrentOffset(target);
-        curPos.x = parsed.x;
-        curPos.y = parsed.y;
-        curPos.scale = parsed.scale;
-        updateHighlight(target, true);
-        const cs = window.getComputedStyle(target);
-        const rawText = (target.innerText || target.textContent || target.getAttribute('alt') || target.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim();
-        const payload = {
-          selector: selectedSelector,
-          id: target.id || '',
-          className: typeof target.className === 'string' ? target.className.trim() : '',
-          tagName: target.tagName.toLowerCase(),
-          text: rawText.slice(0, 80),
-          uiKey: target.getAttribute('data-ui-key') || '',
-          src: target.tagName === 'IMG' ? (target.getAttribute('src') || '') : '',
-          styles: {
-            color: cs.color,
-            backgroundColor: cs.backgroundColor,
-            border: cs.border,
-            fontSize: cs.fontSize,
-            transform: cs.transform,
-            zIndex: cs.zIndex,
-            width: cs.width
-          },
-          rect: {
-            width: Math.round(target.getBoundingClientRect().width),
-            height: Math.round(target.getBoundingClientRect().height)
-          }
-        };
-        if (window.parent && window.parent !== window) {
-          window.parent.postMessage({ type: 'FALCON_STUDIO_INSPECT_PICK', element: payload }, '*');
-        }
-      }
-
-      function applyMove(nx, ny, notify = true) {
-        if (!selectedTarget) return;
-        curPos.x = snapVal(nx);
-        curPos.y = snapVal(ny);
-        selectedTarget.style.setProperty('transform', `translate(${curPos.x}px, ${curPos.y}px) scale(${curPos.scale || 1})`, 'important');
-        updateHighlight(selectedTarget, true);
-        if (notify && window.parent && window.parent !== window) {
-          window.parent.postMessage({
-            type: 'FALCON_STUDIO_TARGET_MOVE',
-            selector: selectedSelector,
-            x: curPos.x,
-            y: curPos.y
-          }, '*');
-        }
-      }
-
-      function onMouseMove(e) {
-        if (!active || dragging) return;
-        const el = document.elementFromPoint(e.clientX, e.clientY);
-        if (el && !isOverlay(el)) updateHighlight(el, false);
-      }
-
-      function onPointerDown(e) {
-        if (!active) return;
-        if (e.button !== 0 && e.pointerType === 'mouse') return;
-        const target = document.elementFromPoint(e.clientX, e.clientY) || e.target;
-        if (isOverlay(target) || target === document.body) return;
-        selectTarget(target);
-        dragging = true;
-        justDragged = false;
-        dragStart = { clientX: e.clientX, clientY: e.clientY, startX: curPos.x, startY: curPos.y };
-        try { if (target.setPointerCapture) target.setPointerCapture(e.pointerId); } catch (err) {}
-        e.preventDefault();
-        e.stopPropagation();
-      }
-
-      function onPointerMove(e) {
-        if (!active || !dragging || !dragStart || !selectedTarget) return;
-        const dx = e.clientX - dragStart.clientX;
-        const dy = e.clientY - dragStart.clientY;
-        if (Math.abs(dx) > 2 || Math.abs(dy) > 2) justDragged = true;
-        applyMove(dragStart.startX + dx, dragStart.startY + dy, true);
-        e.preventDefault();
-      }
-
-      function onPointerUp(e) {
-        if (!dragging) return;
-        dragging = false;
-        dragStart = null;
-        if (selectedTarget) updateHighlight(selectedTarget, true);
-        setTimeout(() => { justDragged = false; }, 60);
-      }
-
-      function onClick(e) {
-        if (!active) return;
-        const target = document.elementFromPoint(e.clientX, e.clientY) || e.target;
-        if (isOverlay(target)) return;
-        e.preventDefault();
-        e.stopPropagation();
-        if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
-        if (!justDragged) selectTarget(target);
-      }
-
-      function onKeyDown(e) {
-        if (active && e.key === 'Escape') {
-          setEnabled(false);
-          if (window.parent && window.parent !== window) {
-            window.parent.postMessage({ type: 'FALCON_STUDIO_INSPECT_STATE', enabled: false }, '*');
-          }
-          return;
-        }
-        if (selectedTarget && !/^(INPUT|TEXTAREA|SELECT)$/i.test(e.target?.tagName || '')) {
-          const step = e.shiftKey ? 10 : 1;
-          if (e.key === 'ArrowLeft') { e.preventDefault(); applyMove(curPos.x - step, curPos.y, true); }
-          else if (e.key === 'ArrowRight') { e.preventDefault(); applyMove(curPos.x + step, curPos.y, true); }
-          else if (e.key === 'ArrowUp') { e.preventDefault(); applyMove(curPos.x, curPos.y - step, true); }
-          else if (e.key === 'ArrowDown') { e.preventDefault(); applyMove(curPos.x, curPos.y + step, true); }
-        }
-      }
-
-      function onScrollOrResize() {
-        if (selectedTarget && selOutlineEl && selOutlineEl.style.display !== 'none') {
-          updateHighlight(selectedTarget, true);
-        }
-      }
-
-      function syncSelection(data) {
-        if (!data || !data.selector) {
-          selectedTarget = null;
-          selectedSelector = '';
-          if (selOutlineEl) selOutlineEl.style.display = 'none';
-          if (badgeEl && !active) badgeEl.style.display = 'none';
-          return;
-        }
-        try {
-          const el = document.querySelector(data.selector);
-          if (el) {
-            selectedTarget = el;
-            selectedSelector = data.selector;
-            curPos = {
-              x: Number(data.x) || 0,
-              y: Number(data.y) || 0,
-              scale: Number(data.scale) || 1,
-              z: data.z ?? '',
-              w: Number(data.w) || 0,
-              hidden: Boolean(data.hidden)
-            };
-            // Always keep inline transform synced cleanly with Studio (prevents stale drag offset on Reset/Undo)
-            if (curPos.x === 0 && curPos.y === 0 && curPos.scale === 1) {
-              el.style.removeProperty('transform');
-            } else {
-              el.style.setProperty('transform', `translate(${curPos.x}px, ${curPos.y}px) scale(${curPos.scale})`, 'important');
-            }
-            if (!curPos.hidden) requestAnimationFrame(() => updateHighlight(el, true));
-            else if (selOutlineEl) selOutlineEl.style.display = 'none';
-          }
-        } catch (e) {}
-      }
-
-      function setSnap(grid) {
-        snapGrid = [0, 4, 8].includes(Number(grid)) ? Number(grid) : 0;
-      }
-
-      function setEnabled(on) {
-        active = Boolean(on);
-        if (active) {
-          ensureOverlay();
-          document.body.style.cursor = 'crosshair';
-          document.addEventListener('mousemove', onMouseMove, true);
-          document.addEventListener('pointerdown', onPointerDown, true);
-          document.addEventListener('pointermove', onPointerMove, true);
-          document.addEventListener('pointerup', onPointerUp, true);
-          document.addEventListener('click', onClick, true);
-          document.addEventListener('keydown', onKeyDown, true);
-          window.addEventListener('scroll', onScrollOrResize, true);
-          window.addEventListener('resize', onScrollOrResize, true);
-        } else {
-          dragging = false;
-          dragStart = null;
-          document.body.style.cursor = '';
-          if (outlineEl) outlineEl.style.display = 'none';
-          if (!selectedTarget) {
-            if (selOutlineEl) selOutlineEl.style.display = 'none';
-            if (badgeEl) badgeEl.style.display = 'none';
-          }
-          document.removeEventListener('mousemove', onMouseMove, true);
-          document.removeEventListener('pointerdown', onPointerDown, true);
-          document.removeEventListener('pointermove', onPointerMove, true);
-          document.removeEventListener('pointerup', onPointerUp, true);
-          document.removeEventListener('click', onClick, true);
-          document.removeEventListener('keydown', onKeyDown, true);
-        }
-      }
-
-      return { setEnabled, setSnap, syncSelection, isActive: () => active, getLastTarget: () => selectedTarget || lastTarget };
-    })();
-    window.FalconInspectPicker = FalconInspectPicker;
-
-    // Studio iframe console forwarder (only active when embedded in Studio)
-    (function initStudioConsoleForwarder() {
-      if (!(window.parent && window.parent !== window)) return;
-      let sending = false;
-      function emit(level, args, stack = '') {
-        if (sending) return;
-        sending = true;
-        try {
-          const message = Array.from(args || []).map(a => {
-            if (a instanceof Error) return a.message || String(a);
-            if (typeof a === 'string') return a;
-            try { return JSON.stringify(a); } catch (e) { return String(a); }
-          }).join(' ').slice(0, 1400);
-          window.parent.postMessage({
-            type: 'FALCON_STUDIO_CONSOLE',
-            level,
-            message,
-            stack: String(stack || '').slice(0, 2000),
-            ts: Date.now()
-          }, '*');
-        } catch (e) {}
-        sending = false;
-      }
-      ['log', 'warn', 'error'].forEach(lv => {
-        const orig = console[lv];
-        if (typeof orig !== 'function') return;
-        console[lv] = function (...args) {
-          const errObj = args.find(a => a instanceof Error);
-          emit(lv, args, errObj ? (errObj.stack || '') : '');
-          return orig.apply(console, args);
-        };
-      });
-      window.addEventListener('error', (ev) => {
-        emit('error', [ev.message || 'Runtime error'], ev.error?.stack || `${ev.filename || ''}:${ev.lineno || 0}:${ev.colno || 0}`);
-      });
-      window.addEventListener('unhandledrejection', (ev) => {
-        const r = ev.reason;
-        emit('error', ['Unhandled rejection: ' + (r instanceof Error ? r.message : String(r))], r instanceof Error ? (r.stack || '') : '');
-      });
-    })();
-
-    function handleStudioNavJump(screen) {
-      const scr = String(screen || '').toLowerCase();
-      // Close auth modal + open overlays so every target state is cleanly visible in Studio preview
-      const am = document.getElementById('auth-modal');
-      if (am) { am.classList.remove('visible'); am.style.display = ''; }
-      if (typeof FalconNavStack !== 'undefined' && typeof FalconNavStack.closeAllModals === 'function') {
-        FalconNavStack.closeAllModals();
-      }
-      if (scr === 'home') {
-        if (typeof FalconNavStack !== 'undefined') FalconNavStack.goHome();
-        else if (typeof showScreen === 'function') showScreen('home');
-      } else if (scr === 'bingo-setup' && typeof openMatchSetup === 'function') {
-        openMatchSetup('local', 'bingo');
-      } else if (scr === 'bingo-board' && typeof MatchSetup !== 'undefined') {
-        openMatchSetup('local', 'bingo');
-        MatchSetup.setGameType('bingo');
-        MatchSetup.setPlayerCount(2);
-        MatchSetup.startMatch();
-      } else if (scr === 'ludo-setup' && typeof openMatchSetup === 'function') {
-        openMatchSetup('local', 'ludo');
-      } else if (scr === 'ludo-board' && typeof LudoEngine !== 'undefined') {
-        LudoEngine.startFromSetup([{ name: 'You', isBot: false }, { name: getCustomBotName(1), isBot: true }]);
-      } else if (scr === 'snakes-setup' && typeof openMatchSetup === 'function') {
-        openMatchSetup('local', 'snakes');
-      } else if (scr === 'snakes-board' && typeof SnakesEngine !== 'undefined') {
-        SnakesEngine.startFromSetup([{ name: 'You', isBot: false }, { name: getCustomBotName(1), isBot: true }]);
-      } else if (scr === 'profile' && typeof openProfileSheet === 'function') {
-        if (typeof showScreen === 'function') showScreen('home');
-        openProfileSheet(0);
-      } else if (scr === 'friends') {
-        if (typeof showScreen === 'function') showScreen('home');
-        if (typeof FalconNavStack !== 'undefined') FalconNavStack.setActiveNav('friends');
-        if (typeof FalconSocial !== 'undefined' && typeof FalconSocial.open === 'function') FalconSocial.open();
-      } else if (scr === 'dm') {
-        if (typeof FalconNavStack !== 'undefined') FalconNavStack.setActiveNav('friends');
-        const dm = document.getElementById('dm-chat-modal');
-        if (dm) {
-          const title = document.getElementById('dm-chat-title');
-          const sub = document.getElementById('dm-chat-sub');
-          const list = document.getElementById('dm-msg-list');
-          if (title && (!title.textContent || title.textContent === 'Direct Chat')) title.textContent = 'falcon (Preview)';
-          if (sub && (!sub.textContent || sub.textContent === '@friend')) sub.textContent = '@falcon • OWNER';
-          if (list && !list.children.length) {
-            list.innerHTML = '<div class="dm-bubble them">Ready for a quick Ludo match?</div><div class="dm-bubble me">Joining right now!</div>';
-          }
-          dm.classList.add('visible');
-        }
-      } else if (scr === 'notifications') {
-        if (typeof showScreen === 'function') showScreen('home');
-        if (typeof FalconNotifications !== 'undefined' && typeof FalconNotifications.openCenter === 'function') FalconNotifications.openCenter();
-      } else if (['leaderboard', 'store', 'settings'].includes(scr)) {
-        if (typeof FalconNavStack !== 'undefined' && typeof FalconNavStack.openTab === 'function') FalconNavStack.openTab(scr);
-      }
-    }
-
-    window.addEventListener('message', (ev) => {
-      if (!ev || !ev.data) return;
-      if ((ev.data.type === 'FALCON_STUDIO_PREVIEW' || ev.data.type === 'FALCON_STUDIO_TRIAL_CONFIG') && ev.data.config) {
-        applyStudioConfig(ev.data.config);
-      } else if (ev.data.type === 'FALCON_STUDIO_INSPECT_MODE') {
-        FalconInspectPicker.setEnabled(Boolean(ev.data.enabled));
-      } else if (ev.data.type === 'FALCON_STUDIO_SNAP') {
-        FalconInspectPicker.setSnap(ev.data.grid);
-      } else if (ev.data.type === 'FALCON_STUDIO_SELECT_SYNC') {
-        FalconInspectPicker.syncSelection(ev.data);
-      } else if (ev.data.type === 'FALCON_STUDIO_NAV' && ev.data.screen) {
-        handleStudioNavJump(ev.data.screen);
-      } else if (ev.data.type === 'FALCON_STUDIO_SEND_NOTIF' && ev.data.notification) {
-        const n = ev.data.notification;
-        if (typeof FalconNotifications !== 'undefined' && typeof FalconNotifications.notify === 'function') {
-          const catMap = { event: 'liveEventsBroadcasts', social: 'friendRequests', reward: 'dailyChestQuests', system: 'liveEventsBroadcasts' };
-          const target = String(n.targetScreen || 'home').toLowerCase();
-          FalconNotifications.notify({
-            id: n.id || ('studio_' + Date.now().toString(36)),
-            category: catMap[String(n.category || 'event').toLowerCase()] || 'liveEventsBroadcasts',
-            title: String(n.title || 'Studio Alert'),
-            body: String(n.body || ''),
-            actionType: target,
-            actionLabel: target === 'home' ? 'Open Home' : `Open ${target.charAt(0).toUpperCase() + target.slice(1)}`,
-            onAction: () => FalconNotifications.runInboxAction(target, n.id || ''),
-            persist: false
-          });
-        }
-      } else if (ev.data.type === 'FALCON_STUDIO_RESET_QUESTS') {
-        if (typeof FalconDailyQuests !== 'undefined' && typeof FalconDailyQuests.resetToday === 'function') {
-          FalconDailyQuests.resetToday(ev.data.mode || 'empty');
-        }
-      }
-    });
-
     function playTone(freq, type = 'sine', duration = 0.12, delay = 0, gainVal = 0.12, slideToFreq = null, channel = 'sfx') {
       const ctx = getAudioCtx(channel);
       if (!ctx) return;
@@ -9097,14 +8341,14 @@
         playTone(150, 'sine', 0.07, 0.24, 0.11, 110);
       },
       playCaptureCrash() {
-        if (!FALCON_STUDIO_CONFIG.visualsAudio.captureSoundEnabled) return;
+        if (!FALCON_APP_CONFIG.visualsAudio.captureSoundEnabled) return;
         triggerHaptic([45, 25, 65]);
         playTone(210, 'sawtooth', 0.13, 0, 0.14, 80);
         playTone(680, 'triangle', 0.14, 0.03, 0.15, 290);
         playTone(920, 'sine', 0.16, 0.07, 0.12, 460);
       },
       playLudoHop(step = 0) {
-        if (!FALCON_STUDIO_CONFIG.visualsAudio.hopSoundEnabled) return;
+        if (!FALCON_APP_CONFIG.visualsAudio.hopSoundEnabled) return;
         triggerHaptic(12);
         const notes = [587.33, 659.25, 739.99, 783.99, 880.00, 987.77];
         const freq = notes[step % notes.length];
@@ -9665,10 +8909,12 @@
     }
 
     function applyThemeClass() {
-      const theme = (typeof FALCON_STUDIO_CONFIG !== 'undefined' && FALCON_STUDIO_CONFIG.seasonalTheme === 'winter') ? 'winter' : 'sunset';
-      state.theme = theme;
-      if (typeof applySeasonalTheme === 'function') {
-        applySeasonalTheme(theme);
+      state.theme = 'sunset';
+      document.documentElement.classList.remove('theme-winter');
+      document.documentElement.classList.add('theme-sunset');
+      if (document.body) {
+        document.body.classList.remove('seasonal-winter', 'theme-winter');
+        document.body.classList.add('theme-sunset', 'winter-no-bg', 'winter-no-frames', 'winter-no-bells', 'winter-no-snow');
       }
       try {
         if (window.Capacitor) {
@@ -10049,7 +9295,7 @@
 
     function chooseSmartBotNumber(botPlayer) {
       const power = getBotPower();
-      const bCfg = (typeof FALCON_STUDIO_CONFIG !== 'undefined' && FALCON_STUDIO_CONFIG.bingoBots) || {};
+      const bCfg = (typeof FALCON_APP_CONFIG !== 'undefined' && FALCON_APP_CONFIG.bingoBots) || {};
       const aggMult = Math.max(0.2, Math.min(2.5, (Number(bCfg.aggressionWeight ?? 100)) / 100));
       const blkMult = Math.max(0.2, Math.min(2.5, (Number(bCfg.blockingWeight ?? 100)) / 100));
       const human = state.players && state.players.find(p => p && !p.isBot && p.id !== botPlayer.id);
@@ -10157,7 +9403,7 @@
       const activePlayer = state.players[state.currentTurn];
       if (!activePlayer || !activePlayer.isBot) return;
 
-      const bCfg = (FALCON_STUDIO_CONFIG && FALCON_STUDIO_CONFIG.bingoBots) || {};
+      const bCfg = (FALCON_APP_CONFIG && FALCON_APP_CONFIG.bingoBots) || {};
       const delay = Math.max(200, Number(bCfg.moveCadenceMs) || 650);
       state.botTimer = setTimeout(() => {
         if (state.gameOver || activeScreen !== 'game') return;
@@ -14452,7 +13698,7 @@
         return Math.random();
       };
 
-      const aiCfg = (typeof FALCON_STUDIO_CONFIG !== 'undefined' && FALCON_STUDIO_CONFIG.botAI) ? FALCON_STUDIO_CONFIG.botAI : null;
+      const aiCfg = (typeof FALCON_APP_CONFIG !== 'undefined' && FALCON_APP_CONFIG.botAI) ? FALCON_APP_CONFIG.botAI : null;
       if (aiCfg && aiCfg.fairDiceMode === 'weighted' && colorKey && aiCfg.colorWeights) {
         const w = Math.min(3, Math.max(0.25, Number(aiCfg.colorWeights[colorKey] ?? 1)));
         if (Math.abs(w - 1) > 0.01) {
@@ -14844,7 +14090,7 @@
           return movable[Math.floor(Math.random() * movable.length)];
         }
 
-        const aiCfg = FALCON_STUDIO_CONFIG.botAI || {};
+        const aiCfg = FALCON_APP_CONFIG.botAI || {};
         const isHard = power === 'hard';
         const isThreatened = (trackIdx) => {
           if (trackIdx < 0 || LUDO_SAFE_INDICES.has(trackIdx)) return false;
@@ -14933,7 +14179,7 @@
         }
 
         this.animating = true;
-        const hopMs = Math.max(45, Number(FALCON_STUDIO_CONFIG.botAI.hopDurationMs) || 105);
+        const hopMs = Math.max(45, Number(FALCON_APP_CONFIG.botAI.hopDurationMs) || 105);
         if (cur.tokens[tokenIdx] === -1) {
           cur.tokens[tokenIdx] = 0;
           const [sr, sc] = this.getTokenCoords(cur.houseId, tokenIdx, 0);
@@ -14957,7 +14203,7 @@
         if (finalProg === 56) {
           bonusTurn = true;
           BingoAudioFX.playHomeChord();
-          if (typeof showComboCallout === 'function') showComboCallout(FALCON_STUDIO_CONFIG.uiText.calloutHome || 'HOME!', cur.color);
+          if (typeof showComboCallout === 'function') showComboCallout(FALCON_APP_CONFIG.uiText.calloutHome || 'HOME!', cur.color);
           showToast(`${cur.name} reached HOME!`, true);
         } else {
           const trackIdx = this.getTrackIndex(cur.houseId, finalProg);
@@ -14982,7 +14228,7 @@
                 boardBox.classList.add('impact-shake');
               }
               BingoAudioFX.playCaptureCrash();
-              if (typeof showComboCallout === 'function') showComboCallout(FALCON_STUDIO_CONFIG.uiText.calloutCapture || 'CAPTURED!', '#ef4444');
+              if (typeof showComboCallout === 'function') showComboCallout(FALCON_APP_CONFIG.uiText.calloutCapture || 'CAPTURED!', '#ef4444');
               if (!cur.isBot && typeof FalconDailyQuests !== 'undefined') FalconDailyQuests.recordProgress('action1', 1);
               showToast(`${cur.name} CAPTURED ${victims[0].op.name}!`, true);
               this.render();
@@ -15016,7 +14262,7 @@
           if (cur.rank === 1) {
             BingoAudioFX.playBingoJackpot();
             recordArcadeWin('Ludo', cur.name, !cur.isBot && (!this.isOnline || this.turnIdx === online.mySeat));
-            if (typeof showComboCallout === 'function') showComboCallout(FALCON_STUDIO_CONFIG.uiText.calloutWin || 'WINNER!', '#fbbf24');
+            if (typeof showComboCallout === 'function') showComboCallout(FALCON_APP_CONFIG.uiText.calloutWin || 'WINNER!', '#fbbf24');
             showToast(`${cur.name} WINS LUDO!`, true);
           } else {
             BingoAudioFX.playHomeChord();
@@ -15082,7 +14328,7 @@
         if (this.isOnline && !online.isHost) return;
         const cur = this.players[this.turnIdx];
         if (cur && cur.isBot && this.phase === 'roll') {
-          const delay = Math.max(200, Number(FALCON_STUDIO_CONFIG.botAI.botMoveDelayMs) || 650);
+          const delay = Math.max(200, Number(FALCON_APP_CONFIG.botAI.botMoveDelayMs) || 650);
           this.botTimer = setTimeout(() => this.rollDice(true), delay);
         }
       },
@@ -15569,7 +14815,7 @@
 
       pickBotRoll(player) {
         const power = getBotPower();
-        const sCfg = (typeof FALCON_STUDIO_CONFIG !== 'undefined' && FALCON_STUDIO_CONFIG.snakesBots) || {};
+        const sCfg = (typeof FALCON_APP_CONFIG !== 'undefined' && FALCON_APP_CONFIG.snakesBots) || {};
         const ladderBias = Math.max(-50, Math.min(100, Number(sCfg.ladderBias || 0)));
         const rollBias = Math.max(-50, Math.min(100, Number(sCfg.rollBias || 0)));
         const evalPos = (pos, r) => {
@@ -15683,7 +14929,7 @@
         if (this.isOnline && !online.isHost) return;
         const cur = this.players[this.turnIdx];
         if (cur && cur.isBot) {
-          const sCfg = (FALCON_STUDIO_CONFIG && FALCON_STUDIO_CONFIG.snakesBots) || {};
+          const sCfg = (FALCON_APP_CONFIG && FALCON_APP_CONFIG.snakesBots) || {};
           const human = this.players.find(pl => !pl.isBot);
           const dir = FalconBotDirector.getPhaseProfile('snakes', {
             playerProgress: human ? human.pos / 100 : 0,
@@ -15776,8 +15022,8 @@
 
       runLudoBatch({ matches = 25, weightsA, weightsB, compareAB = false } = {}) {
         const t0 = performance.now();
-        const wA = weightsA || FALCON_STUDIO_CONFIG.botAI;
-        const wB = weightsB || FALCON_STUDIO_CONFIG.botAI;
+        const wA = weightsA || FALCON_APP_CONFIG.botAI;
+        const wB = weightsB || FALCON_APP_CONFIG.botAI;
         const count = Math.min(200, Math.max(1, parseInt(matches, 10) || 25));
         const winsByColor = { Red: 0, Green: 0, Blue: 0, Yellow: 0 };
         let totalTurns = 0;
@@ -15978,7 +15224,7 @@
       },
 
       watchLiveMatch(gameMode = 'ludo', delayMs = 320) {
-        FALCON_STUDIO_CONFIG.botAI.botMoveDelayMs = Math.max(200, Number(delayMs) || 320);
+        FALCON_APP_CONFIG.botAI.botMoveDelayMs = Math.max(200, Number(delayMs) || 320);
         const bots = [
           { name: 'Bot Blue', isBot: true },
           { name: 'Bot Red', isBot: true },
@@ -18171,7 +17417,7 @@
       },
 
       isCategoryEnabled(category) {
-        const ruleMap = (FALCON_STUDIO_CONFIG && FALCON_STUDIO_CONFIG.notifRules) || {};
+        const ruleMap = (FALCON_APP_CONFIG && FALCON_APP_CONFIG.notifRules) || {};
         if (ruleMap[category] === false) return false;
         if (this.prefs[category] === false) return false;
         return true;
@@ -18474,8 +17720,8 @@
           this.renderHomeEventBanner(null);
           if (oldId) this.purgeEventNotifications(oldId);
         }
-        if (Array.isArray(FALCON_STUDIO_CONFIG.activeEvents)) {
-          FALCON_STUDIO_CONFIG.activeEvents = FALCON_STUDIO_CONFIG.activeEvents.filter(e => {
+        if (Array.isArray(FALCON_APP_CONFIG.activeEvents)) {
+          FALCON_APP_CONFIG.activeEvents = FALCON_APP_CONFIG.activeEvents.filter(e => {
             const ok = this.isEventCurrentlyActive(e);
             if (!ok && e && e.id) this.purgeEventNotifications(e.id);
             return ok;
@@ -18484,7 +17730,7 @@
       },
 
       getDefaultWinterEvent() {
-        const curTheme = (typeof state !== 'undefined' && state.theme) || (FALCON_STUDIO_CONFIG.visualsAudio && FALCON_STUDIO_CONFIG.visualsAudio.defaultTheme);
+        const curTheme = (typeof state !== 'undefined' && state.theme) || (FALCON_APP_CONFIG.visualsAudio && FALCON_APP_CONFIG.visualsAudio.defaultTheme);
         if (curTheme !== 'winter') return null;
         return {
           id: 'winter_festival_2026',
@@ -18506,7 +17752,7 @@
         try {
           const db = typeof getFirestoreDb === 'function' ? getFirestoreDb() : null;
           if (!db) {
-            const fallback = (FALCON_STUDIO_CONFIG.activeEvents || []).find(e => this.isEventCurrentlyActive(e)) || this.getDefaultWinterEvent();
+            const fallback = (FALCON_APP_CONFIG.activeEvents || []).find(e => this.isEventCurrentlyActive(e)) || this.getDefaultWinterEvent();
             this.renderHomeEventBanner(fallback);
             return;
           }
@@ -18523,10 +17769,10 @@
                 }
               });
               const live = all.find(e => this.isEventCurrentlyActive(e))
-                || ((FALCON_STUDIO_CONFIG.activeEvents || []).find(e => this.isEventCurrentlyActive(e)) || this.getDefaultWinterEvent());
+                || ((FALCON_APP_CONFIG.activeEvents || []).find(e => this.isEventCurrentlyActive(e)) || this.getDefaultWinterEvent());
               this.renderHomeEventBanner(live);
             }, () => {
-              const fallback = (FALCON_STUDIO_CONFIG.activeEvents || []).find(e => this.isEventCurrentlyActive(e)) || this.getDefaultWinterEvent();
+              const fallback = (FALCON_APP_CONFIG.activeEvents || []).find(e => this.isEventCurrentlyActive(e)) || this.getDefaultWinterEvent();
               this.renderHomeEventBanner(fallback);
             });
         } catch (e) {}
@@ -18553,7 +17799,7 @@
           if (box) box.removeAttribute('data-event-theme');
         }
         if (!box) return;
-        const enabled = (FALCON_STUDIO_CONFIG.featureFlags && FALCON_STUDIO_CONFIG.featureFlags.eventsBannerEnabled) !== false;
+        const enabled = (FALCON_APP_CONFIG.featureFlags && FALCON_APP_CONFIG.featureFlags.eventsBannerEnabled) !== false;
         if (!valid || !enabled) {
           box.style.display = 'none';
           return;
@@ -18961,7 +18207,7 @@
             const w = window.innerWidth, h = window.innerHeight;
             ctx.clearRect(0, 0, w, h);
 
-            const vaFx = (FALCON_STUDIO_CONFIG && FALCON_STUDIO_CONFIG.visualsAudio) || {};
+            const vaFx = (FALCON_APP_CONFIG && FALCON_APP_CONFIG.visualsAudio) || {};
             const weFx = (typeof FalconWinterEvent !== 'undefined') ? FalconWinterEvent.getConfig() : { snowEnabled: true, snowCount: 34 };
             const fxIntensity = Math.max(0, Math.min(1.5, Number(vaFx.animationIntensity ?? 1)));
             const showAurora = winterOk && vaFx.fxAurora !== false && fxIntensity > 0;
@@ -19135,8 +18381,25 @@
       window.FalconWinterFX = FalconFXEngine;
       FalconFXEngine.init();
       try {
-        if (typeof applyStudioConfig === 'function' && typeof FALCON_STUDIO_CONFIG === 'object') {
-          applyStudioConfig(FALCON_STUDIO_CONFIG);
+        if (typeof FALCON_APP_CONFIG === 'object') {
+          const va = FALCON_APP_CONFIG.visualsAudio || {};
+          document.body.classList.toggle('fx-no-snow', va.fxSnow === false || Number(va.animationIntensity) === 0);
+          document.body.classList.toggle('fx-no-aurora', va.fxAurora === false);
+          document.body.classList.toggle('fx-no-firecrackers', va.fxFirecrackers === false);
+          document.body.classList.toggle('fx-no-bells', va.fxBells === false);
+          document.body.classList.toggle('fx-no-chest-glow', va.fxChestGlow === false);
+          document.body.classList.toggle('fx-no-nav-shimmer', va.fxNavShimmer === false);
+          if (typeof FalconDailyQuests !== 'undefined' && typeof FalconDailyQuests.applyConfig === 'function' && FALCON_APP_CONFIG.dailyRewards) {
+            FalconDailyQuests.applyConfig(FALCON_APP_CONFIG.dailyRewards);
+          }
+          if (typeof FalconNotifications !== 'undefined' && typeof FalconNotifications.renderHomeEventBanner === 'function') {
+            const act = (FALCON_APP_CONFIG.activeEvents || []).find(e => e && (e.status === 'active' || e.status === 'live')) || null;
+            FalconNotifications.renderHomeEventBanner(act);
+          }
+          if (typeof FalconWinterEvent !== 'undefined' && typeof FalconWinterEvent.apply === 'function') {
+            FalconWinterEvent.apply();
+          }
+          if (typeof applyThemeClass === 'function') applyThemeClass();
         }
       } catch (e) {}
       // Global <img> error fallback: try CDN OTA asset first, then clean inline SVG
@@ -19414,7 +18677,7 @@
     };
     window.MiniGames = MiniGames;
 
-      if (typeof applyFalconUiOverrides === 'function') applyFalconUiOverrides(FALCON_STUDIO_CONFIG);
+      if (typeof applyFalconUiOverrides === 'function') applyFalconUiOverrides(FALCON_APP_CONFIG);
       const otaPill = document.getElementById('home-ota-version-pill');
       if (otaPill && typeof OTA_CONFIG !== 'undefined') otaPill.textContent = `OTA v${OTA_CONFIG.currentVersion}`;
       if (typeof BingoAuth !== 'undefined' && BingoAuth.isSignedInNonAnonymous()) {
@@ -19438,8 +18701,7 @@
 
       let alreadyPrompted = false;
       try { alreadyPrompted = Boolean(localStorage.getItem(STORAGE_KEY_AUTH_PROMPTED)); } catch (e) {}
-      const inStudioPreview = Boolean(window.parent && window.parent !== window);
-      if (!BingoAuth.currentUser && !alreadyPrompted && !inStudioPreview) {
+      if (!BingoAuth.currentUser && !alreadyPrompted) {
         openAuthModal('signin');
       }
     };
